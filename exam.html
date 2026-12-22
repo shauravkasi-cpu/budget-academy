@@ -6,72 +6,345 @@
   <title>Budget Academy - Exam</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
+  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
 </head>
-<body class="app">
-
-  <!-- menu on the left -->
-  <nav class="sidebar">
-    <div class="brand">
-      <img src="logo.png" alt="">
-      <span>Budget Academy</span>
-    </div>
-
-    <!-- the 2 main sections -->
-    <div class="section-switch">
-      <a href="overview.html">My Money</a>
-      <a href="lessons.html" class="active">Learn Mode</a>
-    </div>
-
-    <!-- the pages inside "Learn Mode" -->
-    <p class="menu-label">Learn Mode</p>
-    <a class="menu-link active" href="lessons.html">Lessons</a>
-    <a class="menu-link" href="practice.html">Practice Month</a>
-    <a class="menu-link" href="spending-test.html">Spending Test</a>
-    <a class="menu-link" href="past-tests.html">Past Tests</a>
-    <a class="menu-link" href="calculators.html">Calculators</a>
-
-    <!-- bottom of the menu -->
-    <div class="sidebar-bottom">
-      <a class="menu-link" href="settings.html">Settings</a>
-      <div class="user-row">
-        <span class="avatar" id="avatar"></span>
-        <span class="user-name" id="profile-name"></span>
-        <button class="logout-button" onclick="logOut()">Log out</button>
-      </div>
-    </div>
-  </nav>
-
+<body class="app" data-menu="learn" data-page="lessons">
   <main class="page">
     <div class="content">
 
-      <!-- top of the exam: name and progress bar -->
       <p><a href="lessons.html">&larr; All lessons</a></p>
       <p class="card-label" id="exam-label"></p>
       <p class="lesson-name" id="exam-title"></p>
       <div class="bar"><div class="bar-fill" id="exam-bar"></div></div>
       <p class="small-text" id="exam-count"></p>
 
-      <!-- the start screen, a question, or your score (exam.js puts it here) -->
       <div class="card stage" id="stage"></div>
 
-      <!-- the Next button while you take the exam -->
       <div class="step-nav" id="exam-nav" hidden>
         <span class="step-hint" id="exam-hint"></span>
         <button class="pill-button green-pill" id="exam-next" onclick="nextQuestion()">Next &rarr;</button>
       </div>
 
-      <!-- after the exam: every question with the right answer -->
       <div id="review"></div>
 
     </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="cloud.js"></script>
-  <script src="common.js"></script>
-  <script src="lessons-data.js"></script>
-  <script src="exams-data.js"></script>
-  <script src="exam.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+let examType = localStorage.getItem("examType");
+let examNumber = Number(localStorage.getItem("examNumber"));
+
+let passPercent = 80;
+
+let questions = [];
+let current = 0;
+let picks = [];
+
+function examTitle() {
+  if (examType === "lesson") {
+    return "Lesson " + examNumber + " Quiz: " + lessons[examNumber - 1].title;
+  }
+  if (examType === "unit") {
+    return "Unit " + examNumber + " Exam: " + units[examNumber - 1].title;
+  }
+  return "Final Exam";
+}
+
+function getQuestions() {
+  if (examType === "lesson") {
+    return lessonQuizzes[examNumber - 1];
+  }
+  if (examType === "unit") {
+    return unitExams[examNumber - 1];
+  }
+
+  let list = [];
+  for (let u = 0; u < units.length; u++) {
+    let pool = unitExams[u];
+
+    for (let i = 0; i < lessons.length; i++) {
+      if (lessons[i].unit === u + 1) {
+        pool = pool.concat(lessonQuizzes[i]);
+      }
+    }
+
+    list = list.concat(pickRandom(pool, 8));
+  }
+  return list;
+}
+
+function pickRandom(pool, howMany) {
+  let left = pool.slice();
+  let picked = [];
+
+  for (let i = 0; i < howMany; i++) {
+    let spot = Math.floor(Math.random() * left.length);
+    picked.push(left[spot]);
+    left.splice(spot, 1);
+  }
+  return picked;
+}
+
+function isUnlocked() {
+  if (examType === "lesson") {
+    return isQuizUnlocked(examNumber);
+  }
+  if (examType === "unit") {
+    return isUnitExamUnlocked(examNumber);
+  }
+  return isFinalUnlocked();
+}
+
+function showIntro() {
+  let howMany = getQuestions().length;
+  let needed = Math.ceil(howMany * passPercent / 100);
+
+  let label = "Unit exam";
+  if (examType === "lesson") {
+    label = "Lesson quiz";
+  } else if (examType === "final") {
+    label = "Final exam";
+  }
+  document.getElementById("exam-label").textContent = label;
+  document.getElementById("exam-title").textContent = examTitle();
+  document.getElementById("exam-bar").style.width = "0%";
+  document.getElementById("exam-count").textContent = howMany + " questions";
+  document.getElementById("exam-nav").hidden = true;
+  document.getElementById("review").innerHTML = "";
+  document.title = "Budget Academy - " + examTitle();
+
+  let html = '<div class="step-box">' +
+    '<p class="point">' + howMany + ' questions</p>' +
+    '<p class="point">You need ' + passPercent + '% (' + needed + ' right) to pass</p>' +
+    '<p class="point">You\'ll see the right answers at the end</p>';
+
+  let best = bestScore(examType, examNumber);
+  if (best >= 0) {
+    html = html + '<p class="point">Your best score so far: ' + best + '%</p>';
+  }
+
+  if (isUnlocked()) {
+    html = html + '<button class="resume-button" onclick="startExam()">Start</button>';
+  } else if (examType === "lesson") {
+    html = html + '<p class="feedback feedback-wrong">Please complete Lesson ' + examNumber +
+      ' first. Go through all of its steps, then come back for the quiz.</p>';
+  } else if (examType === "unit") {
+    html = html + '<p class="feedback feedback-wrong">Finish all the lessons in Unit ' + examNumber +
+      ' (and pass the exams before it) to unlock this exam.</p>';
+  } else {
+    html = html + '<p class="feedback feedback-wrong">Pass all 5 unit exams to unlock the final exam.</p>';
+  }
+
+  document.getElementById("stage").innerHTML = html + '</div>';
+}
+
+function startExam() {
+  questions = getQuestions();
+  current = 0;
+  picks = [];
+  document.getElementById("review").innerHTML = "";
+  showQuestion();
+}
+
+function showQuestion() {
+  let q = questions[current];
+
+  document.getElementById("exam-bar").style.width = (current / questions.length) * 100 + "%";
+  document.getElementById("exam-count").textContent = "Question " + (current + 1) + " of " + questions.length;
+
+  let html = '<div class="step-box">' +
+    '<p class="step-heading">' + q.question + '</p>';
+
+  for (let i = 0; i < q.choices.length; i++) {
+    html = html + '<button class="choice" id="choice-' + i + '" onclick="pick(' + i + ')">' +
+      q.choices[i] + '</button>';
+  }
+
+  document.getElementById("stage").innerHTML = html + '</div>';
+
+  document.getElementById("exam-nav").hidden = false;
+  document.getElementById("exam-next").disabled = true;
+  document.getElementById("exam-hint").textContent = "Pick an answer";
+
+  if (current === questions.length - 1) {
+    if (examType === "lesson") {
+      document.getElementById("exam-next").innerHTML = "Finish quiz &rarr;";
+    } else {
+      document.getElementById("exam-next").innerHTML = "Finish exam &rarr;";
+    }
+  } else {
+    document.getElementById("exam-next").innerHTML = "Next &rarr;";
+  }
+}
+
+function pick(c) {
+  picks[current] = c;
+
+  let q = questions[current];
+  for (let i = 0; i < q.choices.length; i++) {
+    document.getElementById("choice-" + i).classList.remove("choice-picked");
+  }
+  document.getElementById("choice-" + c).classList.add("choice-picked");
+
+  document.getElementById("exam-next").disabled = false;
+  document.getElementById("exam-hint").textContent = "";
+}
+
+function nextQuestion() {
+  current = current + 1;
+
+  if (current === questions.length) {
+    showResults();
+    window.scrollTo(0, 0);
+  } else {
+    showQuestion();
+  }
+}
+
+function countRight() {
+  let right = 0;
+  for (let i = 0; i < questions.length; i++) {
+    if (picks[i] === questions[i].answer) {
+      right = right + 1;
+    }
+  }
+  return right;
+}
+
+function showResults() {
+  let right = countRight();
+  let percent = Math.round((right / questions.length) * 100);
+  let passed = percent >= passPercent;
+
+  if (percent > bestScore(examType, examNumber)) {
+    localStorage.setItem("best-" + examType + "-" + examNumber, percent);
+  }
+
+  let rewards = "";
+  if (passed) {
+    rewards = saveProgress();
+  }
+
+  document.getElementById("exam-bar").style.width = "100%";
+  document.getElementById("exam-count").textContent = "Done";
+  document.getElementById("exam-nav").hidden = true;
+
+  let html = '<div class="step-box finish">';
+
+  if (passed) {
+    html = html +
+      '<div class="finish-check">&#10003;</div>' +
+      '<p class="huge-text">You passed</p>';
+  } else {
+    html = html +
+      '<div class="finish-check finish-fail">&#10007;</div>' +
+      '<p class="huge-text">Not quite yet</p>';
+  }
+
+  html = html +
+    '<p class="lesson-description">You got ' + right + ' of ' + questions.length + ' right (' + percent + '%). ' +
+    'You need ' + passPercent + '% to pass.</p>' +
+    '<div class="reward-row">' + rewards + '</div>' +
+    '<div class="button-row finish-buttons">' + resultButtons(passed) + '</div>' +
+    '</div>';
+
+  document.getElementById("stage").innerHTML = html;
+  showReview();
+}
+
+function resultButtons(passed) {
+  if (!passed) {
+    let buttons = '<button class="pill-button green-pill" onclick="startExam()">Try again</button>';
+
+    if (examType === "lesson") {
+      buttons = buttons + '<button class="pill-button" onclick="openLesson(' + (examNumber - 1) + ')">Review the lesson</button>';
+    }
+    return buttons;
+  }
+
+  if (examType === "lesson" && examNumber < lessons.length) {
+    return '<button class="pill-button green-pill" onclick="openLesson(' + examNumber + ')">Next lesson &rarr;</button>' +
+      '<a class="pill-button" href="lessons.html">All lessons</a>';
+  }
+  return '<a class="pill-button green-pill" href="lessons.html">Back to Learn Mode</a>';
+}
+
+function rewardBox(bigText, label, gold) {
+  let boxClass = "reward";
+  if (gold) {
+    boxClass = "reward unit-reward";
+  }
+  return '<div class="' + boxClass + '"><p class="split-number">' + bigText + '</p><p class="split-label">' + label + '</p></div>';
+}
+
+function saveProgress() {
+  if (examType === "lesson") {
+    let lessonIndex = examNumber - 1;
+    let badge = rewardBox(lessons[lessonIndex].badge, "Badge earned", false);
+
+    if (lessonIndex === lessonsDone) {
+      lessonsDone = lessonsDone + 1;
+      xp = xp + 20;
+      localStorage.setItem("lessonsDone", lessonsDone);
+      localStorage.setItem("xp", xp);
+      return rewardBox("+20", "XP", false) + badge;
+    }
+    return badge;
+  }
+
+  if (examType === "unit") {
+    if (examNumber === unitsPassed + 1) {
+      unitsPassed = unitsPassed + 1;
+      xp = xp + 50;
+      localStorage.setItem("unitsPassed", unitsPassed);
+      localStorage.setItem("xp", xp);
+      return rewardBox("+50", "XP", false) +
+        rewardBox(units[examNumber - 1].badge, "Unit " + examNumber + " complete", true) +
+        rewardBox(getSkillLevel(), "New skill level", false);
+    }
+    return rewardBox(units[examNumber - 1].badge, "Unit badge", true);
+  }
+
+  if (!finalPassed) {
+    finalPassed = true;
+    xp = xp + 100;
+    localStorage.setItem("finalPassed", "yes");
+    localStorage.setItem("xp", xp);
+    return rewardBox("+100", "XP", false) + rewardBox("Money Master", "Final exam passed", true);
+  }
+  return rewardBox("Money Master", "Final exam passed", true);
+}
+
+function showReview() {
+  let html = '<h2 class="review-title">Review your answers</h2>';
+
+  for (let i = 0; i < questions.length; i++) {
+    let q = questions[i];
+    let gotItRight = picks[i] === q.answer;
+
+    let label = '<p class="card-label review-wrong">Question ' + (i + 1) + ': wrong</p>';
+    if (gotItRight) {
+      label = '<p class="card-label review-right">Question ' + (i + 1) + ': right</p>';
+    }
+
+    html = html + '<div class="card review-card">' + label +
+      '<p class="big-text">' + q.question + '</p>' +
+      '<p class="review-line">Your answer: <b>' + q.choices[picks[i]] + '</b></p>';
+
+    if (!gotItRight) {
+      html = html + '<p class="review-line review-right">Right answer: <b>' + q.choices[q.answer] + '</b></p>';
+    }
+
+    html = html + '<p class="lesson-description">' + q.explain + '</p></div>';
+  }
+
+  document.getElementById("review").innerHTML = html;
+}
+
+showIntro();
+  </script>
 </body>
 </html>

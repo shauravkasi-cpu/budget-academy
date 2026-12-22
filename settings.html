@@ -6,68 +6,28 @@
   <title>Budget Academy - Settings</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
+  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
 </head>
-<body class="app">
-
-  <!-- menu on the left -->
-  <nav class="sidebar">
-    <div class="brand">
-      <img src="logo.png" alt="">
-      <span>Budget Academy</span>
-    </div>
-
-    <!-- the 2 main sections -->
-    <div class="section-switch">
-      <a href="overview.html" class="active">My Money</a>
-      <a href="lessons.html">Learn Mode</a>
-    </div>
-
-    <!-- the pages inside "My Money" -->
-    <p class="menu-label">My Money</p>
-    <a class="menu-link" href="overview.html">Overview</a>
-    <a class="menu-link" href="cards.html">Cards</a>
-    <a class="menu-link" href="bills.html">Bills</a>
-    <a class="menu-link" href="budget.html">Budget</a>
-    <a class="menu-link" href="goals.html">Goals</a>
-    <a class="menu-link" href="taxes.html">Calculators</a>
-
-    <!-- bottom of the menu -->
-    <div class="sidebar-bottom">
-      <a class="menu-link active" href="settings.html">Settings</a>
-      <div class="user-row">
-        <span class="avatar" id="avatar"></span>
-        <span class="user-name" id="profile-name"></span>
-        <button class="logout-button" onclick="logOut()">Log out</button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- the big panel on the right -->
+<body class="app" data-menu="money" data-page="settings">
   <main class="page">
     <div class="content">
 
       <h1>Settings</h1>
 
-      <!-- 1. light or dark mode (works for everyone) -->
       <div class="card">
         <p class="card-title">Appearance</p>
         <div class="button-row">
-          <!-- theme.js changes this button's words to "Light mode" or "Dark mode" -->
           <button class="pill-button" id="theme-button" onclick="toggleTheme()">Light mode</button>
         </div>
       </div>
 
-      <!-- the demo can't change these, so we show this note instead -->
       <div class="card" id="demo-note" hidden>
         <p class="card-title">Your account</p>
-        <p class="card-text">You're in test mode, so nothing is saved. <a href="signup.html">Make an account</a> to pick a username and password.</p>
+        <p class="card-text">You're in test mode, so nothing is saved. <a href="index.html#signup">Make an account</a> to pick a username and password.</p>
       </div>
 
-      <!-- everything below is only for real accounts -->
       <div id="account-settings" hidden>
 
-        <!-- 2. change username -->
         <div class="card">
           <p class="card-title">Change username</p>
           <div class="calc-inputs">
@@ -80,13 +40,13 @@
           <p class="feedback" id="name-message"></p>
         </div>
 
-        <!-- 3. change password -->
         <div class="card">
           <p class="card-title">Change password</p>
           <div class="calc-inputs">
             <div class="calc-input">
               <label for="new-pass">New password</label>
               <input type="password" id="new-pass">
+              <ul class="rules" id="pass-rules"></ul>
             </div>
             <div class="calc-input">
               <label for="new-pass2">Type it again</label>
@@ -97,7 +57,6 @@
           <p class="feedback" id="pass-message"></p>
         </div>
 
-        <!-- 4. start over -->
         <div class="card">
           <p class="card-title">Start over</p>
           <p class="card-text">Clears your lessons, XP, cards, bills, budget, and goals. Your username and password stay the same.</p>
@@ -111,7 +70,6 @@
     </div>
   </main>
 
-  <!-- the popup that asks you to type a sentence before your account is reset (hidden until then) -->
   <div class="popup-backdrop" id="reset-popup" hidden>
     <div class="popup">
       <button class="popup-close" onclick="closeResetPopup()">&times;</button>
@@ -127,8 +85,140 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="cloud.js"></script>
-  <script src="common.js"></script>
-  <script src="settings.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+function showMessage(id, message, good) {
+  let box = document.getElementById(id);
+  box.textContent = message;
+  if (good) {
+    box.className = "feedback feedback-right";
+  } else {
+    box.className = "feedback feedback-wrong";
+  }
+}
+
+function showSettings() {
+  if (mode !== "account") {
+    document.getElementById("demo-note").hidden = false;
+  } else {
+    document.getElementById("account-settings").hidden = false;
+    document.getElementById("new-name").value = userName;
+  }
+}
+
+async function changeUsername() {
+  let newName = document.getElementById("new-name").value.trim();
+  let button = document.getElementById("name-button");
+
+  if (!isGoodUsername(newName)) {
+    showMessage("name-message", "Usernames are 3 to 20 letters, numbers, or _ (no spaces).", false);
+    return;
+  }
+  if (newName === userName) {
+    showMessage("name-message", "That's already your username.", false);
+    return;
+  }
+
+  button.disabled = true;
+
+  let result = await db.rpc("change_username", { new_username: newName });
+  button.disabled = false;
+
+  if (result.error !== null) {
+    showMessage("name-message", "Something went wrong: " + result.error.message, false);
+    return;
+  }
+  if (result.data === "taken") {
+    showMessage("name-message", "That username is taken. Try another one.", false);
+    return;
+  }
+  if (result.data !== "ok") {
+    showMessage("name-message", "Usernames are 3 to 20 letters, numbers, or _ (no spaces).", false);
+    return;
+  }
+
+  localStorage.setItem("name", newName);
+  userName = newName;
+  showProfile();
+  await saveToCloud();
+
+  showMessage("name-message", "Saved! Log in with " + newName + " from now on.", true);
+}
+
+document.getElementById("new-pass").addEventListener("input", function () {
+  showPasswordRules("new-pass", "pass-rules");
+});
+showPasswordRules("new-pass", "pass-rules");
+
+async function changePassword() {
+  let password = document.getElementById("new-pass").value;
+  let password2 = document.getElementById("new-pass2").value;
+  let button = document.getElementById("pass-button");
+
+  if (passwordProblem(password) !== "") {
+    showMessage("pass-message", passwordProblem(password), false);
+    return;
+  }
+  if (password !== password2) {
+    showMessage("pass-message", "The two passwords don't match.", false);
+    return;
+  }
+
+  button.disabled = true;
+  let result = await db.auth.updateUser({ password: password });
+  button.disabled = false;
+
+  if (result.error !== null) {
+    if (result.error.message.includes("different")) {
+      showMessage("pass-message", "That's already your password.", false);
+    } else {
+      showMessage("pass-message", "Something went wrong: " + result.error.message, false);
+    }
+    return;
+  }
+
+  document.getElementById("new-pass").value = "";
+  document.getElementById("new-pass2").value = "";
+  showMessage("pass-message", "Saved! Use your new password next time you log in.", true);
+}
+
+let resetSentence = "I want to completely reset my account";
+
+function openResetPopup() {
+  document.getElementById("reset-text").value = "";
+  document.getElementById("reset-error").textContent = "";
+  document.getElementById("reset-popup").hidden = false;
+}
+
+function closeResetPopup() {
+  document.getElementById("reset-popup").hidden = true;
+}
+
+async function resetAccount() {
+  let typed = document.getElementById("reset-text").value.trim();
+
+  if (typed !== resetSentence) {
+    document.getElementById("reset-error").textContent = "Type the sentence exactly as it's shown.";
+    return;
+  }
+
+  let toRemove = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    let key = localStorage.key(i);
+    if (key !== "name" && key !== "mode" && key !== "theme" && !key.startsWith("sb-")) {
+      toRemove.push(key);
+    }
+  }
+  for (let i = 0; i < toRemove.length; i++) {
+    localStorage.removeItem(toRemove[i]);
+  }
+
+  await saveToCloud();
+  window.location.href = "overview.html";
+}
+
+showSettings();
+  </script>
 </body>
 </html>

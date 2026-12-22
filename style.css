@@ -1,114 +1,72 @@
-/* ==========================================================
-   style.css - how every page looks
-   ========================================================== */
-
-
-/* ---------- Font ---------- */
-/* the font file is saved in our project, so it works without internet */
-@font-face {
-  font-family: "Nunito";
-  src: url("fonts/nunito.woff2");
-  font-weight: 400 800;
-}
-
-
-/* ---------- Colors: dark mode (the normal look) ---------- */
-/* every color on the site comes from these variables */
+@font-face { font-family: "Fraunces"; src: url("fonts/fraunces.woff2"); font-weight: 400 700; }
+@font-face { font-family: "Instrument Sans"; src: url("fonts/instrument.woff2"); font-weight: 400 700; }
 :root {
-  --sidebar: #141414;              /* menu on the left */
-  --sidebar-title: #F2F2F2;        /* "Budget Academy" in the menu */
-  --sidebar-text: #B8B8B8;         /* menu links */
-  --sidebar-hover: #222222;        /* menu link when your mouse is on it */
-  --sidebar-active: #2A2A2A;       /* the page you're on */
-  --sidebar-active-text: #F2F2F2;
-  --logo-tile: transparent;        /* no tile behind the logo in dark mode */
-
-  --panel: #1E1E1E;                /* the big area on the right */
-  --card: #2A2A2A;                 /* boxes */
-  --card-inside: #1E1E1E;          /* things inside boxes, like text inputs */
-  --tint: #23302A;                 /* light green box (next lesson) */
-
-  --text: #F2F2F2;
-  --text-grey: #A0A0A0;
-  --border: #3A3A3A;
-
-  --green: #22C55E;
-  --dark-green: #16A34A;
-  --button-text: #1E1E1E;          /* text on green buttons */
-  --button-edge: 0 4px 0 #16A34A;  /* darker strip under green buttons */
-
-  --banner: #3A2F14;               /* demo banner */
-  --banner-text: #FCD34D;
-
-  --yellow: #F59E0B;
-  --yellow-tint: #3A2F14;
-  --red: #DC2626;
+  --sidebar: #121314;
+  --sidebar-title: #E9EBEA;
+  --sidebar-text: #8F9694;
+  --sidebar-hover: #1A1C1D;
+  --sidebar-active: #212426;
+  --sidebar-active-text: #FFFFFF;
+  --logo-tile: transparent;
+  --panel: #121314;
+  --card: #1A1C1D;
+  --card-inside: #151718;
+  --tint: #1D2A24;
+  --text: #E9EBEA;
+  --text-grey: #8F9694;
+  --border: #2A2D2F;
+  --shadow: rgba(0, 0, 0, 0.45);
+  --green: #7CC4A0;
+  --dark-green: #3E8A68;
+  --button-text: #0E1512;
+  --button-edge: none;
+  --banner: #1A1C1D;
+  --banner-text: #8F9694;
+  --yellow: #D9A441;
+  --yellow-tint: #2E2616;
+  --red: #E07468;
+  --red-tint: #35201E;
+  --paper: #DCDDD8;
+  --paper-dark: #C9CAC4;
+  --ink: #151716;
 }
-
-
-/* ---------- Colors: light mode ---------- */
-/* theme.js adds the class "light" to the page, then these colors are used instead */
 .light {
-  --sidebar: #15803D;              /* green menu */
-  --sidebar-title: #FFFFFF;
-  --sidebar-text: #E3F5E9;
-  --sidebar-hover: #198F45;        /* a little lighter green */
-  --sidebar-active: #FFFFFF;
-  --sidebar-active-text: #15803D;
-  --logo-tile: #FFFFFF;            /* white tile behind the logo in light mode */
-
-  --panel: #DDE5EE;                /* light grey-blue, easier on the eyes than pure white */
-  --card: #E9EFF6;                 /* boxes are a little lighter, so they stand out */
-  --card-inside: #D4DDE8;
-  --tint: #D8ECDE;
-
-  --text: #1A1A1A;
-  --text-grey: #6B6B6B;
-  --border: #C4CFDC;
-
-  --green: #16A34A;
-  --dark-green: #15803D;
+  --sidebar: #F5F5F3;
+  --sidebar-title: #151716;
+  --sidebar-text: #666B69;
+  --sidebar-hover: #ECECE8;
+  --sidebar-active: #E4E4DF;
+  --sidebar-active-text: #151716;
+  --logo-tile: transparent;
+  --panel: #F5F5F3;
+  --card: #FFFFFF;
+  --card-inside: #EEEEEB;
+  --tint: #E1EEE6;
+  --text: #151716;
+  --text-grey: #666B69;
+  --border: #E0E0DC;
+  --shadow: rgba(30, 30, 20, 0.15);
+  --green: #1E6B4A;
+  --dark-green: #17553A;
   --button-text: #FFFFFF;
-  --button-edge: none;             /* flat buttons in light mode */
-
-  --banner: #FEF3C7;
-  --banner-text: #92400E;
-
-  --yellow: #D97706;
-  --yellow-tint: #FEF3C7;
-  --red: #DC2626;
+  --button-edge: none;
+  --banner: #FFFFFF;
+  --banner-text: #666B69;
+  --yellow: #9A6A0A;
+  --yellow-tint: #F6EBCF;
+  --red: #B5392E;
+  --red-tint: #F8E1DD;
 }
-
-
-/* ---------- Whole page ---------- */
-/* anything with "hidden" on it is really hidden,
-   even if another rule below gives it a display style */
-[hidden] {
-  display: none !important;
-}
-
+[hidden] { display: none !important; }
 body {
   margin: 0;
   background-color: var(--panel);
   color: var(--text);
-  font-family: "Nunito", sans-serif;
-  /* every digit is the same width, so money lines up */
+  font-family: "Instrument Sans", sans-serif;
   font-variant-numeric: tabular-nums;
 }
-
-/* pages after logging in: the menu color shows around the big panel */
-body.app {
-  background-color: var(--sidebar);
-}
-
-a {
-  color: var(--green);
-  font-weight: 700;
-}
-
-
-/* ---------- Buttons ---------- */
-/* green button (the normal button) */
+body.app { background-color: var(--sidebar); }
+a { color: var(--green); font-weight: 700; }
 button {
   width: 100%;
   padding: 12px;
@@ -118,17 +76,13 @@ button {
   border-radius: 12px;
   box-shadow: var(--button-edge);
   font-family: inherit;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
   cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease;
 }
-
-/* when you press a button it moves down a little */
-button:active {
-  transform: translateY(2px);
-}
-
-/* round "pill" button with a thin border (used for links that look like buttons) */
+button:hover:not(:disabled), .pill-button:hover { filter: brightness(1.08); }
+button:active { transform: translateY(2px); }
 .pill-button {
   display: inline-block;
   width: auto;
@@ -136,67 +90,23 @@ button:active {
   background-color: var(--card);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 8px;
   box-shadow: none;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   text-decoration: none;
 }
-
-/* a pill button that is green */
 .green-pill {
   background-color: var(--green);
   color: var(--button-text);
   border-color: var(--green);
   box-shadow: var(--button-edge);
 }
-
-/* smaller pill button */
-.small-pill {
-  padding: 6px 14px;
-  font-size: 14px;
-}
-
-/* small green button that isn't full width */
-.small-button {
-  width: auto;
-  padding: 10px 20px;
-  font-size: 16px;
-}
-
-/* grey button for less important things (like the demo button) */
-.demo-button {
-  background-color: var(--card);
-  color: var(--text);
-  border: 1px solid var(--border);
-  box-shadow: none;
-}
-
-
-/* ---------- Log In page ---------- */
-.login-page {
-  max-width: 380px;
-  margin: 80px auto;
-  padding: 0 16px;
-  text-align: center;
-}
-
-.logo {
-  width: 100px;
-}
-
-.login-page h1 {
-  margin: 8px 0 4px 0;
-  font-size: 32px;
-}
-
-.slogan {
-  margin: 0 0 32px 0;
-  color: var(--text-grey);
-  font-size: 18px;
-}
-
-/* the box around the form */
+.small-pill { padding: 6px 14px; font-size: 13px; }
+.login-page { max-width: 380px; margin: 80px auto; padding: 0 16px; text-align: center; }
+.logo { width: 100px; }
+.login-page h1 { margin: 8px 0 4px 0; font-size: 44px; }
+.slogan { margin: 0 0 32px 0; color: var(--text-grey); font-size: 17px; }
 .login-box {
   padding: 28px;
   background-color: var(--card);
@@ -204,13 +114,7 @@ button:active {
   border-radius: 20px;
   text-align: left;
 }
-
-label {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: 700;
-}
-
+label { display: block; margin-bottom: 6px; font-weight: 700; }
 input {
   width: 100%;
   box-sizing: border-box;
@@ -221,71 +125,41 @@ input {
   border: 1px solid var(--border);
   border-radius: 10px;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 15px;
 }
-
-/* green outline when you click into a box */
-input:focus {
-  outline: none;
-  border-color: var(--green);
-}
-
-/* the small "or" between the two buttons */
-.or-text {
-  margin: 16px 0;
-  color: var(--text-grey);
-  text-align: center;
-}
-
-.signup-text {
-  margin-top: 24px;
-  color: var(--text-grey);
-}
-
-
-/* ---------- Menu on the left (sidebar) ---------- */
+input:focus, select:focus { outline: none; border-color: var(--green); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.signup-text { margin-top: 24px; color: var(--text-grey); }
 .sidebar {
-  position: fixed;       /* stays in place when you scroll */
+  position: fixed;
   top: 0;
   left: 0;
   width: 240px;
-  height: 100vh;         /* as tall as the screen */
+  height: 100vh;
   padding: 20px 16px;
   box-sizing: border-box;
   background-color: var(--sidebar);
 }
-
-/* logo and name */
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 20px;
   color: var(--sidebar-title);
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 800;
-  white-space: nowrap;   /* keeps "Budget Academy" on one line */
+  white-space: nowrap;
 }
-
-/* the logo sits on a small tile so it shows up on the green menu */
-.brand img {
-  width: 30px;
-  padding: 3px;
-  background-color: var(--logo-tile);
-  border-radius: 8px;
-}
-
-/* the 2 main sections, side by side like tabs */
 .section-switch {
+  margin-bottom: 16px;
   display: flex;
   gap: 4px;
   padding: 4px;
   background-color: var(--sidebar-hover);
   border-radius: 12px;
 }
-
 .section-switch a {
-  flex: 1;               /* both tabs are the same width */
+  flex: 1;
   padding: 8px 0;
   color: var(--sidebar-text);
   border-radius: 9px;
@@ -294,24 +168,8 @@ input:focus {
   text-align: center;
   text-decoration: none;
 }
-
-.section-switch a.active {
-  background-color: var(--sidebar-active);
-  color: var(--sidebar-active-text);
-}
-
-/* small title above a group of links, like "MY MONEY" */
-.menu-label {
-  margin: 24px 12px 8px 12px;
-  color: var(--sidebar-text);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-
-/* one link in the menu */
+.section-switch a.active { background-color: var(--sidebar-active); color: var(--sidebar-active-text); }
+.brand img { width: 30px; padding: 3px; background-color: var(--logo-tile); border-radius: 8px; }
 .menu-link {
   display: block;
   width: 100%;
@@ -323,38 +181,15 @@ input:focus {
   border: none;
   border-radius: 10px;
   box-shadow: none;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   text-align: left;
   text-decoration: none;
 }
-
-.menu-link:hover {
-  background-color: var(--sidebar-hover);
-}
-
-/* the page you're on */
-.menu-link.active {
-  background-color: var(--sidebar-active);
-  color: var(--sidebar-active-text);
-}
-
-/* the stuff at the very bottom of the menu */
-.sidebar-bottom {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 16px;
-}
-
-/* your name with a circle that has your first letter */
-.user-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-}
-
+.menu-link:hover { background-color: var(--sidebar-hover); }
+.menu-link.active { background-color: var(--sidebar-active); color: var(--sidebar-active-text); }
+.sidebar-bottom { position: absolute; left: 16px; right: 16px; bottom: 16px; }
+.user-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
 .avatar {
   width: 34px;
   height: 34px;
@@ -365,27 +200,17 @@ input:focus {
   font-weight: 800;
   text-align: center;
 }
-
-.user-name {
-  flex: 1;
-  color: var(--sidebar-title);
-  font-weight: 800;
-}
-
+.user-name { flex: 1; color: var(--sidebar-title); font-weight: 800; }
 .logout-button {
   width: auto;
   padding: 0;
   background-color: transparent;
   color: var(--sidebar-text);
   box-shadow: none;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: underline;
 }
-
-
-/* ---------- The big panel on the right ---------- */
-/* it starts after the 240px menu, with a little space around it */
 .page {
   min-height: calc(100vh - 24px);
   margin: 12px 12px 12px 252px;
@@ -394,19 +219,8 @@ input:focus {
   background-color: var(--panel);
   border-radius: 20px;
 }
-
-/* keeps everything in the middle and not too wide */
-.content {
-  max-width: 960px;
-  margin: 0 auto;
-}
-
-.page h1 {
-  margin: 0 0 24px 0;
-  font-size: 34px;
-}
-
-/* yellow strip at the top in the demo */
+.content { max-width: 960px; margin: 0 auto; }
+.page h1 { margin: 0 0 24px 0; font-size: 44px; }
 .demo-banner {
   margin-bottom: 32px;
   padding: 12px 16px;
@@ -416,13 +230,7 @@ input:focus {
   font-weight: 700;
   text-align: center;
 }
-
-.demo-banner a {
-  color: var(--banner-text);
-}
-
-
-/* ---------- Cards (boxes) ---------- */
+.demo-banner a { color: var(--banner-text); }
 .card {
   margin-bottom: 24px;
   padding: 28px;
@@ -430,217 +238,40 @@ input:focus {
   border: 1px solid var(--border);
   border-radius: 20px;
 }
-
-/* small grey title at the top of a card */
-.card-label {
-  margin: 0 0 8px 0;
-  color: var(--text-grey);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.card-title {
-  margin: 0 0 6px 0;
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.card-text {
-  margin: 0;
-  color: var(--text-grey);
-  font-size: 17px;
-}
-
-/* very big text */
-.huge-text {
-  margin: 0;
-  font-size: 44px;
-  font-weight: 800;
-}
-
-/* big text */
-.big-text {
-  margin: 0 0 12px 0;
-  font-size: 24px;
-  font-weight: 800;
-}
-
-.small-text {
-  margin: 12px 0 0 0;
-  color: var(--text-grey);
-  font-size: 16px;
-}
-
-.tip-text {
-  margin: 0;
-  font-size: 19px;
-}
-
-/* 2 things side by side */
-.two-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-bottom: 24px;
-}
-
-/* the grid already adds space between cards, so cards inside it don't need their own */
-.two-columns .card {
-  margin-bottom: 0;
-}
-
-/* title on the left, button on the right (like "Upcoming bills ... View all") */
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 40px 0 14px 0;
-}
-
-.section-title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 800;
-}
-
-
-/* ---------- Home page (Overview) ---------- */
-/* "Good afternoon, Alex" on the left, number boxes on the right */
-.greeting-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 32px;
-}
-
-.greeting {
-  margin: 0 0 20px 0;
-  font-size: 34px;
-  font-weight: 800;
-}
-
-/* the name is grey */
-.grey {
-  color: var(--text-grey);
-}
-
-/* buttons next to each other (they go to a new line if there isn't room) */
-.button-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-/* the small number boxes */
-.stat-boxes {
-  display: flex;
-  gap: 8px;
-}
-
-.stat-box {
-  width: 76px;
-  padding: 10px 0;
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  text-align: center;
-}
-
-.stat-number {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 800;
-}
-
-.stat-label {
-  margin: 0;
-  color: var(--text-grey);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-
-.stat-caption {
-  margin: 12px 0 0 0;
-  color: var(--text-grey);
-  text-align: right;
-}
-
-/* a card with words on the left and a button on the right */
-.row-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-/* the light green "next lesson" card */
-.lesson-banner {
-  background-color: var(--tint);
-}
-
-.banner-title {
-  margin: 0 0 18px 0;
-  font-size: 28px;
-  font-weight: 800;
-}
-
-/* lines with a green check mark in front */
-.check-item {
-  margin: 0 0 10px 0;
-  font-size: 18px;
-}
-
-.check {
-  margin-right: 8px;
-  color: var(--green);
-  font-weight: 800;
-}
-
-.lesson-banner .green-pill {
-  margin-top: 12px;
-}
-
-/* the list of bills */
-.list-card {
-  padding: 8px 24px;
-}
-
+.card-label { margin: 0 0 8px 0; color: var(--text-grey); font-size: 15px; font-weight: 700; }
+.card-title { margin: 0 0 6px 0; font-size: 22px; font-weight: 800; }
+.card-text { margin: 0; color: var(--text-grey); font-size: 15px; }
+.huge-text { margin: 0; font-size: 44px; font-weight: 800; }
+.big-text { margin: 0 0 12px 0; font-size: 22px; font-weight: 800; }
+.small-text { margin: 12px 0 0 0; color: var(--text-grey); font-size: 15px; }
+.two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+.two-columns .card { margin-bottom: 0; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin: 40px 0 14px 0; }
+.section-title { margin: 0; font-size: 22px; font-weight: 800; }
+.grey { color: var(--text-grey); }
+.button-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.lesson-banner { background-color: var(--tint); }
+.check { margin-right: 8px; color: var(--green); font-weight: 800; }
+.lesson-banner .green-pill { margin-top: 12px; }
 .bill-row {
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 16px 0;
   border-bottom: 1px solid var(--border);
-  font-size: 18px;
+  font-size: 17px;
 }
-
-/* no line under the last bill */
-.bill-row:last-child {
-  border-bottom: none;
-}
-
-.bill-name {
-  flex: 1;               /* takes up the extra space, pushing the rest right */
-  font-weight: 700;
-}
-
-/* small rounded label like "Due in 2 days" */
+.bill-row:last-child { border-bottom: none; }
+.bill-name { flex: 1; font-weight: 700; }
 .chip {
   padding: 4px 12px;
   background-color: var(--card-inside);
   color: var(--text-grey);
-  border-radius: 999px;
-  font-size: 14px;
+  border-radius: 8px;
+  font-size: 13px;
   font-weight: 700;
 }
-
-/* bills due soon get a yellow label */
-.chip-soon {
-  background-color: var(--yellow-tint);
-  color: var(--yellow);
-}
-
-/* one box split into 2 halves, each with a big number */
+.chip-soon { background-color: var(--yellow-tint); color: var(--yellow); }
 .split-card {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -648,161 +279,144 @@ input:focus {
   border: 1px solid var(--border);
   border-radius: 20px;
 }
-
-.split-card div {
-  padding: 24px;
-}
-
-/* line between the 2 halves */
-.split-card div + div {
-  border-left: 1px solid var(--border);
-}
-
-.split-number {
-  margin: 0 0 6px 0;
-  font-size: 30px;
-  font-weight: 800;
-}
-
-.split-label {
-  margin: 0;
-  color: var(--text-grey);
-  font-size: 16px;
-}
-
-
-/* ---------- Learn Mode page ---------- */
-.lesson-description {
-  margin: 16px 0 24px 0;
-  color: var(--text-grey);
-  font-size: 18px;
-}
-
-/* the big Resume button */
-.resume-button {
-  width: auto;
-  margin-top: 24px;
-  padding: 14px 40px;
-  border-radius: 999px;
-  font-size: 18px;
-}
-
-/* the lesson cards that show up under "See all courses" */
-.all-lessons {
-  margin-top: 24px;
-}
-
-/* you can click a lesson card, so the mouse turns into a hand */
-.lesson-card {
-  cursor: pointer;
-}
-
-/* green border when your mouse is over a card */
-.lesson-card:hover {
-  border-color: var(--green);
-}
-
-/* the "Completed" / "You're here" / "Not started" text */
-.lesson-status {
-  margin: 0;
-  color: var(--text-grey);
-  font-size: 16px;
-  font-weight: 800;
-}
-
-.lesson-done .lesson-status,
-.lesson-current .lesson-status {
-  color: var(--green);
-}
-
-/* the lesson you're on has a green border all the time */
-.lesson-current {
-  border: 2px solid var(--green);
-}
-
-
-/* ---------- Lesson steps (one screen at a time) ---------- */
-.lesson-name {
-  margin: 0 0 16px 0;
-  font-size: 30px;
-  font-weight: 800;
-}
-
-/* the big box that holds the step you're on */
-.stage {
-  min-height: 380px;
-  margin-top: 24px;
-  padding: 40px;
-}
-
-/* each new step fades in and slides up a tiny bit */
-.step-box {
-  animation: fade-in 0.3s;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* the small label at the top, like "QUICK CHECK" */
-.step-tag {
-  display: inline-block;
-  margin: 0 0 14px 0;
-  padding: 4px 12px;
-  background-color: var(--tint);
-  color: var(--green);
-  border-radius: 999px;
+.split-card div { padding: 24px; }
+.split-card div + div { border-left: 1px solid var(--border); }
+.split-number { margin: 0 0 6px 0; font-size: 30px; font-weight: 800; }
+.split-label { margin: 0; color: var(--text-grey); font-size: 15px; }
+.page .headline { margin: 0 0 8px 0; font-size: 30px; line-height: 1.3; }
+.plain-title { font-size: 24px; }
+.plain-title a { color: var(--text); text-decoration: none; transition: color 0.15s ease; }
+.plain-title a:hover { color: var(--green); }
+.envelopes { display: flex; gap: 16px; }
+.envelope { position: relative; flex: 1 1 0; min-width: 0; height: 190px; overflow: hidden; background-color: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+.envelope-cash { position: absolute; bottom: 0; left: 0; height: 6px; background-color: var(--green); animation: fill 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.envelope-words { position: absolute; inset: 18px 20px; display: flex; flex-direction: column; }
+.envelope-name { margin: 0; color: var(--text-grey); font-size: 14px; font-weight: 600; }
+.envelope-left { margin: auto 0 4px 0; font-size: 32px; line-height: 1; }
+.envelope-of { margin: 0; color: var(--text-grey); font-size: 14px; }
+.envelope-low .envelope-cash { background-color: var(--red); }
+.envelope-low .envelope-left { color: var(--red); }
+.overview-columns { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.day { min-height: 84px; border-top: 2px solid var(--border); }
+.day-today { border-top-color: var(--green); }
+.day-name { margin: 6px 0 0 0; color: var(--text-grey); font-size: 13px; font-weight: 700; }
+.day-today .day-name { color: var(--green); }
+.bill-tag {
+  margin: 6px 0 0 0;
+  padding: 4px 6px;
+  background-color: var(--paper);
+  color: var(--ink);
+  border-radius: 4px;
   font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  font-weight: 700;
+  line-height: 1.3;
 }
-
-.step-heading {
-  margin: 0 0 16px 0;
-  font-size: 28px;
-  font-weight: 800;
+.bill-tag-late { background-color: var(--red); color: #FFFFFF; }
+.late-bills { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 14px; }
+.late-bills .small-text { margin: 0 4px 6px 0; color: var(--red); font-weight: 800; }
+.wallet .money-card + .money-card { margin-top: -40%; }
+.money-card {
+  position: relative;
+  aspect-ratio: 1.586;
+  padding: 16px 18px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.35);
 }
-
-/* one point in a list, with a green line on the left */
-.point {
-  margin: 12px 0 0 0;
-  padding: 14px 18px;
-  background-color: var(--card-inside);
-  border-left: 4px solid var(--green);
-  border-radius: 10px;
-  font-size: 18px;
-}
-
-/* Jordan's circle and speech bubble, side by side */
-.story {
+.money-card-checking { background-color: var(--green); color: var(--button-text); }
+.money-card-savings { background-color: var(--dark-green); color: #FFFFFF; }
+.money-card-credit { background-color: var(--card); color: var(--text); border: 1px solid var(--border); }
+.money-card-cash { background-color: var(--paper); color: var(--ink); }
+.money-card-name { margin: 0; font-size: 15px; font-weight: 700; }
+.money-card-amount { margin: 2px 0 0 0; font-size: 22px; font-weight: 800; }
+.thick-bar { height: 14px; background-color: var(--card); border-radius: 7px; overflow: hidden; }
+.thick-bar-fill { height: 100%; background-color: var(--green); }
+.path-row { display: flex; align-items: flex-end; margin: 10px 0 18px 0; }
+.path-stop {
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 20px;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background-color: var(--card);
+  color: var(--text-grey);
+  font-size: 15px;
+  font-weight: 800;
 }
-
+.path-stop-done { background-color: var(--green); border-color: var(--green); color: var(--button-text); }
+.path-stop-current {
+  width: 54px;
+  height: 54px;
+  border: 3px solid var(--green);
+  background-color: var(--panel);
+  color: var(--text);
+}
+.path-here { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.path-line { flex: 1; min-width: 24px; height: 4px; margin-bottom: 20px; background-color: var(--border); }
+.path-line-done { background-color: var(--green); }
+.learning-next { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.learning-next .lesson-text { margin: 0; }
+.jordan-pic { width: 64px; height: 64px; object-fit: contain; }
+.path-here .jordan, .path-here .jordan-pic { width: 44px; height: 44px; line-height: 44px; font-size: 17px; }
+.jordan-line { display: flex; align-items: center; gap: 16px; }
+.jordan-line .lesson-text { margin: 0; }
+.calendar-month { margin: 24px 0 10px 0; font-size: 22px; font-weight: 800; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px; }
+.calendar-day-name {
+  margin: 0;
+  color: var(--text-grey);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.calendar-day {
+  min-height: 84px;
+  padding: 6px;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.calendar-today { border: 2px solid var(--green); }
+.calendar-num { margin: 0; color: var(--text-grey); font-size: 13px; font-weight: 700; }
+.calendar-bill {
+  margin: 4px 0 0 0;
+  padding: 2px 6px;
+  background-color: var(--tint);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.calendar-late { background-color: var(--red); color: #FFFFFF; }
+.lesson-description { margin: 16px 0 24px 0; color: var(--text-grey); font-size: 17px; }
+.resume-button { border-radius: 8px; width: auto; margin-top: 24px; padding: 14px 40px; border-radius: 8px; font-size: 17px; }
+.all-lessons { margin-top: 24px; }
+.lesson-card { cursor: pointer; }
+.lesson-card:hover { border-color: var(--green); }
+.lesson-status { margin: 0; color: var(--text-grey); font-size: 15px; font-weight: 800; }
+.lesson-done .lesson-status, .lesson-current .lesson-status { color: var(--green); }
+.lesson-current { border: 2px solid var(--green); }
+.lesson-name { margin: 0 0 16px 0; font-size: 30px; font-weight: 800; }
+.stage { min-height: 380px; margin-top: 24px; padding: 40px; }
+.step-tag { margin: 0 0 10px 0; color: var(--text-grey); font-size: 15px; font-weight: 700; }
+.step-heading { margin: 0 0 16px 0; font-size: 30px; font-weight: 800; }
+.point { margin: 10px 0 0 0; font-size: 17px; }
+.story { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
 .jordan {
-  flex-shrink: 0;        /* the circle never gets squished */
+  flex-shrink: 0;
   width: 64px;
   height: 64px;
   line-height: 64px;
   border-radius: 50%;
   background-color: var(--yellow);
   color: #1A1A1A;
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 800;
   text-align: center;
 }
-
-/* the speech bubble (the top left corner is pointy, so it looks like Jordan is talking) */
 .speech {
   flex: 1;
   padding: 18px 22px;
@@ -810,14 +424,7 @@ input:focus {
   border: 1px solid var(--border);
   border-radius: 4px 18px 18px 18px;
 }
-
-.speech-name {
-  margin: 0 0 6px 0;
-  color: var(--green);
-  font-weight: 800;
-}
-
-/* sort activity: one row per item */
+.speech-name { margin: 0 0 6px 0; color: var(--green); font-weight: 800; }
 .sort-row {
   display: flex;
   align-items: center;
@@ -825,144 +432,55 @@ input:focus {
   padding: 12px 0;
   border-bottom: 1px solid var(--border);
 }
-
-.sort-name {
-  flex: 1;
-  font-size: 19px;
-  font-weight: 700;
-}
-
+.sort-name { flex: 1; font-size: 17px; font-weight: 700; }
 .sort-button {
   width: auto;
   padding: 8px 22px;
   background-color: var(--card-inside);
   color: var(--text);
   border: 2px solid var(--border);
-  border-radius: 999px;
+  border-radius: 8px;
   box-shadow: none;
 }
-
-.sort-button:hover {
-  border-color: var(--green);
+.sort-button:hover { border-color: var(--green); }
+.sort-button:disabled { cursor: default; }
+.sort-result { width: 24px; font-size: 22px; font-weight: 800; text-align: center; }
+.calc-inputs { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0 16px 0; }
+.calc-input { width: 220px; }
+.calc-input input { margin: 0; font-size: 17px; }
+.next-to-input { align-self: flex-end; }
+.calc-answer {
+  margin: 16px 0 0 0;
+  padding: 16px 20px;
+  background-color: var(--card-inside);
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
 }
-
-.sort-button:disabled {
-  cursor: default;
-}
-
-/* the check or X at the end of a sort row */
-.sort-result {
-  width: 24px;
-  font-size: 22px;
-  font-weight: 800;
-  text-align: center;
-}
-
-/* calculator: the boxes you type in, side by side */
-.calc-inputs {
-  display: flex;
-  flex-wrap: wrap;        /* if there isn't room, boxes go to the next line */
-  gap: 16px;
-  margin: 20px 0 16px 0;
-}
-
-.calc-input {
-  width: 220px;
-}
-
-.calc-input input {
-  margin: 0;
-  font-size: 18px;
-}
-
-/* a button in a row of input boxes lines up with the boxes, not the labels */
-.next-to-input {
-  align-self: flex-end;
-}
-
-/* the 3 answer boxes side by side */
-.calc-results {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 16px;
-  margin-top: 16px;
-}
-
+.calc-results { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 16px; }
 .calc-box {
   padding: 20px;
   background-color: var(--card-inside);
   border: 1px solid var(--border);
   border-radius: 14px;
 }
-
-/* Learn Mode: a heading for each unit */
-.unit-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 40px 0 16px 0;
-}
-
-.unit-title {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 800;
-}
-
-.unit-progress {
-  margin: 0;
-  color: var(--text-grey);
-  font-weight: 700;
-}
-
-/* badges you've earned */
-.badge-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 14px;
-}
-
+.unit-header { display: flex; justify-content: space-between; align-items: baseline; margin: 40px 0 16px 0; }
+.unit-title { margin: 0; font-size: 22px; font-weight: 800; }
+.unit-progress { margin: 0; color: var(--text-grey); font-weight: 700; }
+.badge-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .badge {
   padding: 8px 16px;
   background-color: var(--tint);
   color: var(--green);
-  border-radius: 999px;
+  border-radius: 8px;
   font-weight: 800;
 }
-
-/* unit badges are gold */
-.badge-unit {
-  background-color: var(--yellow-tint);
-  color: var(--yellow);
-}
-
-/* Back on the left, Next on the right */
-.step-nav {
-  display: flex;
-  align-items: center;
-}
-
-/* "Answer to keep going" fills the space in the middle */
-.step-hint {
-  flex: 1;
-  margin-right: 16px;
-  color: var(--text-grey);
-  text-align: right;
-}
-
-/* the Next button is faded out until you answer */
-.green-pill:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* the "Lesson complete!" screen */
-.finish {
-  padding: 20px 0;
-  text-align: center;
-}
-
+.badge-unit { background-color: var(--yellow-tint); color: var(--yellow); }
+.step-nav { display: flex; align-items: center; }
+.step-hint { flex: 1; margin-right: 16px; color: var(--text-grey); text-align: right; }
+.green-pill:disabled { opacity: 0.4; cursor: not-allowed; }
+.finish { padding: 20px 0; text-align: center; }
 .finish-check {
   width: 88px;
   height: 88px;
@@ -974,45 +492,12 @@ input:focus {
   font-size: 44px;
   font-weight: 800;
 }
-
-.reward-row {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  margin: 8px 0 28px 0;
-}
-
-.reward {
-  min-width: 180px;
-  padding: 20px;
-  background-color: var(--tint);
-  border-radius: 16px;
-}
-
-.finish-buttons {
-  justify-content: center;
-}
-
-/* the unit badge on the "Lesson complete!" screen is gold
-   (this comes after .reward so the gold color wins) */
-.unit-reward {
-  background-color: var(--yellow-tint);
-}
-
-.unit-reward .split-number {
-  color: var(--yellow);
-}
-
-
-/* ---------- One lesson page ---------- */
-/* the lesson's main text */
-.lesson-text {
-  margin: 0;
-  font-size: 19px;
-  line-height: 1.6;
-}
-
-/* an answer button in the quiz (grey, text on the left) */
+.reward-row { display: flex; justify-content: center; gap: 16px; margin: 8px 0 28px 0; }
+.reward { min-width: 180px; padding: 20px; background-color: var(--tint); border-radius: 16px; }
+.finish-buttons { justify-content: center; }
+.unit-reward { background-color: var(--yellow-tint); }
+.unit-reward .split-number { color: var(--yellow); }
+.lesson-text { margin: 0; font-size: 17px; line-height: 1.6; }
 .choice {
   display: block;
   margin-bottom: 12px;
@@ -1021,69 +506,27 @@ input:focus {
   color: var(--text);
   border: 2px solid var(--border);
   box-shadow: none;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
   text-align: left;
 }
-
-/* green border when your mouse is over a choice */
-.choice:hover {
-  border-color: var(--green);
-}
-
-/* after you answer, the buttons are locked */
-.choice:disabled {
-  cursor: default;
-  border-color: var(--border);
-}
-
-/* the right answer turns green */
-.choice-right,
-.choice-right:disabled {
+.choice:hover { border-color: var(--green); }
+.choice:disabled { cursor: default; border-color: var(--border); }
+.choice-right, .choice-right:disabled {
   background-color: var(--green);
   border-color: var(--green);
   color: var(--button-text);
 }
-
-/* a wrong answer you picked turns red */
-.choice-wrong,
-.choice-wrong:disabled {
+.choice-wrong, .choice-wrong:disabled {
   background-color: var(--red);
   border-color: var(--red);
   color: #FFFFFF;
 }
-
-/* the message under a question after you answer */
-.feedback {
-  margin: 16px 0 0 0;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.feedback-right {
-  color: var(--green);
-}
-
-.feedback-wrong {
-  color: var(--red);
-}
-
-
-/* ---------- Exams ---------- */
-/* (these come after the .choice styles so the highlight wins) */
-/* the answer you picked (before the exam is graded) */
-.choice-picked {
-  background-color: var(--tint);
-  border-color: var(--green);
-}
-
-/* the red X when you don't pass */
-.finish-fail {
-  background-color: var(--red);
-  color: #FFFFFF;
-}
-
-/* one exam in the Exams card: name on the left, button on the right */
+.feedback { margin: 16px 0 0 0; font-size: 15px; font-weight: 700; }
+.feedback-right { color: var(--green); }
+.feedback-wrong { color: var(--red); }
+.choice-picked { background-color: var(--tint); border-color: var(--green); }
+.finish-fail { background-color: var(--red); color: #FFFFFF; }
 .exam-row {
   display: flex;
   justify-content: space-between;
@@ -1092,47 +535,14 @@ input:focus {
   padding: 16px 0;
   border-bottom: 1px solid var(--border);
 }
-
-.exam-row:last-child {
-  border-bottom: none;
-}
-
-.exam-name {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-}
-
-.exam-row .small-text {
-  margin-top: 4px;
-}
-
-/* the review after an exam */
-.review-title {
-  margin: 48px 0 24px 0;
-  font-size: 30px;
-}
-
-.review-card .big-text {
-  font-size: 20px;
-}
-
-.review-line {
-  margin: 0 0 6px 0;
-  font-size: 17px;
-}
-
-.review-right {
-  color: var(--green);
-}
-
-.review-wrong {
-  color: var(--red);
-}
-
-
-/* ---------- Exam bars (in "See all courses") ---------- */
-/* a clickable bar under each lesson, and after each unit */
+.exam-row:last-child { border-bottom: none; }
+.exam-name { margin: 0; font-size: 17px; font-weight: 800; }
+.exam-row .small-text { margin-top: 4px; }
+.review-title { margin: 48px 0 24px 0; font-size: 30px; }
+.review-card .big-text { font-size: 17px; }
+.review-line { margin: 0 0 6px 0; font-size: 15px; }
+.review-right { color: var(--green); }
+.review-wrong { color: var(--red); }
 .exam-bar {
   display: flex;
   justify-content: space-between;
@@ -1145,42 +555,12 @@ input:focus {
   border-radius: 12px;
   cursor: pointer;
 }
-
-.exam-bar:hover {
-  background-color: var(--tint);
-}
-
-.exam-bar-name {
-  font-weight: 800;
-}
-
-.exam-bar-status {
-  color: var(--text-grey);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* locked bars are grey */
-.exam-bar-locked {
-  border-color: var(--border);
-  color: var(--text-grey);
-}
-
-/* passed bars have a light green background */
-.exam-bar-passed {
-  background-color: var(--tint);
-}
-
-/* the unit exam and final exam bars are bigger */
-.exam-bar-big {
-  margin-top: 24px;
-  padding: 20px 24px;
-  font-size: 20px;
-}
-
-
-/* ---------- Popup ---------- */
-/* the dark see-through layer that covers the whole page */
+.exam-bar:hover { background-color: var(--tint); }
+.exam-bar-name { font-weight: 800; }
+.exam-bar-status { color: var(--text-grey); font-size: 13px; font-weight: 700; }
+.exam-bar-locked { border-color: var(--border); color: var(--text-grey); }
+.exam-bar-passed { background-color: var(--tint); }
+.exam-bar-big { margin-top: 24px; padding: 20px 24px; font-size: 17px; }
 .popup-backdrop {
   position: fixed;
   top: 0;
@@ -1191,10 +571,8 @@ input:focus {
   justify-content: center;
   align-items: center;
   background-color: rgba(0, 0, 0, 0.5);
-  z-index: 10;          /* on top of everything else */
+  z-index: 10;
 }
-
-/* the box in the middle */
 .popup {
   position: relative;
   width: 420px;
@@ -1203,19 +581,8 @@ input:focus {
   border: 1px solid var(--border);
   border-radius: 20px;
 }
-
-.popup-title {
-  margin: 0 0 12px 0;
-  padding-right: 30px;  /* room for the X */
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.popup .card-text {
-  margin-bottom: 24px;
-}
-
-/* the X in the top right corner */
+.popup-title { margin: 0 0 12px 0; padding-right: 30px; font-size: 22px; font-weight: 800; }
+.popup .card-text { margin-bottom: 24px; }
 .popup-close {
   position: absolute;
   top: 16px;
@@ -1226,37 +593,12 @@ input:focus {
   background-color: transparent;
   color: var(--text-grey);
   box-shadow: none;
-  font-size: 26px;
+  font-size: 30px;
   line-height: 36px;
 }
-
-.popup-close:hover {
-  color: var(--text);
-}
-
-
-/* ---------- Progress bars ---------- */
-/* the grey background of the bar */
-.bar {
-  height: 12px;
-  background-color: var(--border);
-  border-radius: 6px;
-}
-
-/* the green part (JavaScript sets how wide it is) */
-.bar-fill {
-  height: 12px;
-  background-color: var(--green);
-  border-radius: 6px;
-  transition: width 0.3s;   /* the bar slides when it changes */
-}
-
-
-/* ==========================================================
-   My Money pages (Cards, Bills, Budget, Goals, Taxes)
-   ========================================================== */
-
-/* dropdowns look like the text boxes */
+.popup-close:hover { color: var(--text); }
+.bar { height: 12px; background-color: var(--border); border-radius: 6px; }
+.bar-fill { height: 12px; background-color: var(--green); border-radius: 6px; transition: width 0.3s; }
 select {
   width: 100%;
   box-sizing: border-box;
@@ -1267,110 +609,34 @@ select {
   border: 1px solid var(--border);
   border-radius: 10px;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 15px;
 }
-
-.calc-input select {
-  margin: 0;
-}
-
-/* the add / edit forms have a green border */
-.form-card {
-  border: 2px solid var(--green);
-}
-
-/* one item in a list (a card, a bill, a goal, ...) */
-.item-card {
-  padding: 20px 24px;
-  margin-bottom: 12px;
-}
-
-/* name on the left, amount and buttons on the right */
-.item-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-
-.item-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.item-name {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 800;
-}
-
-.item-amount {
-  margin: 0 8px 0 0;
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.item-card .small-text {
-  margin-top: 4px;
-}
-
-.item-card .bar {
-  margin-top: 14px;
-}
-
-/* small Edit / Delete buttons that look like links */
+.calc-input select { margin: 0; }
+.form-card { border: 2px solid var(--green); }
+.item-card { padding: 20px 24px; margin-bottom: 12px; }
+.item-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.item-right { display: flex; align-items: center; gap: 12px; }
+.item-name { margin: 0; font-size: 17px; font-weight: 800; }
+.item-amount { margin: 0 8px 0 0; font-size: 17px; font-weight: 800; }
+.item-card .small-text { margin-top: 4px; }
+.item-card .bar { margin-top: 14px; }
 .text-button {
   width: auto;
   padding: 4px 6px;
   background-color: transparent;
   color: var(--text-grey);
   box-shadow: none;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: underline;
 }
-
-.text-button:hover {
-  color: var(--text);
-}
-
-/* progress bars that are getting full (yellow) or too full (red) */
-.bar-yellow {
-  background-color: var(--yellow);
-}
-
-.bar-red {
-  background-color: var(--red);
-}
-
-/* red text, for things like "Overdue" */
-.red-text {
-  color: var(--red);
-  font-weight: 800;
-}
-
-/* the message when a list is empty */
-.empty-state {
-  text-align: center;
-}
-
-.empty-state .card-text {
-  margin-bottom: 20px;
-}
-
-/* the split card needs space under it on these pages */
-.page .split-card {
-  margin-bottom: 8px;
-}
-
-/* an overdue bill's red label */
-.chip-overdue {
-  background-color: var(--red);
-  color: #FFFFFF;
-}
-
-/* the "pay with which card?" box under a bill */
+.text-button:hover { color: var(--text); }
+.bar-yellow { background-color: var(--yellow); }
+.bar-red { background-color: var(--red); }
+.empty-state { text-align: center; }
+.empty-state .card-text { margin-bottom: 20px; }
+.page .split-card { margin-bottom: 8px; }
+.chip-overdue { background-color: var(--red); color: #FFFFFF; }
 .pay-box {
   display: flex;
   align-items: center;
@@ -1379,80 +645,19 @@ select {
   padding-top: 16px;
   border-top: 1px solid var(--border);
 }
-
-.pay-box label {
-  margin: 0;
-  white-space: nowrap;
-}
-
-.pay-box select {
-  width: 260px;
-  margin: 0;
-}
-
-/* the "save $X a week" sentence under a goal */
-.goal-plan {
-  margin: 12px 0 0 0;
-  font-weight: 700;
-}
-
-/* a short text box that sits in a row (like the add money box) */
-.small-input {
-  width: 120px;
-  margin: 0;
-}
-
-.suggestion-button {
-  margin-top: 16px;
-}
-
-/* ---------- Practice Month ---------- */
-.practice-hint {
-  margin: 16px 0;
-}
-
-.practice-debt {
-  margin: 12px 0 24px 0;
-  color: var(--text-grey);
-  font-weight: 700;
-}
-
-.practice-tip {
-  margin: 24px 0;
-  text-align: left;
-}
-
-
-/* ---------- Spending Test ---------- */
-/* space above each part of the test and each row of the score */
-.test-row {
-  margin-top: 24px;
-}
-
-/* the situation box: smaller rows so the questions aren't pushed too far down */
-.situation .bill-row {
-  padding: 8px 0;
-  font-size: 16px;
-}
-
-
-/* ---------- Past Tests ---------- */
-/* the chart: bars stand next to each other and line up at the bottom */
-.score-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-/* one score: the number, the bar, and the date under it */
-.score-column {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-weight: 800;
-}
-
+.pay-box label { margin: 0; white-space: nowrap; }
+.pay-box select { width: 260px; margin: 0; }
+.goal-plan { margin: 12px 0 0 0; font-weight: 700; }
+.small-input { width: 120px; margin: 0; }
+.suggestion-button { margin-top: 16px; }
+.practice-hint { margin: 16px 0; }
+.practice-debt { margin: 12px 0 24px 0; color: var(--text-grey); font-weight: 700; }
+.practice-tip { margin: 24px 0; text-align: left; }
+.form-card:not([hidden]) ~ div .empty-state { display: none; }
+.test-row { margin-top: 24px; }
+.situation .bill-row { padding: 8px 0; font-size: 15px; }
+.score-chart { display: flex; align-items: flex-end; gap: 12px; }
+.score-column { flex: 1; display: flex; flex-direction: column; align-items: center; font-weight: 800; }
 .score-bar {
   width: 100%;
   max-width: 48px;
@@ -1460,134 +665,170 @@ select {
   background-color: var(--green);
   border-radius: 8px 8px 0 0;
 }
-
-/* these come after .score-bar so the yellow and red win over the green */
-.score-bar.bar-yellow {
-  background-color: var(--yellow);
+.score-bar.bar-yellow { background-color: var(--yellow); }
+.score-bar.bar-red { background-color: var(--red); }
+.score-date { margin-top: 8px; color: var(--text-grey); font-size: 13px; white-space: nowrap; }
+body { font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+::selection { background-color: var(--green); color: var(--button-text); }
+a { text-underline-offset: 3px; }
+h1, h2, .card-title, .big-text, .huge-text, .step-heading, .lesson-name, .unit-title, .section-title, .popup-title, .split-number, .calendar-month, .review-title, .plain-title, .headline, .brand span, .envelope-left, .money-card-amount {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 
-.score-bar.bar-red {
-  background-color: var(--red);
+.page { min-height: 100vh; margin: 0 0 0 248px; padding: 56px 64px 96px 64px; border-radius: 0; }
+.content { max-width: 940px; margin: 0 auto; }
+.page h1 { margin: 0 0 12px 0; font-size: 46px; line-height: 1.05; }
+.page .headline { max-width: 780px; font-size: 40px; line-height: 1.12; }
+.plain-title a { font-weight: inherit; }
+.plain-title { margin: 64px 0 20px 0; font-size: 24px; }
+.card-title, .section-title, .unit-title, .big-text { font-size: 22px; line-height: 1.2; }
+.huge-text { font-size: 52px; line-height: 1; }
+.card-text, .small-text, .lesson-description { color: var(--text-grey); }
+
+.sidebar { width: 248px; padding: 28px 20px; border-right: 1px solid var(--border); }
+.brand { gap: 10px; margin-bottom: 32px; font-size: 20px; }
+.brand img { width: 28px; padding: 0; background: none; }
+.section-switch { gap: 22px; margin-bottom: 20px; padding: 0; background: none; border-bottom: 1px solid var(--border); border-radius: 0; }
+.section-switch a { flex: none; padding: 8px 0; margin-bottom: -1px; border-bottom: 2px solid transparent; border-radius: 0; font-size: 14px; font-weight: 600; transition: color 0.15s; }
+.section-switch a:hover { color: var(--sidebar-title); }
+.section-switch a.active { background: none; color: var(--sidebar-title); border-bottom-color: var(--green); }
+.menu-link { margin-bottom: 2px; padding: 8px 12px; border-radius: 6px; font-size: 15px; font-weight: 500; transition: background-color 0.15s, color 0.15s; }
+.menu-link:hover { color: var(--sidebar-title); }
+.menu-link.active { font-weight: 600; }
+.sidebar-bottom { left: 20px; right: 20px; bottom: 20px; }
+.avatar { background-color: var(--tint); color: var(--green); font-family: "Fraunces", serif; font-weight: 600; }
+.user-name { font-weight: 600; }
+
+.demo-banner { margin-bottom: 32px; padding: 0; background: none; color: var(--text-grey); border-radius: 0; font-size: 14px; font-weight: 500; text-align: left; }
+.demo-banner a { color: var(--text); }
+
+button { padding: 12px 16px; border-radius: 6px; font-size: 15px; font-weight: 600; letter-spacing: 0.01em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px var(--shadow); transition: transform 0.15s, filter 0.15s, background-color 0.15s, border-color 0.15s; }
+button:hover:not(:disabled), .pill-button:hover { filter: none; transform: translateY(-1px); }
+button:active, .pill-button:active { transform: scale(0.98); }
+.pill-button { padding: 10px 18px; background: none; color: var(--text); border: 1px solid var(--border); border-radius: 6px; box-shadow: none; font-weight: 600; }
+.pill-button:hover { background-color: var(--sidebar-hover); border-color: var(--text-grey); }
+.green-pill { background-color: var(--green); color: var(--button-text); border-color: var(--green); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px var(--shadow); }
+.green-pill:hover { background-color: var(--green); filter: brightness(1.07); }
+.small-pill { padding: 6px 12px; font-size: 14px; }
+.resume-button { padding: 13px 28px; border-radius: 6px; }
+.text-button, .logout-button { box-shadow: none; }
+.text-button:hover, .logout-button:hover { transform: none; }
+
+input, select { padding: 11px 12px; background-color: var(--card); border: 1px solid var(--border); border-radius: 6px; font-size: 15px; transition: border-color 0.15s, box-shadow 0.15s; }
+input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--tint); }
+label { margin-bottom: 6px; color: var(--text-grey); font-size: 14px; font-weight: 600; }
+
+.card { margin: 0; padding: 28px 0; background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+.card:first-child { border-top: 0; padding-top: 8px; }
+.item-card { margin: 0; padding: 18px 0; border-top: 0; border-bottom: 1px solid var(--border); }
+.form-card { margin-bottom: 24px; padding: 28px; background-color: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+.card.stage { margin-top: 24px; padding: 40px; background-color: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+.lesson-card { padding: 22px 16px; transition: background-color 0.15s; }
+.lesson-card:hover { background-color: var(--card); }
+.lesson-current { border-left: 0; background-color: var(--tint); }
+.split-card { background: none; border: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 0; }
+.page .split-card { margin: 0; }
+.split-card + .split-card { border-top: 0; }
+.section-header + .card { padding-top: 0; border-top: 0; }
+.step-nav { margin-top: 20px; }
+.calendar-day-name { text-align: left; }
+.split-card div { padding: 24px 24px 24px 0; }
+.split-card div + div { padding-left: 24px; }
+.two-columns { gap: 48px; margin-bottom: 0; }
+.calc-box, .calc-answer { background-color: var(--card); border-radius: 8px; }
+.speech { background-color: var(--card); border-radius: 4px 14px 14px 14px; }
+.choice { background-color: var(--card); border-width: 1px; box-shadow: none; transition: border-color 0.15s, background-color 0.15s; }
+.choice:hover:not(:disabled) { transform: none; background-color: var(--card-inside); }
+.popup-backdrop { background-color: rgba(8, 9, 9, 0.6); }
+.popup { padding: 36px; border-radius: 12px; box-shadow: 0 24px 60px var(--shadow); }
+
+.chip, .badge { border-radius: 4px; font-weight: 600; }
+.chip-soon { background-color: var(--yellow-tint); color: var(--yellow); }
+.chip-overdue { background-color: var(--red-tint); color: var(--red); }
+.badge { background-color: var(--tint); color: var(--green); }
+.bar, .bar-fill { height: 6px; border-radius: 3px; }
+.thick-bar { height: 10px; border: 0; border-radius: 5px; background-color: var(--border); }
+.bill-row { border-bottom-color: var(--border); }
+
+
+.day { border-top-color: var(--border); }
+.day-today { border-top-color: var(--green); }
+.day-today .day-name { color: var(--green); }
+.bill-tag { background-color: var(--tint); color: var(--text); border-radius: 4px; font-weight: 600; }
+.bill-tag-late, .calendar-late { background-color: var(--red-tint); color: var(--red); }
+.calendar-grid { gap: 0 16px; }
+.calendar-day { min-height: 96px; padding: 8px 0; background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+.calendar-today { border-top: 2px solid var(--green); }
+.calendar-today .calendar-num { color: var(--green); font-weight: 700; }
+.calendar-bill { padding: 3px 6px; background-color: var(--tint); border-radius: 4px; font-weight: 600; }
+
+.money-card { border-radius: 12px; box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.08), 0 12px 24px -14px var(--shadow); }
+.money-card-amount { font-size: 24px; }
+.wallet .money-card + .money-card { margin-top: -30%; }
+.path-stop { background-color: var(--card); }
+.path-stop-done { background-color: var(--green); }
+.path-stop-current { background-color: var(--panel); border-color: var(--green); }
+.jordan { background-color: var(--yellow); color: #151716; font-family: "Fraunces", serif; }
+.score-bar { border-radius: 3px 3px 0 0; }
+
+.welcome { display: grid; grid-template-columns: 1.15fr 1fr; min-height: 100vh; }
+.welcome-art { display: flex; flex-direction: column; justify-content: center; padding: 56px max(48px, calc((100% - 560px) / 2)); background-color: var(--card); border-right: 1px solid var(--border); }
+.welcome-art .brand { margin-bottom: 40px; color: var(--text); }
+.welcome-art h1 { max-width: 560px; margin: 0 0 20px 0; font-size: 60px; line-height: 1; }
+.welcome-art > p { max-width: 440px; margin: 0 0 48px 0; color: var(--text-grey); font-size: 18px; }
+.welcome-art .envelopes { max-width: 520px; }
+.welcome-art .envelope { height: 150px; background-color: var(--panel); }
+.welcome-art .envelope-left { font-size: 26px; }
+.welcome-art small { margin-top: 12px; color: var(--text-grey); font-size: 13px; }
+.welcome-form { display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 380px; margin: 0 auto; padding: 48px 24px; box-sizing: border-box; }
+.welcome-form h2 { margin: 0 0 24px 0; font-size: 30px; }
+.login-box { padding: 0; background: none; border: 0; border-radius: 0; }
+.signup-text { margin: 24px 0 0 0; color: var(--text-grey); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fill { from { width: 0; } }
+.content > * { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.content > :nth-child(2) { animation-delay: 0.06s; }
+.content > :nth-child(3) { animation-delay: 0.12s; }
+.content > :nth-child(4) { animation-delay: 0.18s; }
+.content > :nth-child(n+5) { animation-delay: 0.24s; }
+.bar-fill { animation: fill 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+@media (max-width: 1000px) {
+  .overview-columns { grid-template-columns: minmax(0, 1fr); }
+  .welcome { grid-template-columns: minmax(0, 1fr); }
+  .welcome-art { padding: 32px 24px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .welcome-art h1 { margin-top: 32px; font-size: 44px; }
+  .welcome-art .envelopes, .welcome-art small { display: none; }
+  .envelopes { flex-direction: column; }
+  .envelope { flex: none; height: 130px; }
+  .sidebar { position: relative; width: auto; height: auto; padding: 16px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .brand { margin-bottom: 12px; }
+  .menu-link { display: inline-block; width: auto; margin: 6px 2px 0 0; padding: 6px 10px; font-size: 14px; }
+  .sidebar-bottom { left: auto; right: 16px; bottom: auto; top: 16px; display: flex; align-items: center; gap: 4px; }
+  .sidebar-bottom .menu-link { margin: 0; }
+  .user-row { padding: 0; }
+  .avatar, .user-name { display: none; }
+  .page { margin: 0; padding: 32px 20px 64px 20px; }
+  .page h1 { font-size: 36px; }
+  .page .headline { font-size: 30px; }
+  .huge-text { font-size: 40px; }
+  .card.stage { padding: 24px; }
+  .calendar-grid { gap: 0 4px; }
+  .calendar-bill { font-size: 11px; }
+  .two-columns, .calc-results { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .greeting-row, .row-card, .reward-row { flex-direction: column; align-items: stretch; gap: 16px; }
+  .button-row, .item-row, .item-right, .exam-row, .pay-box, .step-nav { flex-wrap: wrap; }
+  .calc-input, .pay-box select, .popup { width: 100%; }
+  .popup { margin: 0 16px; padding: 24px; box-sizing: border-box; }
+  .reward { min-width: 0; }
 }
 
-.score-date {
-  margin-top: 8px;
-  color: var(--text-grey);
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-
-/* ==========================================================
-   PHONES
-   Everything below only happens when the screen is
-   narrower than 800px. Desktop is not changed at all.
-   ========================================================== */
-@media (max-width: 800px) {
-
-  /* the menu sits at the top of the page instead of on the left */
-  .sidebar {
-    position: static;
-    width: auto;
-    height: auto;
-    padding: 16px;
-  }
-
-  /* the menu links sit next to each other and wrap onto new lines */
-  .menu-label {
-    display: none;
-  }
-
-  .menu-link {
-    display: inline-block;
-    width: auto;
-    margin: 12px 4px 0 0;
-    padding: 8px 12px;
-    font-size: 15px;
-  }
-
-  /* theme button and log out go under the links instead of at the bottom of the screen */
-  .sidebar-bottom {
-    position: static;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 12px;
-  }
-
-  .sidebar-bottom .menu-link {
-    margin: 0;
-  }
-
-  /* the big panel uses the whole width */
-  .page {
-    min-height: 100vh;
-    margin: 0;
-    padding: 24px 16px;
-    border-radius: 20px 20px 0 0;
-  }
-
-  /* a little less space inside the boxes, so there's more room for words */
-  .card {
-    padding: 20px;
-  }
-
-  .page h1,
-  .greeting {
-    font-size: 28px;
-  }
-
-  .huge-text {
-    font-size: 32px;
-  }
-
-  /* things that were side by side go on top of each other
-     (minmax(0, 1fr) lets the column shrink to fit the screen) */
-  .two-columns,
-  .calc-results {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .greeting-row,
-  .row-card,
-  .reward-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
-  }
-
-  .stat-caption {
-    text-align: left;
-  }
-
-  /* rows that might not fit can wrap onto a second line */
-  .button-row,
-  .item-row,
-  .item-right,
-  .exam-row,
-  .pay-box,
-  .step-nav {
-    flex-wrap: wrap;
-  }
-
-  .bill-row {
-    font-size: 16px;
-  }
-
-  /* boxes that had a set width fill the screen instead */
-  .calc-input,
-  .pay-box select,
-  .popup {
-    width: 100%;
-  }
-
-  .popup {
-    margin: 0 16px;
-    padding: 24px;
-    box-sizing: border-box;
-  }
-
-  .reward {
-    min-width: 0;
-  }
-}
+.rules { list-style: none; margin: 10px 0 14px; padding: 0; font-size: 13px; color: var(--text-grey); }
+.rules li { padding: 2px 0 2px 22px; position: relative; transition: color 0.2s; }
+.rules li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--text-grey); transition: all 0.2s; }
+.rules li.rule-met { color: var(--green); }
+.rules li.rule-met::before { background: var(--green); border-color: var(--green); }

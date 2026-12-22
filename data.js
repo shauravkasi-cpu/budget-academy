@@ -1,37 +1,3 @@
-// lessons-data.js
-// All the units and lessons in the course.
-//
-// ---------- Units ----------
-// Each unit is a group of lessons.
-//   title  - the name of the unit
-//   badge  - the badge you get for passing the unit exam
-//   level  - your new skill level after you pass the unit exam
-//            (passing the final exam makes you a "Money Master")
-//
-// ---------- Lessons ----------
-// Each lesson has:
-//   unit         - which unit it's in (1, 2, 3, ...)
-//   title        - the name of the lesson
-//   description  - one short sentence about it
-//   badge        - the badge you get for finishing it
-//   steps        - the lesson, one screen at a time (lessons without steps show "Coming soon")
-//
-// Every step has a "type". These are the types:
-//
-//   story       Jordan talking         { type, heading, text }
-//   text        an explanation         { type, heading, text, points (optional list) }
-//   question    a quick check          { type, question, choices, answer, explain }
-//                                        answer = spot of the right choice (0 = first)
-//   sort        put things in groups   { type, heading, text, buckets, items }
-//                                        each item is { name, answer }
-//                                        answer = spot of the right bucket (0 = first)
-//   choice      what would you do?     { type, heading, text, choices }
-//                                        each choice is { text, result, good }
-//   calculator  try a calculator       { type, heading, text, kind, values (optional) }
-//                                        kind = which calculator (see calculators.js)
-//                                        values = starting numbers for the boxes, like ["50", "5", "4"]
-
-
 const units = [
   { title: "Budgeting Basics", badge: "Budget Boss", level: "Budget Builder" },
   { title: "Banking and Saving", badge: "Super Saver", level: "Smart Saver" },
@@ -40,12 +6,7 @@ const units = [
   { title: "Investing and Building Wealth", badge: "Future Investor", level: "Wealth Builder" }
 ];
 
-
 const lessons = [
-
-  // ==================== UNIT 1: BUDGETING BASICS ====================
-
-  // ---------- Lesson 1 ----------
   {
     unit: 1,
     title: "What Is a Budget?",
@@ -56,7 +17,7 @@ const lessons = [
       {
         type: "story",
         heading: "Meet Jordan",
-        text: "Hi! I'm Jordan. I just started my first job at a grocery store, and I make $1,000 a month. Last month my money was gone before the month was even over, and I have no idea where it went. Can you help me make a plan?"
+        text: "Hi, I'm Jordan. I just started my first job at a grocery store, and I make $1,000 a month. Last month my money was gone before the month was even over, and I have no idea where it went. Can you help me make a plan?"
       },
       {
         type: "text",
@@ -151,7 +112,7 @@ const lessons = [
           },
           {
             text: "Invite everyone over to cook dinner together",
-            result: "Jordan spends $15 on groceries and still gets to hang out. Smart budgeting!",
+            result: "Jordan spends $15 on groceries and still gets to hang out. Smart budgeting.",
             good: true
           },
           {
@@ -187,12 +148,11 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan's new plan",
-        text: "Thanks for the help! This month I made a budget: $500 for needs, $300 for wants, and $200 into savings. For the first time ever, I still had money left at the end of the month."
+        text: "Thanks for the help. This month I made a budget: $500 for needs, $300 for wants, and $200 into savings. For the first time ever, I still had money left at the end of the month."
       }
     ]
   },
 
-  // ---------- Lesson 2 ----------
   {
     unit: 1,
     title: "Needs vs. Wants",
@@ -203,7 +163,7 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan's tricky list",
-        text: "My budget says $500 for needs and $300 for wants. But some things are confusing. Is my phone a need? What about new shoes when my old ones still work? Help me figure it out!"
+        text: "My budget says $500 for needs and $300 for wants. But some things are confusing. Is my phone a need? What about new shoes when my old ones still work? Help me figure it out."
       },
       {
         type: "text",
@@ -269,7 +229,7 @@ const lessons = [
           },
           {
             text: "Wait, and save $30 a week for them",
-            result: "In a month Jordan can pay cash with no debt, if they still want them by then!",
+            result: "In a month Jordan can pay cash with no debt, if they still want them by then.",
             good: true
           },
           {
@@ -316,12 +276,11 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan waited",
-        text: "I waited 24 hours on those sneakers and... I didn't even want them anymore! That's $120 that stayed in my pocket. I put it in savings instead."
+        text: "I waited 24 hours on those sneakers and... I didn't even want them anymore. That's $120 that stayed in my pocket. I put it in savings instead."
       }
     ]
   },
 
-  // ---------- Lesson 3 ----------
   {
     unit: 1,
     title: "Tracking Your Spending",
@@ -359,7 +318,7 @@ const lessons = [
           "$500"
         ],
         answer: 2,
-        explain: "$5 x 20 days = $100 a month. That's $1,200 a year!"
+        explain: "$5 x 20 days = $100 a month. That's $1,200 a year."
       },
       {
         type: "text",
@@ -398,7 +357,7 @@ const lessons = [
         choices: [
           {
             text: "Ignore it, it's only small stuff",
-            result: "$45 a week is about $180 a month. Small stuff isn't small when it adds up!",
+            result: "$45 a week is about $180 a month. Small stuff isn't small when it adds up.",
             good: false
           },
           {
@@ -440,12 +399,11 @@ const lessons = [
       {
         type: "story",
         heading: "What Jordan found",
-        text: "I tracked everything for a month. Turns out I was spending $160 on snacks and drinks! Now I buy them at the grocery store and save about $100 a month. Tracking was totally worth it."
+        text: "I tracked everything for a month. Turns out I was spending $160 on snacks and drinks. Now I buy them at the grocery store and save about $100 a month. Tracking was totally worth it."
       }
     ]
   },
 
-  // ---------- Lesson 4 ----------
   {
     unit: 1,
     title: "Making Your First Budget",
@@ -513,7 +471,7 @@ const lessons = [
       {
         type: "text",
         heading: "When the rule doesn't fit",
-        text: "Jordan's needs take 65% of the money, not 50%. That's okay! The 50/30/20 rule is a starting point, not a law. When needs cost more, take a little from wants so savings doesn't get skipped."
+        text: "Jordan's needs take 65% of the money, not 50%. That's okay. The 50/30/20 rule is a starting point, not a law. When needs cost more, take a little from wants so savings doesn't get skipped."
       },
       {
         type: "calculator",
@@ -575,12 +533,11 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan's first budget",
-        text: "My first real budget worked! I paid every bill, had fun money, and saved $150. Even when my phone broke, I just moved money around. I actually feel in control now."
+        text: "My first real budget worked. I paid every bill, had fun money, and saved $150. Even when my phone broke, I just moved money around. I actually feel in control now."
       }
     ]
   },
 
-  // ---------- Lesson 5 ----------
   {
     unit: 1,
     title: "Smart Shopping and Meal Budgeting",
@@ -591,7 +548,7 @@ const lessons = [
       {
         type: "story",
         heading: "The food problem",
-        text: "Food is eating my budget alive! I planned $150 for groceries, but between groceries, fast food, and snacks, I spent almost $300 last month. Help!"
+        text: "Food is eating my budget alive. I planned $150 for groceries, but between groceries, fast food, and snacks, I spent almost $300 last month. Help."
       },
       {
         type: "text",
@@ -628,7 +585,7 @@ const lessons = [
           "1. Plan your meals for the week",
           "2. Check what food you already have",
           "3. Make a list and stick to it",
-          "4. Don't go shopping hungry!"
+          "4. Don't go shopping hungry."
         ]
       },
       {
@@ -668,7 +625,7 @@ const lessons = [
       {
         type: "choice",
         heading: "The big sale sign",
-        text: "Jordan is at the store with a list. A huge sign says chips are \"Buy 2, get 2 free!\" Chips aren't on the list. What should Jordan do?",
+        text: "Jordan is at the store with a list. A huge sign says chips are \"Buy 2, get 2 free.\" Chips aren't on the list. What should Jordan do?",
         choices: [
           {
             text: "Grab 4 bags, it's a great deal",
@@ -708,15 +665,11 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan's food budget",
-        text: "I started planning meals and cooking most nights. Last month I spent $160 on food instead of $300! That's $140 more for savings, and I'm actually getting pretty good at cooking."
+        text: "I started planning meals and cooking most nights. Last month I spent $160 on food instead of $300. That's $140 more for savings, and I'm actually getting pretty good at cooking."
       }
     ]
   },
 
-
-  // ==================== UNIT 2: BANKING AND SAVING ====================
-
-  // ---------- Lesson 6 ----------
   {
     unit: 2,
     title: "Checking vs. Savings Accounts",
@@ -727,7 +680,7 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan's paycheck problem",
-        text: "Right now I cash my paychecks at a store, and they keep a fee every time. My boss says I should open a bank account instead. But there are so many kinds! What's the difference between checking and savings?"
+        text: "Right now I cash my paychecks at a store, and they keep a fee every time. My boss says I should open a bank account instead. But there are so many kinds. What's the difference between checking and savings?"
       },
       {
         type: "text",
@@ -755,7 +708,7 @@ const lessons = [
         points: [
           "Good for: your emergency fund and saving for goals",
           "A high-yield savings account (often at an online bank) pays a lot more interest than a regular one",
-          "It's a little harder to spend on a whim, which is a good thing!"
+          "It's a little harder to spend on a whim, which is a good thing."
         ]
       },
       {
@@ -813,7 +766,7 @@ const lessons = [
         choices: [
           {
             text: "Bank A, because it has a cool app",
-            result: "With only $300, Jordan pays $12 every month. That's $144 a year for nothing!",
+            result: "With only $300, Jordan pays $12 every month. That's $144 a year for nothing.",
             good: false
           },
           {
@@ -858,7 +811,6 @@ const lessons = [
     ]
   },
 
-  // ---------- Lesson 7 ----------
   {
     unit: 2,
     title: "Pay Yourself First",
@@ -869,7 +821,7 @@ const lessons = [
       {
         type: "story",
         heading: "Nothing left to save",
-        text: "Every month I promise myself I'll save whatever is left over. But at the end of the month, there's never anything left! What am I doing wrong?"
+        text: "Every month I promise myself I'll save whatever is left over. But at the end of the month, there's never anything left. What am I doing wrong?"
       },
       {
         type: "text",
@@ -959,7 +911,7 @@ const lessons = [
           },
           {
             text: "Save half of it and enjoy the other half",
-            result: "Jordan saves $50 more a month and still gets a little treat. That's a great balance!",
+            result: "Jordan saves $50 more a month and still gets a little treat. That's a great balance.",
             good: true
           },
           {
@@ -989,12 +941,11 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan pays themself first",
-        text: "I set up a $50 transfer every payday. Honestly, I don't even notice it's gone, and I already have $300 saved. Saving last never worked for me. Saving first does!"
+        text: "I set up a $50 transfer every payday. Honestly, I don't even notice it's gone, and I already have $300 saved. Saving last never worked for me. Saving first does."
       }
     ]
   },
 
-  // ---------- Lesson 8 ----------
   {
     unit: 2,
     title: "Emergency Funds",
@@ -1005,7 +956,7 @@ const lessons = [
       {
         type: "story",
         heading: "The surprise",
-        text: "My bike chain broke, and I need my bike to get to work. The repair costs $120, and I don't have $120 extra right now! What do people do when this happens?"
+        text: "My bike chain broke, and I need my bike to get to work. The repair costs $120, and I don't have $120 extra right now. What do people do when this happens?"
       },
       {
         type: "text",
@@ -1088,7 +1039,7 @@ const lessons = [
         choices: [
           {
             text: "Put it on a credit card to keep the fund safe",
-            result: "Now Jordan pays interest on a repair they had the cash for. This is exactly what the fund is for!",
+            result: "Now Jordan pays interest on a repair they had the cash for. This is exactly what the fund is for.",
             good: false
           },
           {
@@ -1128,7 +1079,6 @@ const lessons = [
     ]
   },
 
-  // ---------- Lesson 9 ----------
   {
     unit: 2,
     title: "Saving for Goals",
@@ -1139,7 +1089,7 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan's big plans",
-        text: "Now that I have an emergency fund, I want to save for fun things! A new laptop, a trip with my friends, and someday a car. But how do I save for all of them at once?"
+        text: "Now that I have an emergency fund, I want to save for fun things. A new laptop, a trip with my friends, and someday a car. But how do I save for all of them at once?"
       },
       {
         type: "text",
@@ -1234,7 +1184,7 @@ const lessons = [
           },
           {
             text: "Split it: $20 to the laptop and $40 to the trip",
-            result: "The laptop takes 30 weeks and the trip takes 30 weeks too. Both goals finish at the same time!",
+            result: "The laptop takes 30 weeks and the trip takes 30 weeks too. Both goals finish at the same time.",
             good: true
           },
           {
@@ -1270,15 +1220,11 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan hits a goal",
-        text: "Thirty weeks later, I bought my laptop with cash, and my trip fund was full too! I never thought I could save $1,800. Setting real goals made it feel possible."
+        text: "Thirty weeks later, I bought my laptop with cash, and my trip fund was full too. I never thought I could save $1,800. Setting real goals made it feel possible."
       }
     ]
   },
 
-
-  // ==================== UNIT 3: CREDIT AND DEBT ====================
-
-  // ---------- Lesson 10 ----------
   {
     unit: 3,
     title: "Debit vs. Credit Cards",
@@ -1289,7 +1235,7 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan's mail",
-        text: "I got a letter that says \"You're pre-approved for a credit card!\" I already have a debit card. What's the difference? Should I sign up?"
+        text: "I got a letter that says \"You're pre-approved for a credit card.\" I already have a debit card. What's the difference? Should I sign up?"
       },
       {
         type: "text",
@@ -1406,7 +1352,6 @@ const lessons = [
     ]
   },
 
-  // ---------- Lesson 11 ----------
   {
     unit: 3,
     title: "Understanding Interest",
@@ -1505,7 +1450,7 @@ const lessons = [
           },
           {
             text: "Put all $100 extra toward the credit card",
-            result: "Every extra dollar shrinks the balance, so next month's interest is smaller. Great move!",
+            result: "Every extra dollar shrinks the balance, so next month's interest is smaller. Great move.",
             good: true
           },
           {
@@ -1528,12 +1473,11 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan helps a friend",
-        text: "I showed my friend the calculator, and they were shocked! Now they pay $100 a month instead of $30. They'll be debt-free in about a year instead of almost five."
+        text: "I showed my friend the calculator, and they were shocked. Now they pay $100 a month instead of $30. They'll be debt-free in about a year instead of almost five."
       }
     ]
   },
 
-  // ---------- Lesson 12 ----------
   {
     unit: 3,
     title: "Credit Scores",
@@ -1544,7 +1488,7 @@ const lessons = [
       {
         type: "story",
         heading: "The apartment application",
-        text: "I want to rent my own apartment next year. The landlord said they'll check my credit score. I don't even know what that is! Is it like a grade?"
+        text: "I want to rent my own apartment next year. The landlord said they'll check my credit score. I don't even know what that is. Is it like a grade?"
       },
       {
         type: "text",
@@ -1573,7 +1517,7 @@ const lessons = [
         heading: "What makes up your score",
         text: "Your score is built from five things:",
         points: [
-          "Paying on time (about 35%): the biggest part!",
+          "Paying on time (about 35%): the biggest part.",
           "How much you owe (about 30%): use only a little of your credit limit",
           "How long you've had credit (about 15%)",
           "New credit (about 10%): opening lots of cards at once hurts",
@@ -1665,12 +1609,11 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan's score",
-        text: "After a year of paying on time and keeping my balance low, my score is over 700! The landlord approved my apartment application."
+        text: "After a year of paying on time and keeping my balance low, my score is over 700. The landlord approved my apartment application."
       }
     ]
   },
 
-  // ---------- Lesson 13 ----------
   {
     unit: 3,
     title: "Paying Off Debt",
@@ -1766,12 +1709,12 @@ const lessons = [
         choices: [
           {
             text: "Pay off the $300 store card completely",
-            result: "One debt is gone! Now that $25 minimum can go toward the next debt. That's the snowball in action.",
+            result: "One debt is gone. Now that $25 minimum can go toward the next debt. That's the snowball in action.",
             good: true
           },
           {
             text: "Buy a new TV to celebrate",
-            result: "The debts keep growing while the TV gets old. Celebrate after the debt is gone!",
+            result: "The debts keep growing while the TV gets old. Celebrate after the debt is gone.",
             good: false
           },
           {
@@ -1801,12 +1744,11 @@ const lessons = [
       {
         type: "story",
         heading: "The debt-free plan",
-        text: "My cousin used the snowball method. The store card was gone in a month, the loan in a year, and now they're crushing the credit card. Watching the debts disappear one by one kept them going!"
+        text: "My cousin used the snowball method. The store card was gone in a month, the loan in a year, and now they're crushing the credit card. Watching the debts disappear one by one kept them going."
       }
     ]
   },
 
-  // ---------- Lesson 14 ----------
   {
     unit: 3,
     title: "Loans: Student, Car, and Personal",
@@ -1817,7 +1759,7 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan needs a car",
-        text: "I got a better job across town, and I need a car. The dealer says I can get a $15,000 car for \"only $256 a month!\" That sounds cheap. Is it?"
+        text: "I got a better job across town, and I need a car. The dealer says I can get a $15,000 car for \"only $256 a month.\" That sounds cheap. Is it?"
       },
       {
         type: "text",
@@ -1837,7 +1779,7 @@ const lessons = [
         points: [
           "4 years: about $360 a month, about $2,236 in interest",
           "6 years: about $256 a month, about $3,408 in interest",
-          "The smaller monthly payment costs over $1,100 more in the end!"
+          "The smaller monthly payment costs over $1,100 more in the end."
         ]
       },
       {
@@ -1905,7 +1847,7 @@ const lessons = [
           },
           {
             text: "Stick to a $15,000 car and the shortest loan Jordan can afford",
-            result: "Jordan pays less interest, owns the car sooner, and keeps the budget safe. Smart!",
+            result: "Jordan pays less interest, owns the car sooner, and keeps the budget safe. Smart.",
             good: true
           },
           {
@@ -1946,10 +1888,6 @@ const lessons = [
     ]
   },
 
-
-  // ==================== UNIT 4: BILLS, TAXES, AND GROWING UP ====================
-
-  // ---------- Lesson 15 ----------
   {
     unit: 4,
     title: "Bills and Due Dates",
@@ -1960,7 +1898,7 @@ const lessons = [
       {
         type: "story",
         heading: "Bills everywhere",
-        text: "With my new apartment and car, I have bills everywhere! Rent, electric, internet, phone, a car payment, car insurance. Last month I forgot the internet bill and got a $15 late fee. How do people keep track of all this?"
+        text: "With my new apartment and car, I have bills everywhere. Rent, electric, internet, phone, a car payment, car insurance. Last month I forgot the internet bill and got a $15 late fee. How do people keep track of all this?"
       },
       {
         type: "text",
@@ -2075,17 +2013,16 @@ const lessons = [
           "$60"
         ],
         answer: 1,
-        explain: "2 services x $15 = $30 a month, or $360 a year!"
+        explain: "2 services x $15 = $30 a month, or $360 a year."
       },
       {
         type: "story",
         heading: "Jordan's bill system",
-        text: "I made a bill calendar and set up autopay for every bill that's the same each month. I haven't paid a late fee since, and I canceled two subscriptions I forgot I even had!"
+        text: "I made a bill calendar and set up autopay for every bill that's the same each month. I haven't paid a late fee since, and I canceled two subscriptions I forgot I even had."
       }
     ]
   },
 
-  // ---------- Lesson 16 ----------
   {
     unit: 4,
     title: "Your Paycheck and Taxes",
@@ -2096,7 +2033,7 @@ const lessons = [
       {
         type: "story",
         heading: "Where did my money go?",
-        text: "My new job pays $2,000 a month. But my first paycheck was way less than I expected! Did my boss make a mistake?"
+        text: "My new job pays $2,000 a month. But my first paycheck was way less than I expected. Did my boss make a mistake?"
       },
       {
         type: "text",
@@ -2208,12 +2145,12 @@ const lessons = [
           },
           {
             text: "Add some to the emergency fund and put the rest toward a goal",
-            result: "Jordan's safety net and savings both grow. A refund is your own money coming back, so use it wisely!",
+            result: "Jordan's safety net and savings both grow. A refund is your own money coming back, so use it wisely.",
             good: true
           },
           {
             text: "Never cash the refund",
-            result: "That's Jordan's money! Leaving it sitting there helps no one.",
+            result: "That's Jordan's money. Leaving it sitting there helps no one.",
             good: false
           }
         ]
@@ -2226,12 +2163,11 @@ const lessons = [
       {
         type: "story",
         heading: "No mistake after all",
-        text: "My boss didn't make a mistake! About $433 went to taxes that pay for things like roads, schools, and Social Security. Now I budget with my real take-home pay, and my plans finally work."
+        text: "My boss didn't make a mistake. About $433 went to taxes that pay for things like roads, schools, and Social Security. Now I budget with my real take-home pay, and my plans finally work."
       }
     ]
   },
 
-  // ---------- Lesson 17 ----------
   {
     unit: 4,
     title: "Renting Your First Place",
@@ -2242,7 +2178,7 @@ const lessons = [
       {
         type: "story",
         heading: "Moving out",
-        text: "I'm ready to move into my own place! I found an apartment I love for $900 a month. My take-home pay is about $1,567. Can I afford it?"
+        text: "I'm ready to move into my own place. I found an apartment I love for $900 a month. My take-home pay is about $1,567. Can I afford it?"
       },
       {
         type: "text",
@@ -2368,12 +2304,11 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan's new home",
-        text: "I found a two-bedroom with a friend for $1,100, so my share is $550. I saved the move-in money first, read the whole lease, and got renters insurance. It actually feels like home!"
+        text: "I found a two-bedroom with a friend for $1,100, so my share is $550. I saved the move-in money first, read the whole lease, and got renters insurance. It actually feels like home."
       }
     ]
   },
 
-  // ---------- Lesson 18 ----------
   {
     unit: 4,
     title: "Insurance Basics",
@@ -2470,7 +2405,7 @@ const lessons = [
         choices: [
           {
             text: "Pick the $1,000 deductible for $110 a month",
-            result: "Jordan saves $30 a month, and the emergency fund can cover the $1,000 if something happens. Smart choice!",
+            result: "Jordan saves $30 a month, and the emergency fund can cover the $1,000 if something happens. Smart choice.",
             good: true
           },
           {
@@ -2522,7 +2457,6 @@ const lessons = [
     ]
   },
 
-  // ---------- Lesson 19 ----------
   {
     unit: 4,
     title: "Avoiding Scams",
@@ -2533,7 +2467,7 @@ const lessons = [
       {
         type: "story",
         heading: "Too good to be true?",
-        text: "I just got a text: \"Congrats! You won a $1,000 gift card! Click here and enter your bank info to claim it.\" I never entered any contest. Should I click?"
+        text: "I just got a text: \"Congrats. You won a $1,000 gift card. Click here and enter your bank info to claim it.\" I never entered any contest. Should I click?"
       },
       {
         type: "text",
@@ -2546,7 +2480,7 @@ const lessons = [
         text: "Watch out when someone:",
         points: [
           "Contacts you out of nowhere",
-          "Says it's urgent: \"Act now or your account will be closed!\"",
+          "Says it's urgent: \"Act now or your account will be closed.\"",
           "Wants to be paid with gift cards, a wire transfer, crypto, or a payment app",
           "Asks for passwords, login codes, or your Social Security number",
           "Offers a deal that sounds too good to be true"
@@ -2554,7 +2488,7 @@ const lessons = [
       },
       {
         type: "question",
-        question: "Jordan never entered a contest, but gets a \"You won!\" text asking for bank info. What is it?",
+        question: "Jordan never entered a contest, but gets a \"You won.\" text asking for bank info. What is it?",
         choices: [
           "A real prize",
           "Almost certainly a scam",
@@ -2574,7 +2508,7 @@ const lessons = [
           { name: "Your bank's app showing your balance", answer: 1 },
           { name: "\"Make $5,000 a week from home, just pay a $200 starter fee\"", answer: 0 },
           { name: "An electric bill you were expecting, from your real company", answer: 1 },
-          { name: "\"We'll double your money in one week, guaranteed!\"", answer: 0 },
+          { name: "\"We'll double your money in one week, guaranteed.\"", answer: 0 },
           { name: "A login code you just asked for", answer: 1 }
         ]
       },
@@ -2607,13 +2541,13 @@ const lessons = [
         text: "Jordan gets an email offering $40 an hour for an easy online job. They'll mail Jordan a $2,000 check. Jordan just has to deposit it and send $1,500 back with a payment app. What should Jordan do?",
         choices: [
           {
-            text: "Do it, it's easy money!",
+            text: "Do it, it's easy money.",
             result: "The check bounces a few days later, and Jordan loses the $1,500 they sent. This is a common fake check scam.",
             good: false
           },
           {
             text: "Delete it and don't reply",
-            result: "Smart! Real jobs never send you money and ask you to send some of it back.",
+            result: "Smart. Real jobs never send you money and ask you to send some of it back.",
             good: true
           },
           {
@@ -2671,15 +2605,11 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan spots the scam",
-        text: "I deleted that \"You won!\" text and blocked the number. A week later, my friend almost fell for the same one, and I showed them the red flags. Now I'm the scam expert in my group!"
+        text: "I deleted that \"You won.\" text and blocked the number. A week later, my friend almost fell for the same one, and I showed them the red flags. Now I'm the scam expert in my group."
       }
     ]
   },
 
-
-  // ==================== UNIT 5: INVESTING AND BUILDING WEALTH ====================
-
-  // ---------- Lesson 20 ----------
   {
     unit: 5,
     title: "Saving vs. Investing",
@@ -2690,7 +2620,7 @@ const lessons = [
       {
         type: "story",
         heading: "Slow growth",
-        text: "I have an emergency fund, no credit card debt, and I save every month. But my savings account barely grows! My coworker keeps talking about \"investing.\" What's the difference?"
+        text: "I have an emergency fund, no credit card debt, and I save every month. But my savings account barely grows. My coworker keeps talking about \"investing.\" What's the difference?"
       },
       {
         type: "text",
@@ -2781,7 +2711,7 @@ const lessons = [
       {
         type: "choice",
         heading: "The coworker's tip",
-        text: "A coworker says, \"Put all your savings into this new crypto coin. It's going to 10x next week!\" What should Jordan do?",
+        text: "A coworker says, \"Put all your savings into this new crypto coin. It's going to 10x next week.\" What should Jordan do?",
         choices: [
           {
             text: "Put everything in, even the emergency fund",
@@ -2803,12 +2733,11 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan's plan",
-        text: "My emergency fund stays in savings, because I need it ready. But money I won't touch for years? That's what I want to learn to invest. Let's keep going!"
+        text: "My emergency fund stays in savings, because I need it ready. But money I won't touch for years? That's what I want to learn to invest. Let's keep going."
       }
     ]
   },
 
-  // ---------- Lesson 21 ----------
   {
     unit: 5,
     title: "The Magic of Compound Interest",
@@ -2856,7 +2785,7 @@ const lessons = [
         points: [
           "At 7% growth: 72 / 7 = about 10 years to double",
           "At 4%: 72 / 4 = 18 years",
-          "At 1%: 72 years!"
+          "At 1%: 72 years."
         ]
       },
       {
@@ -2878,7 +2807,7 @@ const lessons = [
         points: [
           "Starts at 18: puts in $56,400, ends with about $441,000",
           "Starts at 28: puts in $44,400, ends with about $211,000",
-          "Starting just 10 years earlier more than DOUBLES the result!"
+          "Starting just 10 years earlier more than DOUBLES the result."
         ]
       },
       {
@@ -2931,7 +2860,7 @@ const lessons = [
           },
           {
             text: "Spend it, $50 is too small to grow",
-            result: "$50 a month at 7% for 40 years grows to over $130,000. Small amounts matter!",
+            result: "$50 a month at 7% for 40 years grows to over $130,000. Small amounts matter.",
             good: false
           }
         ]
@@ -2944,7 +2873,6 @@ const lessons = [
     ]
   },
 
-  // ---------- Lesson 22 ----------
   {
     unit: 5,
     title: "Stocks, Bonds, and Funds",
@@ -3057,7 +2985,7 @@ const lessons = [
           },
           {
             text: "Learn about low-cost funds that own many companies",
-            result: "Smart. Spreading your money out is one of the most important rules of investing, and it's the next lesson!",
+            result: "Smart. Spreading your money out is one of the most important rules of investing, and it's the next lesson.",
             good: true
           },
           {
@@ -3085,12 +3013,11 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan gets it",
-        text: "So stocks are pieces of companies, bonds are loans, and funds are baskets of both. I don't have to pick the winners. I can just own a little bit of a lot!"
+        text: "So stocks are pieces of companies, bonds are loans, and funds are baskets of both. I don't have to pick the winners. I can just own a little bit of a lot."
       }
     ]
   },
 
-  // ---------- Lesson 23 ----------
   {
     unit: 5,
     title: "Index Funds and Diversification",
@@ -3226,7 +3153,6 @@ const lessons = [
     ]
   },
 
-  // ---------- Lesson 24 ----------
   {
     unit: 5,
     title: "Retirement Accounts: 401(k) and Roth IRA",
@@ -3252,7 +3178,7 @@ const lessons = [
       {
         type: "text",
         heading: "The 401(k)",
-        text: "A 401(k) is a retirement account you get through your job. The money comes straight out of your paycheck before you can spend it. That's paying yourself first!",
+        text: "A 401(k) is a retirement account you get through your job. The money comes straight out of your paycheck before you can spend it. That's paying yourself first.",
         points: [
           "Many employers offer a match: free money added when you save",
           "Example: \"100% match up to 4%\" means if you put in 4% of your pay, your employer adds 4% more"
@@ -3298,7 +3224,7 @@ const lessons = [
           "Nothing at all"
         ],
         answer: 2,
-        explain: "$337,403.61 with the match vs. $168,701.55 without it. Free money grows too!"
+        explain: "$337,403.61 with the match vs. $168,701.55 without it. Free money grows too."
       },
       {
         type: "text",
@@ -3331,7 +3257,7 @@ const lessons = [
         choices: [
           {
             text: "Put in 0% and keep all the money now",
-            result: "Jordan turns down $80 a month of free money. That's like saying no to a raise!",
+            result: "Jordan turns down $80 a month of free money. That's like saying no to a raise.",
             good: false
           },
           {
@@ -3366,7 +3292,6 @@ const lessons = [
     ]
   },
 
-  // ---------- Lesson 25 ----------
   {
     unit: 5,
     title: "Risk and Your Investing Plan",
@@ -3377,7 +3302,7 @@ const lessons = [
       {
         type: "story",
         heading: "Putting it all together",
-        text: "I've learned so much! But it's a lot. In what ORDER should I do all of this? And how do I keep from panicking when the market drops?"
+        text: "I've learned so much. But it's a lot. In what ORDER should I do all of this? And how do I keep from panicking when the market drops?"
       },
       {
         type: "text",
@@ -3488,7 +3413,7 @@ const lessons = [
           },
           {
             text: "Spend it, Jordan already saves enough",
-            result: "Jordan is doing great, but extra money invested early grows the most. Future Jordan says thanks!",
+            result: "Jordan is doing great, but extra money invested early grows the most. Future Jordan says thanks.",
             good: false
           }
         ]
@@ -3513,9 +3438,1037 @@ const lessons = [
       {
         type: "story",
         heading: "Jordan's journey",
-        text: "A year ago, my paycheck disappeared before the month was even over. Now I have a budget, an emergency fund, good credit, insurance, and money growing for my future. Budgeting really is a skill, and I learned it. You can too!"
+        text: "A year ago, my paycheck disappeared before the month was even over. Now I have a budget, an emergency fund, good credit, insurance, and money growing for my future. Budgeting really is a skill, and I learned it. You can too."
       }
     ]
   }
+];
 
+const lessonQuizzes = [
+  [
+    { question: "Which is the BEST description of a budget?",
+      choices: ["A savings account at a bank", "A loan you pay back each month", "A list of everything you bought last month", "A plan for your money, made before you spend it"],
+      answer: 3, explain: "A budget is a plan you make before the money is spent." },
+    { question: "Which one is NOT one of the 3 parts of a budget?",
+      choices: ["Credit score", "Savings", "Expenses", "Income"],
+      answer: 0, explain: "The 3 parts of a budget are income, expenses, and savings." },
+    { question: "Using the 50/30/20 rule, how much of a $2,000 income goes to wants?",
+      choices: ["$200", "$400", "$600", "$1,000"],
+      answer: 2, explain: "30% of $2,000 is $600." },
+    { question: "Sam earns $800 a month but spends $900. What should Sam cut FIRST?",
+      choices: ["Wants, like eating out", "Rent", "Groceries", "The electric bill"],
+      answer: 0, explain: "Cut wants first so needs still get paid." },
+    { question: "Why should you make your budget BEFORE you spend?",
+      choices: ["It doesn't matter when you make it", "So you can spend more", "So you decide where your money goes", "Because the bank requires it"],
+      answer: 2, explain: "Planning first means you choose where your money goes." }
+  ],
+
+  [
+    { question: "Which of these is a WANT?",
+      choices: ["Rent", "Medicine", "Groceries", "A concert ticket"],
+      answer: 3, explain: "A concert is fun, but you'd be okay without it." },
+    { question: "Riley needs a phone for work. Which choice covers the need without the want?",
+      choices: ["Two phones", "The newest $1,200 phone", "A basic phone that works well", "No phone at all"],
+      answer: 2, explain: "The need is a working phone. Extra features are wants." },
+    { question: "What does the 24-hour rule tell you to do before buying a want?",
+      choices: ["Put it on a credit card", "Buy it fast before it sells out", "Wait a day and see if you still want it", "Ask the store for a discount"],
+      answer: 2, explain: "Waiting a day helps you skip things you only wanted in the moment." },
+    { question: "Money is tight this month. Which should be paid FIRST?",
+      choices: ["The electric bill", "Movie night", "A streaming service", "New shoes"],
+      answer: 0, explain: "Needs like electricity always come first." },
+    { question: "Which is the best example of a gray area (part need, part want)?",
+      choices: ["Water", "A brand-new car when you just need a way to get to work", "Rent", "A video game"],
+      answer: 1, explain: "You need a way to get to work, but a brand-new car is more than the need." }
+  ],
+
+  [
+    { question: "What does tracking your spending show you?",
+      choices: ["Tomorrow's weather", "How much your boss earns", "Where your money actually goes", "Your credit score"],
+      answer: 2, explain: "Tracking shows whether your real spending matches your plan." },
+    { question: "Taylor buys a $3 snack every day for 30 days. How much is that?",
+      choices: ["$30", "$60", "$90", "$300"],
+      answer: 2, explain: "$3 x 30 days = $90." },
+    { question: "Which is a \"small leak\" in a budget?",
+      choices: ["A car payment", "A $6 smoothie every day that wasn't in the plan", "Monthly rent", "A planned phone bill"],
+      answer: 1, explain: "Small, unplanned purchases that happen often are leaks." },
+    { question: "After tracking for two weeks, what should you look for?",
+      choices: ["Nothing, just keep spending", "Reasons to stop tracking", "Patterns, like which group you spend the most on", "Old receipts to throw away"],
+      answer: 2, explain: "Patterns show you where you can save the most." },
+    { question: "Which is a good way to track spending?",
+      choices: ["Write every purchase in a notes app", "Never look at your bank account", "Guess at the end of the month", "Only remember the big purchases"],
+      answer: 0, explain: "Writing down everything, even small things, shows the real picture." }
+  ],
+
+  [
+    { question: "Which income should you use when you make a budget?",
+      choices: ["A friend's pay", "Your dream salary", "Your pay before taxes", "Your take-home pay"],
+      answer: 3, explain: "Use the money that actually lands in your bank account." },
+    { question: "Which is a VARIABLE expense?",
+      choices: ["A streaming subscription", "A car payment", "Rent", "Groceries"],
+      answer: 3, explain: "Grocery costs change from month to month." },
+    { question: "Casey takes home $1,500, plans $900 for needs and $350 for wants. How much is left for savings?",
+      choices: ["$150", "$250", "$350", "$600"],
+      answer: 1, explain: "$1,500 - $900 - $350 = $250." },
+    { question: "What does \"give every dollar a job\" mean?",
+      choices: ["Plan where every dollar goes, including savings", "Spend every dollar right away", "Get a second job", "Give your money to friends"],
+      answer: 0, explain: "Every dollar gets a plan, so none of it disappears." },
+    { question: "A surprise $60 cost comes up in the middle of the month. What's the best fix?",
+      choices: ["Move $60 from one of your wants", "Take it from rent", "Skip a bill", "Ignore it"],
+      answer: 0, explain: "Bend the budget by taking from wants, never from needs." }
+  ],
+
+  [
+    { question: "Which is usually the cheapest way to eat?",
+      choices: ["Eating out every night", "Gas station snacks", "Food delivery apps", "Cooking meals at home"],
+      answer: 3, explain: "Home-cooked meals cost a lot less than ready-made food." },
+    { question: "Rice A costs $4 for 2 lbs. Rice B costs $9 for 6 lbs. Which is cheaper per pound?",
+      choices: ["You can't tell", "They cost the same", "Rice B, at $1.50 a pound", "Rice A, at $2 a pound"],
+      answer: 2, explain: "$9 / 6 lbs = $1.50 a pound, which is less than $2." },
+    { question: "What's the best way to avoid impulse buys at the store?",
+      choices: ["Grab everything on sale", "Bring a list and stick to it", "Shop while you're hungry", "Shop without a plan"],
+      answer: 1, explain: "A list keeps you focused on what you need." },
+    { question: "A \"Buy 1, get 1 free\" sale is a good deal when...",
+      choices: ["It's on anything at all", "The sign is really big", "It's on something you were already going to buy", "It's candy at the checkout"],
+      answer: 2, explain: "A deal only saves money if you needed the item." },
+    { question: "Jordan saves $20 a week by cooking at home. How much is that in 10 weeks?",
+      choices: ["$20", "$100", "$200", "$2,000"],
+      answer: 2, explain: "$20 x 10 weeks = $200." }
+  ],
+
+  [
+    { question: "Which account is best for paying everyday bills?",
+      choices: ["Checking", "Savings", "A retirement account", "A loan"],
+      answer: 0, explain: "Checking is made for everyday spending and bills." },
+    { question: "Which account is best for an emergency fund?",
+      choices: ["Savings", "Checking", "Cash in your wallet", "A gift card"],
+      answer: 0, explain: "Savings keeps the money safe and separate from spending." },
+    { question: "An account charges a $10 fee every month. How much is that in a year?",
+      choices: ["$10", "$60", "$120", "$1,000"],
+      answer: 2, explain: "$10 x 12 months = $120." },
+    { question: "What is an overdraft?",
+      choices: ["Spending more than you have in your account", "A type of savings account", "Interest the bank pays you", "A free bank service"],
+      answer: 0, explain: "Overdrafts can cost a fee, often $25 to $35." },
+    { question: "What does FDIC or NCUA insurance protect?",
+      choices: ["Your phone", "Your money in the bank, up to $250,000", "Your car", "Your credit score"],
+      answer: 1, explain: "It protects your deposits even if the bank or credit union fails." }
+  ],
+
+  [
+    { question: "What does \"pay yourself first\" mean?",
+      choices: ["Spend first, then save what's left", "Save before you spend", "Buy something fun on payday", "Pay your bills last"],
+      answer: 1, explain: "Savings comes out first, before any spending." },
+    { question: "What's the easiest way to pay yourself first?",
+      choices: ["Keep cash under your bed", "Transfer money when you remember", "Ask a friend to hold your money", "Set up an automatic transfer on payday"],
+      answer: 3, explain: "Automatic transfers happen even when you're busy." },
+    { question: "Morgan saves $15 every week. About how much is that in a year?",
+      choices: ["$180", "$520", "$780", "$1,500"],
+      answer: 2, explain: "$15 x 52 weeks = $780." },
+    { question: "What is lifestyle creep?",
+      choices: ["Saving part of every raise", "Spending more every time you earn more", "A bank fee", "A type of investment"],
+      answer: 1, explain: "When spending rises with income, savings never grows." },
+    { question: "You get a $200 raise each month. Which choice avoids lifestyle creep?",
+      choices: ["Save at least part of the raise", "Spend all $200 on upgrades", "Quit your job", "Stop saving completely"],
+      answer: 0, explain: "Saving part of each raise keeps your savings growing too." }
+  ],
+
+  [
+    { question: "What is an emergency fund for?",
+      choices: ["Costs that are unexpected, necessary, and urgent", "Vacations", "New clothes", "Holiday gifts"],
+      answer: 0, explain: "An emergency fund is only for real surprises." },
+    { question: "Which one is an emergency?",
+      choices: ["A sale at your favorite store", "A car repair you need to get to work", "Concert tickets", "A new phone when yours works fine"],
+      answer: 1, explain: "It's unexpected, necessary, and urgent." },
+    { question: "Avery's needs cost $900 a month. What is 6 months of expenses?",
+      choices: ["$900", "$2,700", "$5,400", "$9,000"],
+      answer: 2, explain: "$900 x 6 = $5,400." },
+    { question: "What's a good first goal for an emergency fund?",
+      choices: ["A starter fund of $500 to $1,000", "Nothing, just use credit cards", "$50", "$1 million"],
+      answer: 0, explain: "Start small, then build up to 3 to 6 months." },
+    { question: "After you use your emergency fund, you should...",
+      choices: ["Spend the rest", "Forget about it", "Close the account", "Refill it"],
+      answer: 3, explain: "Refill it so you're ready for the next surprise." }
+  ],
+
+  [
+    { question: "Which of these is a LONG-term goal?",
+      choices: ["A concert next month", "Lunch tomorrow", "Retirement", "A movie this weekend"],
+      answer: 2, explain: "Retirement is many years away." },
+    { question: "Which goal is SMART?",
+      choices: ["Be rich", "Save more", "Save $450 for a bike by August", "Spend less someday"],
+      answer: 2, explain: "It says what, how much, and by when." },
+    { question: "You want $500 in 25 weeks. How much should you save each week?",
+      choices: ["$10", "$20", "$25", "$50"],
+      answer: 1, explain: "$500 / 25 weeks = $20." },
+    { question: "What should usually come BEFORE saving for a fun goal?",
+      choices: ["A vacation", "A starter emergency fund", "A new phone", "Nothing"],
+      answer: 1, explain: "An emergency fund protects your other goals." },
+    { question: "Why give each goal its own savings bucket?",
+      choices: ["It's easier to watch each goal grow and stay motivated", "It makes saving harder", "So it earns no interest", "Banks require it"],
+      answer: 0, explain: "Seeing each goal grow keeps you motivated." }
+  ],
+
+  [
+    { question: "Where does the money come from when you use a debit card?",
+      choices: ["Your savings goal", "Your checking account", "Your employer", "A loan from the bank"],
+      answer: 1, explain: "Debit cards spend money you already have." },
+    { question: "When does a credit card charge you interest?",
+      choices: ["Only on Sundays", "Every time you swipe it", "Never", "When you don't pay the full balance by the due date"],
+      answer: 3, explain: "Pay the whole statement on time and interest is $0." },
+    { question: "What is a credit limit?",
+      choices: ["Your monthly income", "Your credit score", "The interest rate", "The most you can borrow on the card"],
+      answer: 3, explain: "It's the cap on how much you can charge." },
+    { question: "Which is the SAFEST credit card habit?",
+      choices: ["Max it out every month", "Buy things you can't afford", "Pay the full balance every month", "Pay only the minimum"],
+      answer: 2, explain: "Paying in full means you never pay interest." },
+    { question: "Which is a GOOD reason to have a credit card?",
+      choices: ["It can help you build a credit score", "It's free money", "You never have to pay it back", "It never charges interest"],
+      answer: 0, explain: "Used carefully, a card builds your credit history." }
+  ],
+
+  [
+    { question: "What is APR?",
+      choices: ["A type of bank account", "A tax", "The yearly cost of borrowing", "Your monthly income"],
+      answer: 2, explain: "APR stands for Annual Percentage Rate." },
+    { question: "A card has an 18% APR. About how much interest is added each month?",
+      choices: ["0.18%", "1.5%", "9%", "18%"],
+      answer: 1, explain: "18% / 12 months = 1.5% a month." },
+    { question: "Why is paying only the minimum a trap?",
+      choices: ["The minimum is too high", "Much of the payment goes to interest, so the debt lasts for years", "It raises your income", "It's against the law"],
+      answer: 1, explain: "Small payments keep the balance high, so interest keeps piling up." },
+    { question: "You owe 22% on a credit card and earn 4% on savings. Where should an extra $100 go?",
+      choices: ["A new phone", "The credit card", "Nowhere", "Savings"],
+      answer: 1, explain: "Paying off 22% debt is like earning 22%." },
+    { question: "When does interest work FOR you?",
+      choices: ["Never", "When you carry a credit card balance", "When you're saving or investing", "When you take a payday loan"],
+      answer: 2, explain: "Interest grows your money when you're the one earning it." }
+  ],
+
+  [
+    { question: "Most credit scores range from...",
+      choices: ["1 to 1,000", "A to F", "300 to 850", "0 to 100"],
+      answer: 2, explain: "Most scores use the 300 to 850 range." },
+    { question: "What's the BIGGEST part of your credit score?",
+      choices: ["Your age", "Paying on time", "Your income", "Where you shop"],
+      answer: 1, explain: "Payment history is about 35% of your score." },
+    { question: "Your credit limit is $2,000. To stay under 30%, you should owe less than...",
+      choices: ["$200", "$600", "$1,000", "$2,000"],
+      answer: 1, explain: "30% of $2,000 is $600." },
+    { question: "Which one HURTS your credit score?",
+      choices: ["Keeping balances low", "Missing payments", "Keeping old accounts open", "Paying bills on time"],
+      answer: 1, explain: "Late and missed payments hurt the most." },
+    { question: "Where can you see your credit reports for free?",
+      choices: ["A link in a random text", "You can't see them", "Any website that asks for your password", "AnnualCreditReport.com"],
+      answer: 3, explain: "AnnualCreditReport.com is the official free site." }
+  ],
+
+  [
+    { question: "Which method pays off the SMALLEST balance first?",
+      choices: ["Ignoring the debt", "Paying only minimums", "Avalanche", "Snowball"],
+      answer: 3, explain: "The snowball starts small for quick wins." },
+    { question: "Which method pays the HIGHEST interest rate first?",
+      choices: ["Picking at random", "Snowball", "Biggest balance first", "Avalanche"],
+      answer: 3, explain: "The avalanche attacks the most expensive debt first." },
+    { question: "What's the FIRST step to getting out of debt?",
+      choices: ["Stop adding new debt", "Open more credit cards", "Pay nothing for a month", "Take a payday loan"],
+      answer: 0, explain: "Stop digging before you climb out." },
+    { question: "Debts: $500 at 20%, $3,000 at 25%, $1,000 at 8%. Which does the AVALANCHE pay first?",
+      choices: ["The $1,000 debt at 8%", "The $3,000 debt at 25%", "The $500 debt at 20%", "All of them equally"],
+      answer: 1, explain: "25% is the highest interest rate." },
+    { question: "Same debts. Which does the SNOWBALL pay first?",
+      choices: ["The $1,000 debt at 8%", "The $500 debt at 20%", "The $3,000 debt at 25%", "None of them"],
+      answer: 1, explain: "$500 is the smallest balance." }
+  ],
+
+  [
+    { question: "What is the principal of a loan?",
+      choices: ["The bank's name", "The amount you borrow", "The monthly payment", "The interest rate"],
+      answer: 1, explain: "The principal is the money you borrowed." },
+    { question: "A LONGER loan term usually means...",
+      choices: ["A smaller monthly payment, but more total interest", "A bigger payment and less interest", "No interest at all", "The exact same total cost"],
+      answer: 0, explain: "More months means more months of interest." },
+    { question: "What should you use BEFORE taking out student loans?",
+      choices: ["Payday loans", "Grants and scholarships", "Credit cards", "Nothing"],
+      answer: 1, explain: "Free money first, then borrow only what you need." },
+    { question: "Why are payday loans so dangerous?",
+      choices: ["They last 30 years", "They're free", "They build credit fast", "Their interest can be over 300% APR"],
+      answer: 3, explain: "Rates that high can trap people in debt." },
+    { question: "When you compare loans, what matters MOST?",
+      choices: ["Only the monthly payment", "The color of the paperwork", "How friendly the salesperson is", "The total cost, including interest"],
+      answer: 3, explain: "A low monthly payment can hide a high total cost." }
+  ],
+
+  [
+    { question: "What is a late fee?",
+      choices: ["A discount", "Interest you earn", "A tax refund", "Extra money you pay for paying after the due date"],
+      answer: 3, explain: "Paying on time avoids late fees." },
+    { question: "Which one is a FIXED bill?",
+      choices: ["Electric", "Rent", "Water", "Heating"],
+      answer: 1, explain: "Rent costs the same every month." },
+    { question: "What's a good way to never miss a fixed bill?",
+      choices: ["Hope you remember", "Autopay", "Pay whenever you feel like it", "Wait for a friend to remind you"],
+      answer: 1, explain: "Autopay pays on time automatically." },
+    { question: "Rent is $800 and you get paid twice a month. How much should you set aside from each paycheck?",
+      choices: ["$200", "$400", "$800", "$1,600"],
+      answer: 1, explain: "$800 / 2 paychecks = $400 each." },
+    { question: "You pay for 4 subscriptions at $10 each but only use 2. How much do you save each month by canceling the extras?",
+      choices: ["$10", "$20", "$30", "$40"],
+      answer: 1, explain: "2 x $10 = $20 a month." }
+  ],
+
+  [
+    { question: "What is gross pay?",
+      choices: ["Your bonus", "Your pay before anything is taken out", "Your tax refund", "Your pay after taxes"],
+      answer: 1, explain: "Gross pay is the full amount you earned." },
+    { question: "Which one is NOT usually taken out of a paycheck?",
+      choices: ["Medicare", "Social Security", "Your rent", "Federal income tax"],
+      answer: 2, explain: "You pay rent yourself. It isn't taken out of your paycheck." },
+    { question: "Social Security takes 6.2% of your pay. How much is that from $1,000?",
+      choices: ["$6.20", "$62", "$620", "$6,200"],
+      answer: 1, explain: "6.2% of $1,000 = $62." },
+    { question: "Which form shows your yearly pay and the taxes taken out?",
+      choices: ["W-2", "Lease", "FAFSA", "Pay stub from a friend"],
+      answer: 0, explain: "Your job sends you a W-2 each year." },
+    { question: "If too much tax was taken out during the year, you usually...",
+      choices: ["Lose your job", "Owe more money", "Get a refund", "Pay a fine"],
+      answer: 2, explain: "Extra tax that was taken out comes back as a refund." }
+  ],
+
+  [
+    { question: "Using the 30% rule, what's the most rent for someone earning $3,000 a month before taxes?",
+      choices: ["$300", "$900", "$1,500", "$3,000"],
+      answer: 1, explain: "30% of $3,000 = $900." },
+    { question: "Many landlords want your income to be at least how many times the rent?",
+      choices: ["10 times", "Half", "3 times", "1 time"],
+      answer: 2, explain: "Income of 3x the rent shows you can afford it." },
+    { question: "What is a security deposit?",
+      choices: ["Money you get back if you don't damage the place", "A fee you never get back", "Insurance for your stuff", "Your first month's rent"],
+      answer: 0, explain: "Take move-in photos to protect your deposit." },
+    { question: "What is a lease?",
+      choices: ["A contract between you and the landlord", "A bank account", "A type of loan", "A credit card"],
+      answer: 0, explain: "Read the whole lease before you sign it." },
+    { question: "Which choice usually makes rent cheaper?",
+      choices: ["Breaking your lease", "Living alone downtown", "Getting a roommate", "Paying rent late"],
+      answer: 2, explain: "Splitting rent with a roommate cuts your cost." }
+  ],
+
+  [
+    { question: "What is a deductible?",
+      choices: ["Money insurance pays you every year", "What you pay before insurance starts paying", "Your monthly premium", "A tax"],
+      answer: 1, explain: "You pay the deductible first, then insurance helps." },
+    { question: "You have a $500 deductible and a $1,800 repair. How much does insurance pay?",
+      choices: ["$500", "$1,300", "$1,800", "$2,300"],
+      answer: 1, explain: "$1,800 - $500 = $1,300." },
+    { question: "A HIGHER deductible usually means...",
+      choices: ["A higher premium", "Free insurance", "A lower premium", "No coverage"],
+      answer: 2, explain: "You pay less each month, but more when something happens." },
+    { question: "Until what age can you usually stay on a parent's health plan?",
+      choices: ["18", "21", "26", "40"],
+      answer: 2, explain: "Most people can stay on a parent's plan until 26." },
+    { question: "Which insurance covers your belongings in an apartment?",
+      choices: ["Health insurance", "The landlord's insurance", "Renters insurance", "Car insurance"],
+      answer: 2, explain: "The landlord's insurance covers the building, not your things." }
+  ],
+
+  [
+    { question: "Which one is a BIG scam red flag?",
+      choices: ["Being asked to pay with gift cards", "A bill you were expecting", "Your bank's app", "A receipt for something you bought"],
+      answer: 0, explain: "Real companies and governments don't ask for gift cards." },
+    { question: "What is phishing?",
+      choices: ["A fishing trip", "Fake messages that try to get you to click links or share info", "A bank fee", "A tax form"],
+      answer: 1, explain: "Phishing messages pretend to be someone you trust." },
+    { question: "A \"job\" sends you a check and asks you to send part of it back. What is it?",
+      choices: ["A tax refund", "A bonus", "A great job", "A fake check scam"],
+      answer: 3, explain: "The check bounces, and the money you sent is gone." },
+    { question: "Someone says they're from your bank and asks for your login code. You should...",
+      choices: ["Read them the code", "Hang up and call your bank using a number you trust", "Give them half the code", "Text them your password"],
+      answer: 1, explain: "Real banks never ask for your codes." },
+    { question: "Where can you report fraud in the U.S.?",
+      choices: ["Nowhere", "In social media comments", "On the scammer's website", "ReportFraud.ftc.gov"],
+      answer: 3, explain: "The FTC collects fraud reports." }
+  ],
+
+  [
+    { question: "What is inflation?",
+      choices: ["Prices slowly going up over time", "A big sale", "A kind of stock", "Your bank paying you interest"],
+      answer: 0, explain: "Inflation makes the same money buy less over time." },
+    { question: "Money you'll need in 1 year should usually be...",
+      choices: ["Invested in stocks", "Saved somewhere safe", "Spent now", "Put into crypto"],
+      answer: 1, explain: "Short-term money should stay safe." },
+    { question: "Money you won't need for 30 years could be...",
+      choices: ["Spent on wants", "Used for lottery tickets", "Kept as cash under the bed", "Invested for long-term growth"],
+      answer: 3, explain: "Long time horizons let investments grow and recover." },
+    { question: "On average, which has grown more over long periods?",
+      choices: ["Stock investments", "A regular savings account"],
+      answer: 0, explain: "Stocks have grown more over long periods, with more ups and downs." },
+    { question: "Someone promises an investment will \"10x next week, guaranteed.\" This is...",
+      choices: ["A smart plan", "Normal investing", "A red flag", "Free money"],
+      answer: 2, explain: "No one can guarantee fast, huge gains." }
+  ],
+
+  [
+    { question: "Compound interest means...",
+      choices: ["Paying a fee", "Losing money", "Only earning on what you put in", "Earning growth on your growth"],
+      answer: 3, explain: "Growth on top of growth makes it snowball." },
+    { question: "Using the Rule of 72, money growing at 6% doubles in about...",
+      choices: ["6 years", "12 years", "36 years", "72 years"],
+      answer: 1, explain: "72 / 6 = 12 years." },
+    { question: "Two people save the same amount each month at the same growth. One starts at 20, one at 30. Who usually ends up with more?",
+      choices: ["The one who starts at 30", "The one who starts at 20", "They end up with the same"],
+      answer: 1, explain: "Extra years give compound growth more time to work." },
+    { question: "Which one SLOWS compound growth?",
+      choices: ["Leaving it alone", "High fees", "Starting early", "Adding money every month"],
+      answer: 1, explain: "Fees take a bite out of your growth every year." },
+    { question: "$1,000 grows 10% in one year. How much do you have now?",
+      choices: ["$1,010", "$1,100", "$1,200", "$2,000"],
+      answer: 1, explain: "10% of $1,000 is $100, so you have $1,100." }
+  ],
+
+  [
+    { question: "Buying a stock means...",
+      choices: ["You work at the company", "You own a tiny piece of a company", "You lent money to a company", "You have a guaranteed profit"],
+      answer: 1, explain: "A stock is a share of ownership." },
+    { question: "A bond is...",
+      choices: ["A credit card", "A loan you give to a company or the government", "A piece of a company", "A bank fee"],
+      answer: 1, explain: "Bonds pay you interest for lending money." },
+    { question: "What is a fund?",
+      choices: ["A tax", "A bank loan", "One single stock", "A basket that holds many investments"],
+      answer: 3, explain: "One fund can hold hundreds of companies." },
+    { question: "Which yearly fund fee is better for you?",
+      choices: ["0.10%", "1.5%"],
+      answer: 0, explain: "Lower fees leave more money growing for you." },
+    { question: "Which is usually steadier, but grows more slowly?",
+      choices: ["Bonds", "Stocks"],
+      answer: 0, explain: "Bonds are usually lower risk and lower growth." }
+  ],
+
+  [
+    { question: "Diversification means...",
+      choices: ["Putting everything in one stock", "Only holding cash", "Spreading your money across many investments", "Checking prices every hour"],
+      answer: 2, explain: "Spreading out means one bad investment can't sink you." },
+    { question: "An S&P 500 index fund owns...",
+      choices: ["One company", "Only bonds", "Gold", "Pieces of about 500 large U.S. companies"],
+      answer: 3, explain: "It follows the S&P 500 list." },
+    { question: "Why do index funds usually have low fees?",
+      choices: ["The government pays their fees", "They're against the law", "They follow a list instead of paying people to pick stocks", "They don't hold anything"],
+      answer: 2, explain: "Following a list is cheap to run." },
+    { question: "Your index fund drops 15%. What does a long-term investor usually do?",
+      choices: ["Stay invested", "Close the account", "Sell everything", "Borrow money to buy one hot stock"],
+      answer: 0, explain: "Drops are normal, and patient investors stay in." },
+    { question: "Which one is the MOST diversified?",
+      choices: ["Two stocks a friend picked", "One crypto coin", "One tech stock", "A total stock market index fund"],
+      answer: 3, explain: "It holds thousands of companies." }
+  ],
+
+  [
+    { question: "Where do you usually get a 401(k)?",
+      choices: ["Through your job", "From your landlord", "From a credit card company", "At the grocery store"],
+      answer: 0, explain: "A 401(k) is a retirement plan offered by employers." },
+    { question: "Your company matches 100% up to 5%. You earn $3,000 a month and put in 5%. How much does the company add?",
+      choices: ["$0", "$50", "$150", "$300"],
+      answer: 2, explain: "5% of $3,000 = $150, and a 100% match adds the same." },
+    { question: "In a Roth IRA, when you take money out in retirement, you usually...",
+      choices: ["Pay double taxes", "Pay no taxes on it", "Can never take it out", "Pay a monthly fee"],
+      answer: 1, explain: "You pay taxes before you put money in, so qualified withdrawals are usually tax-free." },
+    { question: "What do you need to put money into a Roth IRA?",
+      choices: ["Income from a job", "A credit card", "Nothing at all", "A house"],
+      answer: 0, explain: "You need earned income to contribute." },
+    { question: "Why is skipping the employer match a mistake?",
+      choices: ["You're turning down free money", "It hurts your credit", "The match costs extra", "It's against the law"],
+      answer: 0, explain: "The match is money your employer adds just for saving." }
+  ],
+
+  [
+    { question: "Higher-risk investments usually...",
+      choices: ["Are guaranteed", "Never lose money", "Grow slower than savings", "Can grow more, but can also drop more"],
+      answer: 3, explain: "More possible growth comes with more ups and downs." },
+    { question: "What is your time horizon?",
+      choices: ["The stock market's hours", "Your age", "The time of day you invest", "How long until you need the money"],
+      answer: 3, explain: "Longer time horizons can handle more risk." },
+    { question: "In the money order, what comes FIRST?",
+      choices: ["Buy stocks", "Make a budget and spend less than you earn", "Buy a house", "Get a credit card"],
+      answer: 1, explain: "Everything else is built on a budget." },
+    { question: "You're investing for 30 years and the market drops a lot. What's a smart move?",
+      choices: ["Keep investing on schedule", "Stop saving forever", "Panic and sell everything", "Borrow money to gamble"],
+      answer: 0, explain: "Long-term investors ride out the drops." },
+    { question: "In the money order, which comes BEFORE investing more in a Roth IRA?",
+      choices: ["A vacation", "Buying a new car", "Crypto", "Paying off high-interest debt"],
+      answer: 3, explain: "High-interest debt costs more than investing usually earns." }
+  ]
+];
+
+const unitExams = [
+  [
+    { question: "Jamie takes home $1,200 a month. Using 50/30/20, how much goes to needs?",
+      choices: ["$240", "$360", "$600", "$1,200"],
+      answer: 2, explain: "50% of $1,200 = $600." },
+    { question: "Using the same $1,200, how much goes to savings?",
+      choices: ["$120", "$240", "$360", "$600"],
+      answer: 1, explain: "20% of $1,200 = $240." },
+    { question: "Which list is ALL needs?",
+      choices: ["Designer clothes, medicine, rent", "Rent, groceries, electricity", "Groceries, video games, eating out", "Rent, concerts, streaming"],
+      answer: 1, explain: "Every item on that list is something you must have." },
+    { question: "Which is the best example of a \"small leak\"?",
+      choices: ["Monthly rent", "A yearly car registration", "A planned grocery trip", "A $5 energy drink every day"],
+      answer: 3, explain: "Small, frequent, unplanned purchases are leaks." },
+    { question: "A $5 energy drink every day for 30 days costs...",
+      choices: ["$35", "$75", "$150", "$500"],
+      answer: 2, explain: "$5 x 30 = $150." },
+    { question: "What's the difference between fixed and variable expenses?",
+      choices: ["Fixed is a want, variable is a need", "Fixed is paid yearly, variable daily", "There's no difference", "Fixed costs the same each month, variable changes"],
+      answer: 3, explain: "Rent is fixed. Groceries are variable." },
+    { question: "Drew takes home $2,000. Needs cost $1,300 and wants cost $450. How much can Drew save?",
+      choices: ["$150", "$250", "$350", "$700"],
+      answer: 1, explain: "$2,000 - $1,300 - $450 = $250." },
+    { question: "Drew's needs take 65% of income, more than the 50% rule. What should Drew do?",
+      choices: ["Take a little from wants so savings isn't skipped", "Stop saving forever", "Use a credit card for needs", "Give up on budgeting"],
+      answer: 0, explain: "The 50/30/20 rule is a starting point you can adjust." },
+    { question: "What is the 24-hour rule?",
+      choices: ["Spend your paycheck within a day", "Save for 24 days", "Pay bills within a day", "Wait a day before buying a want"],
+      answer: 3, explain: "Waiting helps you skip impulse buys." },
+    { question: "Pasta A is $2 for 16 oz. Pasta B is $3 for 32 oz. Which is cheaper per ounce?",
+      choices: ["Pasta B", "You can't tell", "Pasta A", "They cost the same"],
+      answer: 0, explain: "A is 12.5 cents per oz. B is about 9.4 cents per oz." },
+    { question: "Which shopping habit saves money?",
+      choices: ["Grabbing candy at the checkout", "Shopping hungry", "Buying store brands", "Buying sale items you don't need"],
+      answer: 2, explain: "Store brands are often just as good for less." },
+    { question: "How often should you check your budget?",
+      choices: ["Only when your account is empty", "Never", "About once a week", "Once a year"],
+      answer: 2, explain: "Weekly check-ins catch problems early." },
+    { question: "You save $15 a week by bringing lunch. How much is that in a year?",
+      choices: ["$60", "$180", "$780", "$1,500"],
+      answer: 2, explain: "$15 x 52 weeks = $780." },
+    { question: "Your fun money is used up, and friends invite you to a $40 night out. What's the best choice?",
+      choices: ["Skip paying a bill", "Use rent money", "Put it on a credit card and forget it", "Suggest a free or cheap plan, like a movie at home"],
+      answer: 3, explain: "You still have fun without breaking the budget." },
+    { question: "What's the main goal of a budget?",
+      choices: ["To stop all spending", "To make you feel guilty", "To make sure your money goes where you want it to", "To impress the bank"],
+      answer: 2, explain: "A budget puts you in control." }
+  ],
+
+  [
+    { question: "Which account usually earns the most interest?",
+      choices: ["A gift card", "A checking account", "Cash", "A high-yield savings account"],
+      answer: 3, explain: "High-yield savings pays more interest." },
+    { question: "Which is a bank fee to watch out for?",
+      choices: ["A monthly maintenance fee", "Direct deposit", "Interest you earn", "FDIC insurance"],
+      answer: 0, explain: "Monthly fees slowly eat your money." },
+    { question: "An account charges $8 a month. How much is that in a year?",
+      choices: ["$8", "$48", "$96", "$800"],
+      answer: 2, explain: "$8 x 12 = $96." },
+    { question: "What is direct deposit?",
+      choices: ["Paying bills in cash", "A bank fee", "Your paycheck goes straight into your bank account", "A type of loan"],
+      answer: 2, explain: "It's faster and safer than cashing checks." },
+    { question: "What does paying yourself first look like?",
+      choices: ["Paying bills last", "Moving $100 to savings on payday, before spending", "Buying yourself a gift on payday", "Saving what's left at the end of the month"],
+      answer: 1, explain: "Savings comes out first." },
+    { question: "Saving $40 from every paycheck, with 26 paychecks a year, adds up to...",
+      choices: ["$480", "$1,040", "$2,080", "$4,000"],
+      answer: 1, explain: "$40 x 26 = $1,040." },
+    { question: "Where's the best place to keep an emergency fund?",
+      choices: ["A separate savings account", "A friend's house", "Your wallet", "Stocks"],
+      answer: 0, explain: "It's safe, separate, and easy to reach." },
+    { question: "Lee's monthly expenses are $1,200. What is 3 months of expenses?",
+      choices: ["$1,200", "$2,400", "$3,600", "$7,200"],
+      answer: 2, explain: "$1,200 x 3 = $3,600." },
+    { question: "Which should NOT come out of an emergency fund?",
+      choices: ["A car repair you need for work", "Losing your job", "An urgent medical bill", "A last-minute concert"],
+      answer: 3, explain: "A concert is a want, not an emergency." },
+    { question: "Holiday gifts are better saved for as...",
+      choices: ["A credit card charge", "A planned savings goal", "Nothing, they're free", "An emergency"],
+      answer: 1, explain: "You know they're coming, so plan ahead." },
+    { question: "You want a $900 laptop and save $30 a week. How many weeks will it take?",
+      choices: ["20", "30", "45", "90"],
+      answer: 1, explain: "$900 / $30 = 30 weeks." },
+    { question: "Which goal is SMART?",
+      choices: ["Be good with money", "Save $1,200 for a trip by next June", "Travel someday", "Save some money"],
+      answer: 1, explain: "It's specific, measurable, and has a deadline." },
+    { question: "You have $100 a week and two goals: $400 in 8 weeks and $800 in 16 weeks. Which split finishes both on time?",
+      choices: ["$50 to each goal", "$100 to the first goal, $0 to the second", "$25 to the first goal, $75 to the second", "$75 to the first goal, $25 to the second"],
+      answer: 0, explain: "$400 / $50 = 8 weeks and $800 / $50 = 16 weeks." },
+    { question: "What is lifestyle creep?",
+      choices: ["Spending goes up every time income goes up", "A slow bank", "Saving every raise", "A kind of bank account"],
+      answer: 0, explain: "It keeps savings from growing." },
+    { question: "Which order makes the most sense?",
+      choices: ["Neither one", "Fun goals, then an emergency fund", "A starter emergency fund, then fun goals", "Only fun goals"],
+      answer: 2, explain: "The emergency fund protects your other goals." }
+  ],
+
+  [
+    { question: "Which card borrows money?",
+      choices: ["A credit card", "A debit card"],
+      answer: 0, explain: "Credit cards spend the bank's money, which you pay back." },
+    { question: "If you pay your full credit card statement by the due date, how much interest do you pay?",
+      choices: ["$0", "Double the balance", "2%", "24%"],
+      answer: 0, explain: "Paying in full means no interest." },
+    { question: "A card has a 24% APR. Monthly interest is about...",
+      choices: ["1%", "2%", "12%", "24%"],
+      answer: 1, explain: "24% / 12 = 2% a month." },
+    { question: "A $1,000 balance at 24%: paying $30 a month took 56 months, but $100 a month took 12. What's the lesson?",
+      choices: ["Bigger payments save time and interest", "Minimum payments are best", "Interest doesn't matter", "Never pay credit cards"],
+      answer: 0, explain: "Paying more shrinks the balance and the interest." },
+    { question: "What's the biggest factor in a credit score?",
+      choices: ["Number of friends", "Which bank you use", "Payment history", "Income"],
+      answer: 2, explain: "Paying on time is about 35% of your score." },
+    { question: "Your credit limit is $1,500. Staying under 30% means owing less than...",
+      choices: ["$150", "$450", "$750", "$1,500"],
+      answer: 1, explain: "30% of $1,500 = $450." },
+    { question: "Which one can LOWER your credit score?",
+      choices: ["Keeping low balances", "Opening lots of new cards at once", "Keeping old accounts open", "Paying on time"],
+      answer: 1, explain: "Lots of new credit at once is a warning sign." },
+    { question: "Who might check your credit?",
+      choices: ["Landlords and lenders", "Only your parents", "Your teachers", "Nobody"],
+      answer: 0, explain: "Many companies check credit before working with you." },
+    { question: "Debts: a store card ($200 at 15%), a car loan ($5,000 at 6%), and a credit card ($1,800 at 26%). Which does the AVALANCHE pay first?",
+      choices: ["The store card ($200 at 15%)", "All of them equally", "The car loan ($5,000 at 6%)", "The credit card ($1,800 at 26%)"],
+      answer: 3, explain: "26% is the highest rate." },
+    { question: "Same debts. Which does the SNOWBALL pay first?",
+      choices: ["All of them equally", "The car loan ($5,000 at 6%)", "The credit card ($1,800 at 26%)", "The store card ($200 at 15%)"],
+      answer: 3, explain: "$200 is the smallest balance." },
+    { question: "A $15,000 car loan at 7% costs about $2,236 in interest over 4 years, or $3,408 over 6 years. Which is cheaper overall?",
+      choices: ["The 4-year loan", "The 6-year loan", "They cost the same"],
+      answer: 0, explain: "Fewer months means less interest." },
+    { question: "What should you use FIRST to pay for college?",
+      choices: ["Credit cards", "Grants and scholarships", "Payday loans", "Private loans"],
+      answer: 1, explain: "Free money comes before borrowing." },
+    { question: "Which kind of loan should you avoid?",
+      choices: ["A federal student loan", "A small personal loan from a bank", "A credit union car loan", "A payday loan"],
+      answer: 3, explain: "Payday loans can cost over 300% APR." },
+    { question: "Before signing any loan, you should...",
+      choices: ["Only look at the monthly payment", "Compare rates and look at the total cost", "Let the seller decide for you", "Sign quickly"],
+      answer: 1, explain: "The total cost shows what you really pay." },
+    { question: "What's the best way to use a credit card to build credit?",
+      choices: ["Pay late sometimes", "Use it for one small bill and pay it in full every month", "Max it out", "Never pay it"],
+      answer: 1, explain: "On-time, full payments build a strong score." }
+  ],
+
+  [
+    { question: "What is a due date?",
+      choices: ["The day the bill arrives", "Payday", "January 1st", "The last day to pay without a penalty"],
+      answer: 3, explain: "Pay by the due date to avoid fees." },
+    { question: "Which one is a VARIABLE bill?",
+      choices: ["Electric", "A car payment", "Rent", "A streaming subscription"],
+      answer: 0, explain: "Electric bills change with how much you use." },
+    { question: "What's the main risk of autopay?",
+      choices: ["It always pays late", "It hurts your credit", "An overdraft if the money isn't in your account", "It costs $100"],
+      answer: 2, explain: "Make sure the money is there before the bill is paid." },
+    { question: "Your gross pay is $2,500. Your net pay is...",
+      choices: ["Less than $2,500, after taxes", "Exactly $2,500", "$0", "More than $2,500"],
+      answer: 0, explain: "Taxes come out before you get paid." },
+    { question: "Medicare tax is 1.45%. How much is that from $2,000?",
+      choices: ["$1.45", "$14.50", "$29", "$145"],
+      answer: 2, explain: "1.45% of $2,000 = $29." },
+    { question: "Your budget should be based on...",
+      choices: ["Last year's tax refund", "Your net (take-home) pay", "Your gross pay", "Your dream salary"],
+      answer: 1, explain: "Net pay is what you can actually spend." },
+    { question: "You earn $2,400 a month before taxes. The 30% rule suggests rent of about...",
+      choices: ["$240", "$720", "$1,200", "$2,400"],
+      answer: 1, explain: "30% of $2,400 = $720." },
+    { question: "Move-in costs usually include...",
+      choices: ["Only the last month's rent", "Nothing", "The first month's rent and a security deposit", "Free furniture from the landlord"],
+      answer: 2, explain: "Save for move-in costs before you sign." },
+    { question: "Before you sign a lease, you should...",
+      choices: ["Read all of it and ask questions", "Skip the fine print", "Sign fast", "Let a friend sign for you"],
+      answer: 0, explain: "A lease is a contract." },
+    { question: "What is an insurance premium?",
+      choices: ["A fine", "What you pay regularly to have insurance", "What insurance pays you", "What you pay before insurance pays"],
+      answer: 1, explain: "The premium is the price of the insurance." },
+    { question: "You have a $1,000 deductible and $4,000 of damage. Insurance pays...",
+      choices: ["$1,000", "$3,000", "$4,000", "$5,000"],
+      answer: 1, explain: "$4,000 - $1,000 = $3,000." },
+    { question: "Which insurance covers a laptop stolen from your apartment?",
+      choices: ["Health insurance", "Renters insurance", "The landlord's insurance", "Car insurance"],
+      answer: 1, explain: "Renters insurance covers your belongings." },
+    { question: "Which one is a scam red flag?",
+      choices: ["A receipt for something you bought", "Your own bank app", "Pressure to act right now", "A bill you were expecting"],
+      answer: 2, explain: "Scammers rush you so you won't think." },
+    { question: "A stranger texts a link saying your bank account is locked. What should you do?",
+      choices: ["Reply with your password", "Forward it to friends", "Click the link quickly", "Don't click it, and check by opening your bank's app or calling the bank"],
+      answer: 3, explain: "Go to your bank directly, never through a random link." },
+    { question: "If you think you've been scammed, what should you do first?",
+      choices: ["Do nothing", "Call your bank right away", "Wait a month", "Send the scammer more money"],
+      answer: 1, explain: "Fast action can stop the money." }
+  ],
+
+  [
+    { question: "Why can keeping ALL long-term money in a regular savings account be a problem?",
+      choices: ["It grows too fast", "Inflation can shrink what it can buy over time", "Banks charge 20% a year", "It's illegal"],
+      answer: 1, explain: "If prices rise faster than your money grows, you lose buying power." },
+    { question: "At 3% inflation, prices double in about...",
+      choices: ["3 years", "12 years", "24 years", "72 years"],
+      answer: 2, explain: "72 / 3 = 24 years." },
+    { question: "Using the Rule of 72, money growing at 8% doubles in about...",
+      choices: ["4 years", "8 years", "9 years", "72 years"],
+      answer: 2, explain: "72 / 8 = 9 years." },
+    { question: "$100 a month at 7% grew to about $441,000 starting at 18, but about $211,000 starting at 28. Why?",
+      choices: ["The late starter paid more fees", "It's just random", "The early start had more years to compound", "The early starter got a higher rate"],
+      answer: 2, explain: "Time is the biggest ingredient in compound growth." },
+    { question: "Owning a stock means...",
+      choices: ["Lending money to the government", "Having a guaranteed return", "Owning a small part of a company", "Having a savings account"],
+      answer: 2, explain: "Stocks are shares of ownership." },
+    { question: "Compared to stocks, bonds are usually...",
+      choices: ["Lower risk, with lower growth", "Pieces of a company", "Higher risk", "A type of credit card"],
+      answer: 0, explain: "Bonds are steadier but usually grow more slowly." },
+    { question: "Fund A charges 0.04% a year and Fund B charges 1.2%. They hold the same investments. Which is better?",
+      choices: ["Fund B", "Fund A", "They're the same"],
+      answer: 1, explain: "Lower fees mean more money stays invested." },
+    { question: "Which one is the MOST diversified?",
+      choices: ["A total stock market index fund", "One crypto coin", "One company's stock", "Three tech stocks"],
+      answer: 0, explain: "It holds thousands of companies." },
+    { question: "Over long periods, most stock-picking funds...",
+      choices: ["Always beat the market", "Have no fees", "Never lose money", "Do worse than simple index funds"],
+      answer: 3, explain: "Higher fees and hard-to-pick winners hold them back." },
+    { question: "You earn $2,500 a month, and your company matches 100% up to 4%. You put in 4%. How much goes into your 401(k) each month in total?",
+      choices: ["$100", "$200", "$400", "$2,500"],
+      answer: 1, explain: "You put in $100 and the company adds $100." },
+    { question: "What makes a Roth IRA special?",
+      choices: ["Qualified withdrawals in retirement are usually tax-free", "It's only for people who are already retired", "Your employer always matches it", "It has no rules at all"],
+      answer: 0, explain: "You pay taxes now, not later." },
+    { question: "Money for a house down payment in 2 years should be...",
+      choices: ["All in one stock", "Spent now", "Kept somewhere safe, like a high-yield savings account", "In crypto"],
+      answer: 2, explain: "Money needed soon shouldn't be exposed to big drops." },
+    { question: "In 2020, the market fell about 34% and recovered within about 6 months. Investors who panic-sold...",
+      choices: ["Got a refund", "Avoided all risk forever", "Made the most money", "Locked in their losses"],
+      answer: 3, explain: "Selling during a drop turns a temporary loss into a real one." },
+    { question: "In the money order, what comes right after a starter emergency fund?",
+      choices: ["Buying a car", "Getting the full employer match", "A vacation", "Crypto"],
+      answer: 1, explain: "The match is free money." },
+    { question: "Which is the best long-term plan for most beginners?",
+      choices: ["Invest regularly in low-cost, diversified index funds and be patient", "Follow social media stock tips", "Keep everything in cash", "Day-trade every morning"],
+      answer: 0, explain: "Simple, steady, and low-cost wins over time." }
+  ]
+];
+
+const scenarios = [
+  {
+    title: "Maya, high school senior",
+    about: "Maya works part-time at a coffee shop and drives her own car.",
+    pay: 80000,
+    bills: [
+      { name: "Phone", amount: 5000 },
+      { name: "Car insurance", amount: 12000 },
+      { name: "Gas", amount: 8000 },
+      { name: "Streaming", amount: 1500 }
+    ],
+    facts: ["$300 in savings", "No credit card debt"],
+    questions: [
+      {
+        question: "Maya just got paid. What should she do first?",
+        choices: [
+          "Spend on what she wants, then see what's left for bills",
+          "Set aside money for her bills and savings, then spend the rest",
+          "Take it all out as cash",
+          "Leave it in checking and not make a plan"
+        ],
+        answer: 1,
+        explain: "Paying bills and savings first means fun spending can't eat the money you need.",
+        lesson: 6
+      },
+      {
+        question: "Maya wants to start saving but doesn't know how much. What's a good rule?",
+        choices: [
+          "Save whatever happens to be left at the end of the month",
+          "Only save after she gets a raise",
+          "Try to save about 20% of what she makes",
+          "Wait until she's out of school"
+        ],
+        answer: 2,
+        explain: "The 50/30/20 rule says about 20% of your pay should go to savings. Starting early helps the most.",
+        lesson: 0
+      },
+      {
+        question: "Which of Maya's costs is a want, not a need?",
+        choices: ["Streaming", "Phone", "Car insurance", "Gas"],
+        answer: 0,
+        explain: "She needs her phone, insurance, and gas to get to work. Streaming is nice to have, but she could live without it.",
+        lesson: 1
+      },
+      {
+        question: "Maya's phone bill is due tomorrow, and she wants $90 shoes today. What should she do?",
+        choices: [
+          "Buy the shoes and pay the phone bill late",
+          "Put the shoes on a credit card and skip saving this month",
+          "Skip the phone bill this month",
+          "Pay the phone bill first, then buy the shoes only if they fit her budget"
+        ],
+        answer: 3,
+        explain: "Bills come first. Paying late can mean late fees and a hit to your credit.",
+        lesson: 14
+      },
+      {
+        question: "Maya's car needs a $250 repair. What's the best way to pay for it?",
+        choices: [
+          "Use her savings, then build them back up",
+          "Put it on a credit card and pay the minimum",
+          "Stop paying car insurance for two months",
+          "Don't fix it and hope it's fine"
+        ],
+        answer: 0,
+        explain: "This is exactly what savings are for. A credit card would charge her interest.",
+        lesson: 7
+      },
+      {
+        question: "Maya wants $600 for prom in 4 months. What's the best plan?",
+        choices: [
+          "Set it as a goal and save a little from every paycheck",
+          "Wait until the week before and put it on a credit card",
+          "Skip her car insurance for a few months",
+          "Hope someone gives her the money"
+        ],
+        answer: 0,
+        explain: "Breaking a big goal into small amounts from each paycheck makes it easy to reach on time.",
+        lesson: 8
+      },
+      {
+        question: "Maya gets her first credit card. How does she avoid paying interest?",
+        choices: [
+          "Pay the minimum every month",
+          "Pay the full balance every month",
+          "Pay half the balance every month",
+          "Only use it at stores she likes"
+        ],
+        answer: 1,
+        explain: "If you pay the full balance on time, you pay no interest at all.",
+        lesson: 10
+      },
+      {
+        question: "A text says Maya won a $500 gift card and asks for her bank login. What should she do?",
+        choices: [
+          "Send her login so she gets the prize",
+          "Reply and ask if it's real",
+          "Delete it and don't click any links",
+          "Send only her password, not her username"
+        ],
+        answer: 2,
+        explain: "Real companies never ask for your bank login by text. This is a scam.",
+        lesson: 18
+      }
+    ]
+  },
+
+  {
+    title: "Jordan, first apartment",
+    about: "Jordan works full-time at a grocery store and just moved into an apartment with a friend.",
+    pay: 160000,
+    bills: [
+      { name: "Rent (Jordan's half)", amount: 55000 },
+      { name: "Groceries", amount: 25000 },
+      { name: "Student loan", amount: 12000 },
+      { name: "Utilities", amount: 6000 },
+      { name: "Bus pass", amount: 6000 },
+      { name: "Phone", amount: 4000 }
+    ],
+    facts: ["$400 in savings", "$300 on a credit card that charges 24% interest"],
+    questions: [
+      {
+        question: "Jordan isn't sure where the money goes each month. What should Jordan do?",
+        choices: [
+          "Check the bank balance once a year",
+          "Guess and hope it works out",
+          "Stop using a bank",
+          "Write down every purchase for a month to see where it goes"
+        ],
+        answer: 3,
+        explain: "Tracking your spending shows you where your money really goes, so you know what to change.",
+        lesson: 2
+      },
+      {
+        question: "Jordan's rent is a little more than 30% of take-home pay. What does that mean?",
+        choices: [
+          "Jordan has to be extra careful with the rest of the budget",
+          "It doesn't matter at all",
+          "Jordan should stop paying rent",
+          "Jordan should break the lease tomorrow"
+        ],
+        answer: 0,
+        explain: "When rent is high, there's less room for everything else, so the other spending needs a plan.",
+        lesson: 16
+      },
+      {
+        question: "Jordan's job pays $2,000 a month, but only $1,600 shows up in the bank. Why?",
+        choices: [
+          "The bank keeps some as a fee",
+          "Taxes and other things are taken out first",
+          "Jordan's boss made a mistake",
+          "Jordan spent it already"
+        ],
+        answer: 1,
+        explain: "Your paycheck has taxes like federal, state, and Social Security taken out. What's left is your take-home pay.",
+        lesson: 15
+      },
+      {
+        question: "What's the smartest thing to do with the $300 credit card balance?",
+        choices: [
+          "Pay only the minimum, it's a small amount",
+          "Ignore it until next year",
+          "Add more to it so the credit score goes up",
+          "Pay it off soon, because 24% interest is expensive"
+        ],
+        answer: 3,
+        explain: "High interest debt grows fast. Paying it off is like earning 24% on your money.",
+        lesson: 12
+      },
+      {
+        question: "Jordan has $400 in savings. What is an emergency fund for?",
+        choices: [
+          "Vacations and concerts",
+          "Surprise costs, like a car repair, a doctor visit, or losing a job",
+          "Buying stocks",
+          "Anything Jordan wants right now"
+        ],
+        answer: 1,
+        explain: "An emergency fund is for surprises you can't plan for, so you don't have to use a credit card.",
+        lesson: 7
+      },
+      {
+        question: "Which cost could Jordan most easily lower?",
+        choices: [
+          "Groceries, by planning meals and cooking at home",
+          "Rent, in the middle of the lease",
+          "The student loan payment",
+          "The bus pass Jordan needs to get to work"
+        ],
+        answer: 0,
+        explain: "Rent and loans are set for now, but grocery spending is up to Jordan every week.",
+        lesson: 4
+      },
+      {
+        question: "Renter's insurance costs $15 a month. Is it worth it?",
+        choices: [
+          "No, the landlord's insurance covers Jordan's stuff",
+          "No, only homeowners need insurance",
+          "Yes, it protects everything Jordan owns for a small cost",
+          "Only if Jordan has expensive art"
+        ],
+        answer: 2,
+        explain: "The landlord's insurance covers the building, not your things. Renter's insurance is cheap protection.",
+        lesson: 17
+      },
+      {
+        question: "Jordan gets a raise of $200 a month. What's the best plan?",
+        choices: [
+          "Spend it all on eating out",
+          "Move to a more expensive apartment right away",
+          "Don't change anything, and spend it as it comes",
+          "Save or pay down debt with most of it before spending grows"
+        ],
+        answer: 3,
+        explain: "If you save a raise before you get used to spending it, you won't miss it.",
+        lesson: 6
+      }
+    ]
+  },
+
+  {
+    title: "Sam, new college grad",
+    about: "Sam just started a full-time office job and has a car loan.",
+    pay: 320000,
+    bills: [
+      { name: "Rent", amount: 100000 },
+      { name: "Groceries", amount: 40000 },
+      { name: "Car payment", amount: 35000 },
+      { name: "Student loan", amount: 25000 },
+      { name: "Car insurance", amount: 13000 },
+      { name: "Utilities", amount: 12000 },
+      { name: "Phone", amount: 6000 }
+    ],
+    facts: ["$2,000 in savings", "Sam's job will match 401(k) savings up to 4% of pay"],
+    questions: [
+      {
+        question: "Sam has money left over after bills each month. What's a smart plan for it?",
+        choices: [
+          "Spend it on whatever comes up",
+          "Leave it in checking and forget about it",
+          "Use it all for eating out",
+          "Give every dollar a job: some to savings, some to goals, some for fun"
+        ],
+        answer: 3,
+        explain: "When every dollar has a plan, extra money goes to your goals instead of disappearing.",
+        lesson: 3
+      },
+      {
+        question: "Most of Sam's pay goes to needs, more than the 50% goal. What would help the most?",
+        choices: [
+          "Stop paying the student loan",
+          "Find a cheaper place or a roommate when the lease ends",
+          "Cancel the car insurance",
+          "Put groceries on a credit card"
+        ],
+        answer: 1,
+        explain: "Rent is Sam's biggest bill, so lowering it frees up the most money. Skipping bills or insurance causes bigger problems.",
+        lesson: 16
+      },
+      {
+        question: "Sam's job matches 401(k) savings up to 4% of pay. What should Sam do?",
+        choices: [
+          "Skip it until later",
+          "Put in at least 4% to get the full match",
+          "Put in 1% to start",
+          "Take the match money out right away"
+        ],
+        answer: 1,
+        explain: "A match is free money. If you don't put in 4%, you leave some of your pay on the table.",
+        lesson: 23
+      },
+      {
+        question: "Sam has $2,000 saved. What should Sam do with savings?",
+        choices: [
+          "Spend it on a vacation, $2,000 is plenty",
+          "Put it all into one stock",
+          "Keep building it until it covers 3 to 6 months of bills",
+          "Stop saving now"
+        ],
+        answer: 2,
+        explain: "A full emergency fund covers 3 to 6 months of bills, so a job loss or big repair doesn't become debt.",
+        lesson: 7
+      },
+      {
+        question: "Sam wants to start investing. Which is the best choice for a beginner?",
+        choices: [
+          "A low-cost index fund",
+          "One stock a friend says will go up",
+          "A crypto coin from a social media ad",
+          "Lottery tickets"
+        ],
+        answer: 0,
+        explain: "An index fund owns many companies at once, so one bad company doesn't sink you.",
+        lesson: 22
+      },
+      {
+        question: "Sam could have gotten the car loan at 3% or at 9% interest. Which is better?",
+        choices: [
+          "9%, because the payments go higher",
+          "They cost the same in the end",
+          "3%, because Sam pays less interest overall",
+          "It doesn't matter for car loans"
+        ],
+        answer: 2,
+        explain: "A lower interest rate means less money paid on top of the price of the car.",
+        lesson: 13
+      },
+      {
+        question: "Sam's credit score is 640. What helps raise it the most?",
+        choices: [
+          "Checking the score every day",
+          "Paying every bill on time",
+          "Opening lots of new cards at once",
+          "Closing the oldest credit card"
+        ],
+        answer: 1,
+        explain: "Paying on time is the biggest part of your credit score.",
+        lesson: 11
+      },
+      {
+        question: "Sam buys coffee every day and wonders if it matters. What's true?",
+        choices: [
+          "Small purchases never matter",
+          "Only big purchases affect a budget",
+          "Coffee counts as a need",
+          "Small daily costs add up to a lot over a month or a year"
+        ],
+        answer: 3,
+        explain: "$5 a day is about $150 a month. Small costs are easy to miss, so they're worth tracking.",
+        lesson: 2
+      }
+    ]
+  }
 ];

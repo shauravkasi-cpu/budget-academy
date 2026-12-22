@@ -6,46 +6,12 @@
   <title>Budget Academy - Learn Mode</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
+  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
 </head>
-<body class="app">
-
-  <!-- menu on the left -->
-  <nav class="sidebar">
-    <div class="brand">
-      <img src="logo.png" alt="">
-      <span>Budget Academy</span>
-    </div>
-
-    <!-- the 2 main sections -->
-    <div class="section-switch">
-      <a href="overview.html">My Money</a>
-      <a href="lessons.html" class="active">Learn Mode</a>
-    </div>
-
-    <!-- the pages inside "Learn Mode" -->
-    <p class="menu-label">Learn Mode</p>
-    <a class="menu-link active" href="lessons.html">Lessons</a>
-    <a class="menu-link" href="practice.html">Practice Month</a>
-    <a class="menu-link" href="spending-test.html">Spending Test</a>
-    <a class="menu-link" href="past-tests.html">Past Tests</a>
-    <a class="menu-link" href="calculators.html">Calculators</a>
-
-    <!-- bottom of the menu -->
-    <div class="sidebar-bottom">
-      <a class="menu-link" href="settings.html">Settings</a>
-      <div class="user-row">
-        <span class="avatar" id="avatar"></span>
-        <span class="user-name" id="profile-name"></span>
-        <button class="logout-button" onclick="logOut()">Log out</button>
-      </div>
-    </div>
-  </nav>
-
+<body class="app" data-menu="learn" data-page="lessons">
   <main class="page">
     <div class="content">
 
-      <!-- 1. the lesson you're on, with a Resume button -->
       <div class="card">
         <p class="card-label" id="current-unit"></p>
         <p class="huge-text" id="current-lesson"></p>
@@ -57,30 +23,24 @@
         <button class="resume-button" id="resume-button" onclick="resumeLesson()">Resume</button>
       </div>
 
-      <!-- 2. the badges you've earned (lessons.js adds them) -->
       <div class="card">
         <p class="card-title">Your badges</p>
         <div class="badge-list" id="badge-list"></div>
       </div>
 
-      <!-- 3. the unit exams and the final exam (lessons.js fills this in) -->
       <div class="card">
         <p class="card-title">Exams</p>
         <p class="card-text">Pass each unit exam with 80% or more to earn the unit badge and level up. Pass all 5 to unlock the final exam.</p>
         <div id="exam-list"></div>
       </div>
 
-      <!-- 4. button that shows or hides all the lessons -->
       <button class="pill-button" id="all-button" onclick="toggleAllLessons()">See all courses</button>
 
-      <!-- 5. every lesson grouped by unit, hidden until you click the button -->
-      <!-- lessons.js adds them here -->
       <div class="all-lessons" id="all-lessons" hidden></div>
 
     </div>
   </main>
 
-  <!-- the popup that shows when you click a locked exam (hidden until then) -->
   <div class="popup-backdrop" id="popup" hidden>
     <div class="popup">
       <button class="popup-close" onclick="closePopup()">&times;</button>
@@ -91,9 +51,263 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="cloud.js"></script>
-  <script src="common.js"></script>
-  <script src="lessons-data.js"></script>
-  <script src="lessons.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+function showCurrentLesson() {
+  if (lessonsDone === lessons.length) {
+    document.getElementById("current-unit").textContent = "All lessons done";
+    document.getElementById("resume-button").hidden = true;
+
+    if (finalPassed) {
+      document.getElementById("current-lesson").textContent = "Course complete";
+      document.getElementById("current-description").textContent = "You passed the final exam. You're a Money Master.";
+    } else {
+      document.getElementById("current-lesson").textContent = "Time for the exams";
+      document.getElementById("current-description").textContent = "Pass the unit exams and the final exam below to become a Money Master.";
+    }
+  } else {
+    let lesson = lessons[lessonsDone];
+    document.getElementById("current-unit").textContent =
+      "You're on Unit " + lesson.unit + ": " + units[lesson.unit - 1].title;
+    document.getElementById("current-lesson").textContent = "Lesson " + (lessonsDone + 1) + ": " + lesson.title;
+    document.getElementById("current-description").textContent = lesson.description;
+  }
+
+  if (lessonsDone === 0) {
+    document.getElementById("resume-button").textContent = "Start";
+  }
+
+  let percent = (lessonsDone / lessons.length) * 100;
+  document.getElementById("course-bar").style.width = percent + "%";
+  document.getElementById("course-progress").textContent =
+    lessonsDone + " of " + lessons.length + " lessons done. Skill level: " + getSkillLevel();
+}
+
+function resumeLesson() {
+  openLesson(lessonsDone);
+}
+
+function showBadges() {
+  let box = document.getElementById("badge-list");
+  box.innerHTML = "";
+
+  if (finalPassed) {
+    box.innerHTML = box.innerHTML + '<span class="badge badge-unit">Money Master</span>';
+  }
+  for (let u = 0; u < unitsPassed; u++) {
+    box.innerHTML = box.innerHTML + '<span class="badge badge-unit">' + units[u].badge + '</span>';
+  }
+
+  for (let i = 0; i < lessonsDone; i++) {
+    box.innerHTML = box.innerHTML + '<span class="badge">' + lessons[i].badge + '</span>';
+  }
+
+  if (lessonsDone === 0) {
+    box.innerHTML = '<p class="card-text">Finish a lesson to earn your first badge.</p>';
+  }
+}
+
+function showExams() {
+  let box = document.getElementById("exam-list");
+  box.innerHTML = "";
+
+  for (let u = 0; u < units.length; u++) {
+    let unitNumber = u + 1;
+    box.innerHTML = box.innerHTML +
+      examRowHTML("unit", unitNumber, "Unit " + unitNumber + " Exam: " + units[u].title, "15 questions");
+  }
+
+  box.innerHTML = box.innerHTML + examRowHTML("final", 0, "Final Exam", "40 questions from all 5 units");
+}
+
+function examRowHTML(examType, number, title, about) {
+  let passed = false;
+  let ready = false;
+  let lockedText = "";
+  let onclick = "";
+
+  if (examType === "unit") {
+    passed = unitsPassed >= number;
+    ready = isUnitExamUnlocked(number);
+    lockedText = "Locked: finish the Unit " + number + " lessons first";
+    onclick = "clickUnitExam(" + number + ")";
+  } else {
+    passed = finalPassed;
+    ready = isFinalUnlocked();
+    lockedText = "Locked: pass all 5 unit exams first";
+    onclick = "clickFinalExam()";
+  }
+
+  let status = lockedText;
+  let button = "";
+
+  if (passed) {
+    status = "Passed. Best score: " + bestScore(examType, number) + "%";
+    button = '<button class="pill-button small-pill" onclick="' + onclick + '">Retake</button>';
+  } else if (ready) {
+    status = "Ready to take";
+    button = '<button class="pill-button green-pill small-pill" onclick="' + onclick + '">Start</button>';
+  }
+
+  return '<div class="exam-row">' +
+      '<div>' +
+        '<p class="exam-name">' + title + '</p>' +
+        '<p class="small-text">' + about + '. ' + status + '</p>' +
+      '</div>' +
+      button +
+    '</div>';
+}
+
+function showAllLessons() {
+  let list = document.getElementById("all-lessons");
+  list.innerHTML = "";
+
+  for (let u = 0; u < units.length; u++) {
+    let unitNumber = u + 1;
+    let cards = "";
+    let doneInUnit = 0;
+    let lessonsInUnit = 0;
+
+    for (let i = 0; i < lessons.length; i++) {
+      if (lessons[i].unit === unitNumber) {
+        cards = cards + lessonCardHTML(i);
+        lessonsInUnit = lessonsInUnit + 1;
+        if (i < lessonsDone) {
+          doneInUnit = doneInUnit + 1;
+        }
+      }
+    }
+
+    let unitExamBar = examBarHTML(
+      "Unit " + unitNumber + " Exam", "15 questions",
+      unitsPassed >= unitNumber, isUnitExamUnlocked(unitNumber),
+      "clickUnitExam(" + unitNumber + ")", "unit", unitNumber, true);
+
+    list.innerHTML = list.innerHTML +
+      '<div class="unit-header">' +
+        '<p class="unit-title">Unit ' + unitNumber + ': ' + units[u].title + '</p>' +
+        '<p class="unit-progress">' + doneInUnit + ' of ' + lessonsInUnit + ' done</p>' +
+      '</div>' +
+      '<div class="two-columns">' + cards + '</div>' +
+      unitExamBar;
+  }
+
+  list.innerHTML = list.innerHTML +
+    '<div class="unit-header"><p class="unit-title">Final Exam</p></div>' +
+    examBarHTML("Final Exam", "40 questions from all 5 units",
+      finalPassed, isFinalUnlocked(), "clickFinalExam()", "final", 0, true);
+}
+
+function lessonCardHTML(i) {
+  let lesson = lessons[i];
+  let lessonNumber = i + 1;
+
+  let status = "Not started";
+  let cardClass = "card lesson-card";
+
+  if (i < lessonsDone) {
+    status = "Completed";
+    cardClass = "card lesson-card lesson-done";
+  } else if (i === lessonsDone) {
+    status = "You're here";
+    cardClass = "card lesson-card lesson-current";
+  }
+
+  let card = '<div class="' + cardClass + '" onclick="openLesson(' + i + ')">' +
+      '<p class="card-label">Lesson ' + lessonNumber + '</p>' +
+      '<p class="big-text">' + lesson.title + '</p>' +
+      '<p class="lesson-description">' + lesson.description + '</p>' +
+      '<p class="lesson-status">' + status + '</p>' +
+    '</div>';
+
+  let quizBar = examBarHTML(
+    "Lesson " + lessonNumber + " Quiz", "5 questions",
+    i < lessonsDone, isQuizUnlocked(lessonNumber),
+    "clickQuiz(" + lessonNumber + ")", "lesson", lessonNumber, false);
+
+  return '<div>' + card + quizBar + '</div>';
+}
+
+function examBarHTML(title, about, passed, unlocked, onclick, examType, number, big) {
+  let status = "Locked";
+  let barClass = "exam-bar exam-bar-locked";
+
+  if (passed) {
+    status = "Passed, best " + bestScore(examType, number) + "%";
+    barClass = "exam-bar exam-bar-passed";
+  } else if (unlocked) {
+    status = "Ready to take";
+    barClass = "exam-bar";
+  }
+
+  if (big) {
+    barClass = barClass + " exam-bar-big";
+  }
+
+  return '<div class="' + barClass + '" onclick="' + onclick + '">' +
+      '<span class="exam-bar-name">' + title + '</span>' +
+      '<span class="exam-bar-status">' + about + '. ' + status + '</span>' +
+    '</div>';
+}
+
+function clickQuiz(lessonNumber) {
+  if (isQuizUnlocked(lessonNumber)) {
+    openExam("lesson", lessonNumber);
+  } else {
+    showPopup("Lesson " + lessonNumber + " Quiz is locked",
+      "Please complete Lesson " + lessonNumber + " first. Go through all of its steps, then you can take the quiz.");
+  }
+}
+
+function clickUnitExam(unitNumber) {
+  if (isUnitExamUnlocked(unitNumber)) {
+    openExam("unit", unitNumber);
+  } else if (lessonsDone < lessonsThroughUnit(unitNumber)) {
+    showPopup("Unit " + unitNumber + " Exam is locked",
+      "Please complete all the lessons in Unit " + unitNumber + " first. (A lesson is complete when you pass its quiz.)");
+  } else {
+    showPopup("Unit " + unitNumber + " Exam is locked",
+      "Please pass the Unit " + (unitNumber - 1) + " exam first.");
+  }
+}
+
+function clickFinalExam() {
+  if (isFinalUnlocked()) {
+    openExam("final", 0);
+  } else {
+    showPopup("The Final Exam is locked",
+      "Please pass all 5 unit exams first. Then you can take the final exam and become a Money Master.");
+  }
+}
+
+function showPopup(title, text) {
+  document.getElementById("popup-title").textContent = title;
+  document.getElementById("popup-text").textContent = text;
+  document.getElementById("popup").hidden = false;
+}
+
+function closePopup() {
+  document.getElementById("popup").hidden = true;
+}
+
+function toggleAllLessons() {
+  let list = document.getElementById("all-lessons");
+  let button = document.getElementById("all-button");
+
+  if (list.hidden === true) {
+    list.hidden = false;
+    button.textContent = "Hide all courses";
+  } else {
+    list.hidden = true;
+    button.textContent = "See all courses";
+  }
+}
+
+showCurrentLesson();
+showBadges();
+showExams();
+showAllLessons();
+  </script>
 </body>
 </html>

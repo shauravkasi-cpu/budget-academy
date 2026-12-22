@@ -6,185 +6,314 @@
   <title>Budget Academy - Overview</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
+  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
 </head>
-<body class="app">
-
-  <!-- menu on the left -->
-  <nav class="sidebar">
-    <div class="brand">
-      <img src="logo.png" alt="">
-      <span>Budget Academy</span>
-    </div>
-
-    <!-- the 2 main sections -->
-    <div class="section-switch">
-      <a href="overview.html" class="active">My Money</a>
-      <a href="lessons.html">Learn Mode</a>
-    </div>
-
-    <!-- the pages inside "My Money" -->
-    <p class="menu-label">My Money</p>
-    <a class="menu-link active" href="overview.html">Overview</a>
-    <a class="menu-link" href="cards.html">Cards</a>
-    <a class="menu-link" href="bills.html">Bills</a>
-    <a class="menu-link" href="budget.html">Budget</a>
-    <a class="menu-link" href="goals.html">Goals</a>
-    <a class="menu-link" href="taxes.html">Calculators</a>
-
-    <!-- bottom of the menu -->
-    <div class="sidebar-bottom">
-      <a class="menu-link" href="settings.html">Settings</a>
-      <div class="user-row">
-        <span class="avatar" id="avatar"></span>
-        <span class="user-name" id="profile-name"></span>
-        <button class="logout-button" onclick="logOut()">Log out</button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- the big panel on the right -->
+<body class="app" data-menu="money" data-page="overview">
   <main class="page">
     <div class="content">
 
-      <!-- only shows in the demo -->
-      <div class="demo-banner" id="demo-banner" hidden>
-        You're trying the demo. <a href="index.html">Sign up</a> to save your progress.
-      </div>
+      <h1 class="headline" id="headline"></h1>
 
-      <!-- 1. greeting and buttons on the left, number boxes on the right -->
-      <div class="greeting-row">
+      <h2 class="plain-title"><a href="budget.html">This month&rsquo;s envelopes</a></h2>
+      <div class="envelopes" id="envelopes"></div>
+
+      <div class="overview-columns">
+
         <div>
-          <h1 class="greeting"><span id="greeting-time"></span>, <span class="grey" id="greeting-name"></span></h1>
-          <div class="button-row">
-            <button class="pill-button green-pill" id="resume-button" onclick="openLesson(lessonsDone)">Resume lesson</button>
-            <a class="pill-button" href="lessons.html">See all lessons &rsaquo;</a>
-          </div>
+          <h2 class="plain-title"><a href="bills.html">Next two weeks</a></h2>
+          <div id="two-weeks"></div>
         </div>
 
         <div>
-          <div class="stat-boxes">
-            <div class="stat-box">
-              <p class="stat-number" id="box-lessons"></p>
-              <p class="stat-label">LESSONS</p>
-            </div>
-            <div class="stat-box">
-              <p class="stat-number" id="box-xp"></p>
-              <p class="stat-label">XP</p>
-            </div>
-            <div class="stat-box">
-              <p class="stat-number" id="box-bills"></p>
-              <p class="stat-label">BILLS</p>
-            </div>
-          </div>
-          <p class="stat-caption">Skill level: <b id="level-name"></b></p>
-        </div>
-      </div>
+          <h2 class="plain-title"><a href="cards.html">Your cards</a></h2>
+          <div id="wallet"></div>
 
-      <!-- 2. bills on the left, money numbers on the right -->
-      <div class="two-columns">
-
-        <div>
-          <div class="section-header">
-            <p class="section-title">Upcoming bills</p>
-            <a class="pill-button small-pill" href="bills.html">View all</a>
-          </div>
-          <!-- overview.js adds a row for each bill -->
-          <div class="card list-card" id="bill-list"></div>
-        </div>
-
-        <div>
-          <div class="section-header">
-            <p class="section-title">My money</p>
-            <a class="pill-button small-pill" href="cards.html">View cards</a>
-          </div>
-          <div class="split-card">
-            <div>
-              <p class="split-number" id="balance"></p>
-              <p class="split-label" id="balance-text"></p>
-            </div>
-            <div>
-              <p class="split-number" id="bills-total"></p>
-              <p class="split-label">Due in the next 7 days</p>
-            </div>
-          </div>
+          <h2 class="plain-title"><a href="goals.html">Top goal</a></h2>
+          <div id="top-goal"></div>
         </div>
 
       </div>
 
-      <!-- 3. your top goal and this month's budget -->
-      <div class="two-columns">
-
-        <div>
-          <div class="section-header">
-            <p class="section-title">Top goal</p>
-            <a class="pill-button small-pill" href="goals.html">View goals</a>
-          </div>
-          <!-- overview.js fills this in -->
-          <div class="card" id="top-goal"></div>
-        </div>
-
-        <div>
-          <div class="section-header">
-            <p class="section-title">This month's budget</p>
-            <a class="pill-button small-pill" href="budget.html">View budget</a>
-          </div>
-          <!-- overview.js fills this in -->
-          <div class="card" id="month-budget"></div>
-        </div>
-
-      </div>
-
-      <!-- 4. Practice Month -->
-      <div class="card row-card">
-        <div>
-          <p class="card-title">Practice Month</p>
-          <p class="card-text">Can you make it through a month on a $2,000 paycheck? Practice with no real money at risk.</p>
-        </div>
-        <a class="pill-button green-pill" href="practice.html">Play now</a>
-      </div>
-
-      <!-- 5. the next lesson, in a light green box -->
-      <div class="card lesson-banner">
-        <p class="card-label">Your next lesson</p>
-        <p class="banner-title" id="next-lesson"></p>
-        <button class="pill-button green-pill" id="next-lesson-button" onclick="openLesson(lessonsDone)">Resume</button>
-      </div>
-
-      <!-- 6. skill level and tip of the day -->
-      <div class="two-columns">
-
-        <div>
-          <div class="section-header">
-            <p class="section-title">Skill level</p>
-          </div>
-          <div class="card">
-            <p class="big-text" id="level-name-big"></p>
-            <div class="bar"><div class="bar-fill" id="xp-bar"></div></div>
-            <p class="small-text" id="xp-text"></p>
-          </div>
-        </div>
-
-        <div>
-          <div class="section-header">
-            <p class="section-title">Tip of the day</p>
-          </div>
-          <div class="card">
-            <p class="tip-text" id="tip"></p>
-          </div>
-        </div>
-
-      </div>
+      <h2 class="plain-title"><a href="lessons.html">Learning</a></h2>
+      <div id="learning"></div>
 
     </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="cloud.js"></script>
-  <script src="common.js"></script>
-  <script src="money.js"></script>
-  <script src="money-data.js"></script>
-  <script src="lessons-data.js"></script>
-  <script src="overview.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+let cards = loadList("cards");
+let bills = unpaidBillsSorted();
+let budget = loadBudget();
+
+function billSentence(bill) {
+  let days = daysUntil(bill.dueDate);
+  let start = bill.name + " (" + formatMoney(bill.amount) + ")";
+
+  if (days === -1) {
+    return start + " is 1 day late.";
+  }
+  if (days < 0) {
+    return start + " is " + (-days) + " days late.";
+  }
+  if (days === 0) {
+    return start + " is due today.";
+  }
+  if (days === 1) {
+    return start + " is due tomorrow.";
+  }
+  if (days < 7) {
+    let weekday = dateFromText(bill.dueDate).toLocaleDateString("en-US", { weekday: "long" });
+    return start + " is due " + weekday + ".";
+  }
+  return start + " is due " + prettyDate(bill.dueDate).split(",")[0] + ".";
+}
+
+function showHeadline() {
+  let text = "";
+
+  if (budget.income > 0) {
+    text = "You have " + formatMoney(budget.income - spentThisMonth()) + " left this month.";
+  } else {
+    text = 'Add what you make each month on the <a href="budget.html">Budget page</a> first.';
+  }
+
+  if (bills.length > 0) {
+    text = text + " " + billSentence(bills[0]);
+  }
+
+  document.getElementById("headline").innerHTML = text;
+}
+
+function plannedFor(kind) {
+  let total = 0;
+  for (let i = 0; i < categories.length; i++) {
+    if (categories[i].kind === kind) {
+      total = total + budget.limits[i];
+    }
+  }
+  if (total === 0 && kind === "need") {
+    total = Math.round(budget.income * 0.5);
+  }
+  if (total === 0 && kind === "want") {
+    total = Math.round(budget.income * 0.3);
+  }
+  return total;
+}
+
+function spentOn(kind) {
+  let total = 0;
+  for (let i = 0; i < categories.length; i++) {
+    if (categories[i].kind === kind) {
+      total = total + spentThisMonth(categories[i].name);
+    }
+  }
+  return total;
+}
+
+function envelopeHTML(name, left, planned) {
+  let percent = 0;
+  if (planned > 0 && left > 0) {
+    percent = Math.round(left / planned * 100);
+  }
+
+  let leftText = formatMoney(left);
+  let ofText = "left of " + formatMoney(planned);
+  if (left < 0) {
+    leftText = formatMoney(-left);
+    ofText = "over your " + formatMoney(planned);
+  }
+
+  let lowClass = "";
+  if (percent < 10) {
+    lowClass = " envelope-low";
+  }
+
+  return '<div class="envelope' + lowClass + '" style="flex-grow: ' + Math.round(planned / 100) + ';">' +
+
+      '<div class="envelope-cash" style="width: ' + percent + '%"></div>' +
+      '<div class="envelope-words">' +
+        '<p class="envelope-name">' + name + '</p>' +
+        '<p class="envelope-left">' + leftText + '</p>' +
+        '<p class="envelope-of">' + ofText + '</p>' +
+      '</div>' +
+    '</div>';
+}
+
+function showEnvelopes() {
+  let box = document.getElementById("envelopes");
+
+  if (budget.income === 0) {
+    box.innerHTML = '<div class="jordan-line">' + jordanHTML("worried") +
+      '<p class="lesson-text">Your envelopes are empty because there&rsquo;s no income yet. <a href="budget.html">Add it on the Budget page.</a></p></div>';
+    return;
+  }
+
+  let needs = plannedFor("need");
+  let wants = plannedFor("want");
+  let savings = budget.income - needs - wants;
+
+  box.innerHTML =
+    envelopeHTML("Needs", needs - spentOn("need"), needs) +
+    envelopeHTML("Wants", wants - spentOn("want"), wants) +
+    envelopeHTML("Savings", savings, savings);
+}
+
+function billTag(bill, late) {
+  let tagClass = "bill-tag";
+  if (late) {
+    tagClass = "bill-tag bill-tag-late";
+  }
+  return '<p class="' + tagClass + '">' + bill.name + '<br>' + formatMoney(bill.amount) + '</p>';
+}
+
+function showTwoWeeks() {
+  let box = document.getElementById("two-weeks");
+
+  if (bills.length === 0) {
+    box.innerHTML = '<div class="jordan-line">' + jordanHTML("worried") +
+      '<p class="lesson-text">No bills yet. <a href="bills.html">Add rent first</a>, it&rsquo;s usually the biggest one.</p></div>';
+    return;
+  }
+
+  let html = "";
+
+  let late = "";
+  for (let i = 0; i < bills.length; i++) {
+    if (daysUntil(bills[i].dueDate) < 0) {
+      late = late + billTag(bills[i], true);
+    }
+  }
+  if (late !== "") {
+    html = html + '<div class="late-bills"><p class="small-text">Late</p>' + late + '</div>';
+  }
+
+  html = html + '<div class="days">';
+  for (let d = 0; d < 14; d++) {
+    let dateText = addDays(todayText(), d);
+    let date = dateFromText(dateText);
+
+    let dayClass = "day";
+    if (d === 0) {
+      dayClass = "day day-today";
+    }
+
+    let tags = "";
+    for (let i = 0; i < bills.length; i++) {
+      if (bills[i].dueDate === dateText) {
+        tags = tags + billTag(bills[i], false);
+      }
+    }
+
+    html = html + '<div class="' + dayClass + '">' +
+      '<p class="day-name">' + date.toLocaleDateString("en-US", { weekday: "short" }) + ' ' + date.getDate() + '</p>' +
+      tags + '</div>';
+  }
+  box.innerHTML = html + '</div>';
+}
+
+function moneyCardHTML(card) {
+  let amount = formatMoney(card.balance);
+  if (card.type === "credit") {
+    amount = formatMoney(card.balance) + " owed";
+  }
+  return '<div class="money-card money-card-' + card.type + '">' +
+      '<p class="money-card-name">' + card.nickname + '</p>' +
+      '<p class="money-card-amount">' + amount + '</p>' +
+    '</div>';
+}
+
+function showWallet() {
+  let box = document.getElementById("wallet");
+
+  if (cards.length === 0) {
+    box.innerHTML = '<p class="lesson-text">No cards yet. <a href="cards.html">Add your checking account first</a>, it&rsquo;s where your paycheck lands.</p>';
+    return;
+  }
+
+  let html = '<div class="wallet">';
+  for (let i = 0; i < cards.length && i < 4; i++) {
+    html = html + moneyCardHTML(cards[i]);
+  }
+  box.innerHTML = html + '</div>' +
+    '<p class="small-text">' + formatMoney(totalMoney(cards)) + ' in all, after what you owe on credit cards.</p>';
+}
+
+function showTopGoal() {
+  let goals = loadList("goals");
+  let box = document.getElementById("top-goal");
+
+  if (goals.length === 0) {
+    box.innerHTML = '<p class="lesson-text">No goal yet. <a href="goals.html">Pick one thing to save for</a>, like a $1,000 emergency fund.</p>';
+    return;
+  }
+
+  let top = goals[0];
+  for (let i = 0; i < goals.length; i++) {
+    let percent = goals[i].saved / goals[i].target;
+    let topPercent = top.saved / top.target;
+    if (percent < 1 && (percent > topPercent || topPercent >= 1)) {
+      top = goals[i];
+    }
+  }
+
+  let percent = Math.min(100, Math.round(top.saved / top.target * 100));
+  box.innerHTML =
+    '<p class="lesson-text"><b>' + top.name + '</b>, ' + formatMoney(top.saved) + ' of ' + formatMoney(top.target) + '</p>' +
+    '<div class="thick-bar"><div class="thick-bar-fill" style="width: ' + percent + '%"></div></div>';
+}
+
+function showLearning() {
+  let box = document.getElementById("learning");
+
+  if (lessonsDone === lessons.length) {
+    box.innerHTML = '<p class="lesson-text">You finished all ' + lessons.length + ' lessons. <a href="lessons.html">Take the final exam.</a></p>';
+    return;
+  }
+
+  let next = lessons[lessonsDone];
+  let unit = next.unit;
+
+  let path = "";
+  for (let i = 0; i < lessons.length; i++) {
+    if (lessons[i].unit !== unit) {
+      continue;
+    }
+
+    if (path !== "") {
+      let lineClass = "path-line";
+      if (i <= lessonsDone) {
+        lineClass = "path-line path-line-done";
+      }
+      path = path + '<div class="' + lineClass + '"></div>';
+    }
+
+    if (i < lessonsDone) {
+      path = path + '<div class="path-stop path-stop-done">' + (i + 1) + '</div>';
+    } else if (i === lessonsDone) {
+      path = path + '<div class="path-here">' + jordanHTML("wave") + '<div class="path-stop path-stop-current">' + (i + 1) + '</div></div>';
+    } else {
+      path = path + '<div class="path-stop">' + (i + 1) + '</div>';
+    }
+  }
+
+  box.innerHTML =
+    '<p class="small-text">Unit ' + unit + ', ' + units[unit - 1].title + '</p>' +
+    '<div class="path-row">' + path + '</div>' +
+    '<div class="learning-next">' +
+      '<p class="lesson-text">Next up is <b>Lesson ' + (lessonsDone + 1) + ', ' + next.title + '</b></p>' +
+      '<button class="pill-button green-pill" onclick="openLesson(lessonsDone)">Start</button>' +
+    '</div>';
+}
+
+showHeadline();
+showEnvelopes();
+showTwoWeeks();
+showWallet();
+showTopGoal();
+showLearning();
+  </script>
 </body>
 </html>

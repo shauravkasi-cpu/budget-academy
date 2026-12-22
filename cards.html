@@ -6,50 +6,14 @@
   <title>Budget Academy - Cards</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
+  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
 </head>
-<body class="app">
-
-  <!-- menu on the left -->
-  <nav class="sidebar">
-    <div class="brand">
-      <img src="logo.png" alt="">
-      <span>Budget Academy</span>
-    </div>
-
-    <!-- the 2 main sections -->
-    <div class="section-switch">
-      <a href="overview.html" class="active">My Money</a>
-      <a href="lessons.html">Learn Mode</a>
-    </div>
-
-    <!-- the pages inside "My Money" -->
-    <p class="menu-label">My Money</p>
-    <a class="menu-link" href="overview.html">Overview</a>
-    <a class="menu-link active" href="cards.html">Cards</a>
-    <a class="menu-link" href="bills.html">Bills</a>
-    <a class="menu-link" href="budget.html">Budget</a>
-    <a class="menu-link" href="goals.html">Goals</a>
-    <a class="menu-link" href="taxes.html">Calculators</a>
-
-    <!-- bottom of the menu -->
-    <div class="sidebar-bottom">
-      <a class="menu-link" href="settings.html">Settings</a>
-      <div class="user-row">
-        <span class="avatar" id="avatar"></span>
-        <span class="user-name" id="profile-name"></span>
-        <button class="logout-button" onclick="logOut()">Log out</button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- the big panel on the right -->
+<body class="app" data-menu="money" data-page="cards">
   <main class="page">
     <div class="content">
 
       <h1>Cards</h1>
 
-      <!-- the totals at the top -->
       <div class="split-card">
         <div>
           <p class="split-number" id="total"></p>
@@ -66,7 +30,6 @@
         <button class="pill-button green-pill small-pill" onclick="showForm()">+ Add a card</button>
       </div>
 
-      <!-- the form to add or edit a card (hidden until you click Add or Edit) -->
       <div class="card form-card" id="card-form" hidden>
         <p class="card-title" id="form-title">Add a card</p>
         <div class="calc-inputs">
@@ -99,17 +62,172 @@
         </div>
       </div>
 
-      <!-- cards.js adds a box for each card here -->
       <div id="card-list"></div>
 
     </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="cloud.js"></script>
-  <script src="common.js"></script>
-  <script src="money.js"></script>
-  <script src="money-data.js"></script>
-  <script src="cards.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+let editingId = null;
+
+function showCards() {
+  let cards = loadList("cards");
+
+  document.getElementById("total").textContent = formatMoney(totalMoney(cards));
+  document.getElementById("card-count").textContent = cards.length;
+
+  let list = document.getElementById("card-list");
+
+  if (cards.length === 0) {
+    list.innerHTML = emptyStateHTML("You don't have any cards yet. Add your checking account, savings, credit card, or cash.",
+      "Add your first card", "showForm()");
+    return;
+  }
+
+  list.innerHTML = "";
+  for (let i = 0; i < cards.length; i++) {
+    list.innerHTML = list.innerHTML + cardHTML(cards[i]);
+  }
+}
+
+function cardHTML(card) {
+  let amountLabel = "balance";
+  let extra = "";
+
+  if (card.type === "credit") {
+    amountLabel = "owed";
+
+    let percent = 0;
+    if (card.limit > 0) {
+      percent = Math.round((card.balance / card.limit) * 100);
+    }
+
+    let barWidth = percent;
+    if (barWidth > 100) {
+      barWidth = 100;
+    }
+
+    let barClass = "bar-fill";
+    let warning = "";
+    if (percent > 30) {
+      barClass = "bar-fill bar-red";
+      warning = '<p class="feedback feedback-wrong">Over 30% of your limit is used. Paying it down can help your credit score.</p>';
+    }
+
+    extra = '<div class="bar"><div class="' + barClass + '" style="width: ' + barWidth + '%"></div></div>' +
+      '<p class="small-text">' + percent + '% of your ' + formatMoney(card.limit) + ' limit used</p>' +
+      warning;
+  }
+
+  return '<div class="card item-card">' +
+      '<div class="item-row">' +
+        '<div>' +
+          '<p class="item-name">' + card.nickname + '</p>' +
+          '<p class="small-text">' + cardTypeName(card.type) + '</p>' +
+        '</div>' +
+        '<div class="item-right">' +
+          '<p class="item-amount">' + formatMoney(card.balance) + ' <span class="grey">' + amountLabel + '</span></p>' +
+          '<button class="text-button" onclick="editCard(' + card.id + ')">Edit</button>' +
+          '<button class="text-button" onclick="deleteCard(' + card.id + ')">Delete</button>' +
+        '</div>' +
+      '</div>' +
+      extra +
+    '</div>';
+}
+
+function showForm() {
+  editingId = null;
+  document.getElementById("form-title").textContent = "Add a card";
+  document.getElementById("nickname").value = "";
+  document.getElementById("type").value = "checking";
+  document.getElementById("balance").value = "";
+  document.getElementById("limit").value = "";
+  document.getElementById("form-error").textContent = "";
+  document.getElementById("card-form").hidden = false;
+  showLimitBox();
+}
+
+function editCard(id) {
+  let card = findById(loadList("cards"), id);
+  editingId = id;
+  document.getElementById("form-title").textContent = "Edit " + card.nickname;
+  document.getElementById("nickname").value = card.nickname;
+  document.getElementById("type").value = card.type;
+  document.getElementById("balance").value = centsToText(card.balance);
+  document.getElementById("limit").value = centsToText(card.limit);
+  document.getElementById("form-error").textContent = "";
+  document.getElementById("card-form").hidden = false;
+  showLimitBox();
+  window.scrollTo(0, 0);
+}
+
+function hideForm() {
+  document.getElementById("card-form").hidden = true;
+}
+
+function showLimitBox() {
+  let type = document.getElementById("type").value;
+
+  if (type === "credit") {
+    document.getElementById("limit-box").hidden = false;
+    document.getElementById("balance-label").textContent = "Amount you owe ($)";
+  } else {
+    document.getElementById("limit-box").hidden = true;
+    document.getElementById("balance-label").textContent = "Balance ($)";
+  }
+}
+
+function saveCard() {
+  let nickname = document.getElementById("nickname").value.trim();
+  let type = document.getElementById("type").value;
+  let balance = toCents(document.getElementById("balance").value);
+  let limit = 0;
+  let error = document.getElementById("form-error");
+
+  if (nickname === "") {
+    error.textContent = "Give the card a nickname, like \"Everyday Checking\".";
+    return;
+  }
+  if (balance < 0) {
+    error.textContent = moneyError;
+    return;
+  }
+  if (type === "credit") {
+    limit = toCents(document.getElementById("limit").value);
+    if (limit <= 0) {
+      error.textContent = "Type the credit limit, like 1000.";
+      return;
+    }
+  }
+
+  let cards = loadList("cards");
+
+  if (editingId === null) {
+    cards.push({ id: newId(), nickname: nickname, type: type, balance: balance, limit: limit });
+  } else {
+    let card = findById(cards, editingId);
+    card.nickname = nickname;
+    card.type = type;
+    card.balance = balance;
+    card.limit = limit;
+  }
+
+  saveList("cards", cards);
+  hideForm();
+  showCards();
+}
+
+function deleteCard(id) {
+  if (confirm("Delete this card?")) {
+    saveList("cards", removeById(loadList("cards"), id));
+    showCards();
+  }
+}
+
+showCards();
+  </script>
 </body>
 </html>

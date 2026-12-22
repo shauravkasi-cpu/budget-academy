@@ -6,58 +6,85 @@
   <title>Budget Academy - Calculators</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
+  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
 </head>
-<body class="app">
-
-  <!-- menu on the left -->
-  <nav class="sidebar">
-    <div class="brand">
-      <img src="logo.png" alt="">
-      <span>Budget Academy</span>
-    </div>
-
-    <!-- the 2 main sections -->
-    <div class="section-switch">
-      <a href="overview.html">My Money</a>
-      <a href="lessons.html" class="active">Learn Mode</a>
-    </div>
-
-    <!-- the pages inside "Learn Mode" -->
-    <p class="menu-label">Learn Mode</p>
-    <a class="menu-link" href="lessons.html">Lessons</a>
-    <a class="menu-link" href="practice.html">Practice Month</a>
-    <a class="menu-link" href="spending-test.html">Spending Test</a>
-    <a class="menu-link" href="past-tests.html">Past Tests</a>
-    <a class="menu-link active" href="calculators.html">Calculators</a>
-
-    <!-- bottom of the menu -->
-    <div class="sidebar-bottom">
-      <a class="menu-link" href="settings.html">Settings</a>
-      <div class="user-row">
-        <span class="avatar" id="avatar"></span>
-        <span class="user-name" id="profile-name"></span>
-        <button class="logout-button" onclick="logOut()">Log out</button>
-      </div>
-    </div>
-  </nav>
-
+<body class="app" data-menu="money" data-page="calculators">
   <main class="page">
     <div class="content">
 
       <h1>Calculators</h1>
 
-      <!-- calculators-page.js adds a card for each calculator here -->
+      <div class="demo-banner">
+        These numbers are estimates. Real taxes and loans depend on where you live and your credit.
+      </div>
+
       <div id="calculator-list"></div>
+
+      <div class="card">
+        <p class="card-title">Can I afford it?</p>
+        <p class="card-text">A home payment should be no more than 28% of your monthly income. This uses the Mortgage numbers above and your income from the <a href="budget.html">Budget page</a>.</p>
+        <div class="button-row suggestion-button">
+          <button class="pill-button green-pill" onclick="checkAfford()">Check it</button>
+        </div>
+        <div id="afford-result"></div>
+      </div>
 
     </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="cloud.js"></script>
-  <script src="common.js"></script>
-  <script src="money.js"></script>
-  <script src="calculators.js"></script>
-  <script src="calculators-page.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+function showCalculators() {
+  let box = document.getElementById("calculator-list");
+  box.innerHTML = "";
+
+  for (let i = 0; i < calculators.length; i++) {
+    let calc = calculators[i];
+
+    box.innerHTML = box.innerHTML +
+      '<div class="card" id="' + calc.kind + '-card">' +
+        '<p class="card-title">' + calc.title + '</p>' +
+        calculatorHTML(calc.kind) +
+      '</div>';
+  }
+}
+
+showCalculators();
+
+function checkAfford() {
+  let box = document.getElementById("afford-result");
+  let income = loadBudget().income;
+
+  if (income <= 0) {
+    box.innerHTML = '<p class="feedback feedback-wrong">Add your monthly income on the <a href="budget.html">Budget page</a> first.</p>';
+    return;
+  }
+
+  calculate("mortgage");
+  if (document.getElementById("calc-mortgage-results").innerHTML === "") {
+    box.innerHTML = '<p class="feedback feedback-wrong">Fix the mortgage numbers above first.</p>';
+    return;
+  }
+
+  let loan = readMoney("mortgage", 0) - readMoney("mortgage", 1);
+  let payment = mortgagePayment(loan, readNumber("mortgage", 2), readNumber("mortgage", 3));
+  let maxPayment = Math.round(income * 28 / 100);
+  let percent = Math.round((payment / income) * 100);
+
+  let html = answer("The payment would be " + formatMoney(payment) + " a month, which is " + percent +
+    "% of your " + formatMoney(income) + " income. 28% would be " + formatMoney(maxPayment) + ".");
+
+  if (payment <= maxPayment) {
+    html = html + '<p class="feedback feedback-right">This payment fits within 28% of your income.</p>';
+  } else {
+    html = html + '<p class="feedback feedback-wrong">This payment is more than 28% of your income. ' +
+      'Try a cheaper home, a bigger down payment, or a longer loan.</p>';
+  }
+
+  box.innerHTML = html;
+}
+  </script>
 </body>
 </html>

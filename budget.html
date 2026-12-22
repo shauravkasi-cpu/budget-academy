@@ -6,50 +6,14 @@
   <title>Budget Academy - Budget</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
+  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
 </head>
-<body class="app">
-
-  <!-- menu on the left -->
-  <nav class="sidebar">
-    <div class="brand">
-      <img src="logo.png" alt="">
-      <span>Budget Academy</span>
-    </div>
-
-    <!-- the 2 main sections -->
-    <div class="section-switch">
-      <a href="overview.html" class="active">My Money</a>
-      <a href="lessons.html">Learn Mode</a>
-    </div>
-
-    <!-- the pages inside "My Money" -->
-    <p class="menu-label">My Money</p>
-    <a class="menu-link" href="overview.html">Overview</a>
-    <a class="menu-link" href="cards.html">Cards</a>
-    <a class="menu-link" href="bills.html">Bills</a>
-    <a class="menu-link active" href="budget.html">Budget</a>
-    <a class="menu-link" href="goals.html">Goals</a>
-    <a class="menu-link" href="taxes.html">Calculators</a>
-
-    <!-- bottom of the menu -->
-    <div class="sidebar-bottom">
-      <a class="menu-link" href="settings.html">Settings</a>
-      <div class="user-row">
-        <span class="avatar" id="avatar"></span>
-        <span class="user-name" id="profile-name"></span>
-        <button class="logout-button" onclick="logOut()">Log out</button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- the big panel on the right -->
+<body class="app" data-menu="money" data-page="budget">
   <main class="page">
     <div class="content">
 
       <h1>Budget</h1>
 
-      <!-- the totals at the top -->
       <div class="split-card">
         <div>
           <p class="split-number" id="spent-total"></p>
@@ -71,7 +35,6 @@
         </div>
       </div>
 
-      <!-- 1. monthly income -->
       <div class="section-header">
         <p class="section-title">Monthly income</p>
       </div>
@@ -81,8 +44,7 @@
             <label for="income">Monthly take-home pay ($)</label>
             <input type="text" id="income" placeholder="2000">
           </div>
-          <!-- take-home pay is your pay AFTER taxes, so this helps you figure it out -->
-          <a class="pill-button next-to-input" href="taxes.html#paycheck-card">Tax calculator</a>
+          <a class="pill-button next-to-input" href="calculators.html#paycheck-card">Tax calculator</a>
         </div>
         <p class="feedback feedback-wrong" id="income-error"></p>
         <div class="button-row">
@@ -92,16 +54,13 @@
         <p class="small-text" id="rule-text"></p>
       </div>
 
-      <!-- 2. spending by category -->
       <div class="section-header">
         <p class="section-title">This month by category</p>
         <button class="pill-button small-pill" onclick="showLimitsForm()">Edit limits</button>
       </div>
 
-      <!-- the form to change the limits (hidden until you click Edit limits) -->
       <div class="card form-card" id="limits-form" hidden>
         <p class="card-title">Spending limits for each month</p>
-        <!-- budget.js adds a box for each category here -->
         <div class="calc-inputs" id="limit-inputs"></div>
         <p class="feedback feedback-wrong" id="limits-error"></p>
         <div class="button-row">
@@ -110,16 +69,13 @@
         </div>
       </div>
 
-      <!-- budget.js adds a row for each category here -->
       <div id="category-list"></div>
 
-      <!-- 3. purchases -->
       <div class="section-header">
         <p class="section-title">Purchases this month</p>
         <button class="pill-button green-pill small-pill" onclick="showPurchaseForm()">+ Log a purchase</button>
       </div>
 
-      <!-- the form to log a purchase (hidden until you click Log a purchase) -->
       <div class="card form-card" id="purchase-form" hidden>
         <p class="card-title">Log a purchase</p>
         <div class="calc-inputs">
@@ -154,17 +110,281 @@
         </div>
       </div>
 
-      <!-- budget.js adds a row for each purchase here -->
       <div id="purchase-list"></div>
 
     </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="cloud.js"></script>
-  <script src="common.js"></script>
-  <script src="money.js"></script>
-  <script src="money-data.js"></script>
-  <script src="budget.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+function showTotals() {
+  let budget = loadBudget();
+  let spent = spentThisMonth();
+
+  document.getElementById("spent-total").textContent = formatMoney(spent);
+  document.getElementById("left-total").textContent = formatMoney(budget.income - spent);
+
+  let purchases = loadList("purchases");
+  let needs = 0;
+  let wants = 0;
+  for (let i = 0; i < purchases.length; i++) {
+    if (isThisMonth(purchases[i].date)) {
+      if (purchases[i].kind === "need") {
+        needs = needs + purchases[i].amount;
+      } else {
+        wants = wants + purchases[i].amount;
+      }
+    }
+  }
+  document.getElementById("needs-total").textContent = formatMoney(needs);
+  document.getElementById("wants-total").textContent = formatMoney(wants);
+}
+
+function showIncome() {
+  let budget = loadBudget();
+  if (budget.income > 0) {
+    document.getElementById("income").value = centsToText(budget.income);
+  }
+}
+
+function saveIncome() {
+  let income = toCents(document.getElementById("income").value);
+  let error = document.getElementById("income-error");
+
+  if (income <= 0) {
+    error.textContent = moneyError;
+    return false;
+  }
+  error.textContent = "";
+
+  let budget = loadBudget();
+  budget.income = income;
+  saveBudget(budget);
+  showPage();
+  return true;
+}
+
+function fillWithRule() {
+  if (!saveIncome()) {
+    return;
+  }
+
+  let budget = loadBudget();
+  for (let i = 0; i < categories.length; i++) {
+    budget.limits[i] = Math.round(budget.income * categories[i].percent / 100);
+  }
+  saveBudget(budget);
+
+  let savings = Math.round(budget.income * 20 / 100);
+  document.getElementById("rule-text").textContent =
+    "Done! 50% went to needs and 30% to wants. The other 20% (" + formatMoney(savings) + ") is for savings, so put it toward your goals.";
+  showPage();
+}
+
+function showCategories() {
+  let budget = loadBudget();
+  let list = document.getElementById("category-list");
+  list.innerHTML = "";
+
+  for (let i = 0; i < categories.length; i++) {
+    let name = categories[i].name;
+    let spent = spentThisMonth(name);
+    let limit = budget.limits[i];
+
+    let percent = 0;
+    if (limit > 0) {
+      percent = Math.round((spent / limit) * 100);
+    }
+    let barClass = "bar-fill";
+    if (percent > 100) {
+      barClass = "bar-fill bar-red";
+    } else if (percent >= 80) {
+      barClass = "bar-fill bar-yellow";
+    }
+    let barWidth = percent;
+    if (barWidth > 100) {
+      barWidth = 100;
+    }
+
+    let text = formatMoney(spent) + " of " + formatMoney(limit);
+    if (limit === 0) {
+      text = formatMoney(spent) + " spent (no limit set)";
+    } else if (percent > 100) {
+      text = text + ", " + formatMoney(spent - limit) + " over";
+    }
+
+    list.innerHTML = list.innerHTML +
+      '<div class="card item-card">' +
+        '<div class="item-row">' +
+          '<div>' +
+            '<p class="item-name">' + name + '</p>' +
+            '<p class="small-text">' + categories[i].kind + '</p>' +
+          '</div>' +
+          '<p class="item-amount">' + text + '</p>' +
+        '</div>' +
+        '<div class="bar"><div class="' + barClass + '" style="width: ' + barWidth + '%"></div></div>' +
+      '</div>';
+  }
+}
+
+function showLimitsForm() {
+  let budget = loadBudget();
+  let html = "";
+
+  for (let i = 0; i < categories.length; i++) {
+    html = html +
+      '<div class="calc-input">' +
+        '<label for="limit-' + i + '">' + categories[i].name + ' ($)</label>' +
+        '<input type="text" id="limit-' + i + '" value="' + centsToText(budget.limits[i]) + '">' +
+      '</div>';
+  }
+
+  document.getElementById("limit-inputs").innerHTML = html;
+  document.getElementById("limits-error").textContent = "";
+  document.getElementById("limits-form").hidden = false;
+}
+
+function hideLimitsForm() {
+  document.getElementById("limits-form").hidden = true;
+}
+
+function saveLimits() {
+  let budget = loadBudget();
+
+  for (let i = 0; i < categories.length; i++) {
+    let limit = toCents(document.getElementById("limit-" + i).value);
+    if (limit < 0) {
+      document.getElementById("limits-error").textContent = categories[i].name + ": " + moneyError;
+      return;
+    }
+    budget.limits[i] = limit;
+  }
+
+  saveBudget(budget);
+  hideLimitsForm();
+  showPage();
+}
+
+function showPurchases() {
+  let purchases = loadList("purchases");
+  let list = document.getElementById("purchase-list");
+  let html = "";
+
+  purchases.sort(function (a, b) {
+    if (a.date > b.date) {
+      return -1;
+    }
+    if (a.date < b.date) {
+      return 1;
+    }
+    return 0;
+  });
+
+  for (let i = 0; i < purchases.length; i++) {
+    let p = purchases[i];
+    if (isThisMonth(p.date)) {
+      let card = findById(loadList("cards"), p.cardId);
+      let cardName = "a deleted card";
+      if (card !== null) {
+        cardName = card.nickname;
+      }
+
+      html = html +
+        '<div class="card item-card"><div class="item-row">' +
+          '<div>' +
+            '<p class="item-name">' + p.category + '</p>' +
+            '<p class="small-text">' + prettyDate(p.date) + ', ' + p.kind + ', paid with ' + cardName + '</p>' +
+          '</div>' +
+          '<div class="item-right">' +
+            '<p class="item-amount">' + formatMoney(p.amount) + '</p>' +
+            '<button class="text-button" onclick="deletePurchase(' + p.id + ')">Delete</button>' +
+          '</div>' +
+        '</div></div>';
+    }
+  }
+
+  if (html === "") {
+    list.innerHTML = emptyStateHTML("No purchases logged this month yet. Every time you buy something, log it here.",
+      "Log your first purchase", "showPurchaseForm()");
+  } else {
+    list.innerHTML = html;
+  }
+}
+
+function showPurchaseForm() {
+  document.getElementById("p-amount").value = "";
+  document.getElementById("p-category").innerHTML = categoryOptionsHTML("Groceries");
+  document.getElementById("p-card").innerHTML = cardOptionsHTML();
+  document.getElementById("p-date").value = todayText();
+  document.getElementById("purchase-error").textContent = "";
+  matchKind();
+  document.getElementById("purchase-form").hidden = false;
+
+  if (loadList("cards").length === 0) {
+    document.getElementById("purchase-error").textContent = "Add a card on the Cards page first, so you can pick what you paid with.";
+  }
+}
+
+function hidePurchaseForm() {
+  document.getElementById("purchase-form").hidden = true;
+}
+
+function matchKind() {
+  let category = document.getElementById("p-category").value;
+  document.getElementById("p-kind").value = categoryKind(category);
+}
+
+function savePurchase() {
+  let amount = toCents(document.getElementById("p-amount").value);
+  let category = document.getElementById("p-category").value;
+  let cardId = Number(document.getElementById("p-card").value);
+  let date = document.getElementById("p-date").value;
+  let kind = document.getElementById("p-kind").value;
+  let error = document.getElementById("purchase-error");
+
+  if (amount <= 0) {
+    error.textContent = moneyError;
+    return;
+  }
+  if (loadList("cards").length === 0) {
+    error.textContent = "Add a card on the Cards page first, so you can pick what you paid with.";
+    return;
+  }
+  if (date === "") {
+    error.textContent = "Pick the date you bought it.";
+    return;
+  }
+
+  let purchases = loadList("purchases");
+  purchases.push({ id: newId(), amount: amount, category: category, cardId: cardId, date: date, kind: kind });
+  saveList("purchases", purchases);
+
+  spendFromCard(cardId, amount);
+
+  hidePurchaseForm();
+  showPage();
+}
+
+function deletePurchase(id) {
+  if (confirm("Delete this purchase? The money goes back to the card.")) {
+    let purchases = loadList("purchases");
+    let p = findById(purchases, id);
+    spendFromCard(p.cardId, -p.amount);
+    saveList("purchases", removeById(purchases, id));
+    showPage();
+  }
+}
+
+function showPage() {
+  showTotals();
+  showCategories();
+  showPurchases();
+}
+
+showIncome();
+showPage();
+  </script>
 </body>
 </html>

@@ -6,62 +6,378 @@
   <title>Budget Academy - Practice Month</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
+  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
 </head>
-<body class="app">
-
-  <!-- menu on the left -->
-  <nav class="sidebar">
-    <div class="brand">
-      <img src="logo.png" alt="">
-      <span>Budget Academy</span>
-    </div>
-
-    <!-- the 2 main sections -->
-    <div class="section-switch">
-      <a href="overview.html">My Money</a>
-      <a href="lessons.html" class="active">Learn Mode</a>
-    </div>
-
-    <!-- the pages inside "Learn Mode" -->
-    <p class="menu-label">Learn Mode</p>
-    <a class="menu-link" href="lessons.html">Lessons</a>
-    <a class="menu-link active" href="practice.html">Practice Month</a>
-    <a class="menu-link" href="spending-test.html">Spending Test</a>
-    <a class="menu-link" href="past-tests.html">Past Tests</a>
-    <a class="menu-link" href="calculators.html">Calculators</a>
-
-    <!-- bottom of the menu -->
-    <div class="sidebar-bottom">
-      <a class="menu-link" href="settings.html">Settings</a>
-      <div class="user-row">
-        <span class="avatar" id="avatar"></span>
-        <span class="user-name" id="profile-name"></span>
-        <button class="logout-button" onclick="logOut()">Log out</button>
-      </div>
-    </div>
-  </nav>
-
+<body class="app" data-menu="learn" data-page="practice">
   <main class="page">
     <div class="content">
 
       <h1>Practice Month</h1>
 
-      <!-- progress through the month -->
       <div class="bar"><div class="bar-fill" id="practice-bar"></div></div>
       <p class="small-text" id="practice-count"></p>
 
-      <!-- the start screen, a week, or your score (practice.js puts it here) -->
       <div class="card stage" id="stage"></div>
 
     </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="cloud.js"></script>
-  <script src="common.js"></script>
-  <script src="money.js"></script>
-  <script src="lessons-data.js"></script>
-  <script src="practice.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+let paycheck = 200000;
+let billsTotal = 110000;
+
+let needs = 0;
+let wants = 0;
+let savings = 0;
+let debt = 0;
+let billsShort = 0;
+let startNeeds = 0;
+let billMoneyUsed = [];
+
+let week = 0;
+let monthEvents = [];
+
+let events = [
+  {
+    title: "Car trouble",
+    text: "Your car needs a $250 repair, and you need it to get to work.",
+    choices: [
+      { text: "Pay with savings", from: "savings", amount: 25000, result: "You paid with savings. No debt, and you still get to work." },
+      { text: "Put it on your credit card", from: "credit", amount: 25000, result: "Now you owe $250 on your credit card, and interest can make it cost even more." },
+      { text: "Skip the repair", from: "needs", amount: 15000, result: "You couldn't get to work for two shifts and lost $150 of pay." }
+    ]
+  },
+  {
+    title: "Birthday party",
+    text: "Your friend invites you to a birthday dinner. Your share would be about $60.",
+    choices: [
+      { text: "Go to the dinner", from: "wants", amount: 6000, result: "You had a great time, and it came out of your fun money." },
+      { text: "Suggest a picnic instead", from: "wants", amount: 1500, result: "Everyone loved the picnic, and you only spent $15." },
+      { text: "Skip it", from: "none", amount: 0, result: "You stayed home. Saving money is good, but it's okay to have fun sometimes too." }
+    ]
+  },
+  {
+    title: "Big sale",
+    text: "Shoes you've been wanting are on sale for $90. Your old shoes still work fine.",
+    choices: [
+      { text: "Buy them with fun money", from: "wants", amount: 9000, result: "New shoes. That was a big chunk of your fun money, though." },
+      { text: "Put them on your credit card", from: "credit", amount: 9000, result: "You got the shoes, but now you owe $90 for something you didn't need." },
+      { text: "Wait 24 hours and skip it", from: "none", amount: 0, result: "The next day, you didn't even want them anymore." }
+    ]
+  },
+  {
+    title: "Cracked phone",
+    text: "You dropped your phone, and the screen cracked. The repair costs $120.",
+    choices: [
+      { text: "Pay with savings", from: "savings", amount: 12000, result: "Fixed, with no debt. This is what savings is for." },
+      { text: "Pay with fun money", from: "wants", amount: 12000, result: "Fixed, but there's less fun money left for the rest of the month." },
+      { text: "Put it on your credit card", from: "credit", amount: 12000, result: "Fixed, but now you owe $120 on your credit card." }
+    ]
+  },
+  {
+    title: "Extra shift",
+    text: "Your boss asks you to work an extra shift. You earn an extra $150.",
+    choices: [
+      { text: "Put it in savings", from: "savings", amount: -15000, result: "Your savings grew by $150." },
+      { text: "Add it to fun money", from: "wants", amount: -15000, result: "You have $150 more to spend on fun this month." }
+    ]
+  },
+  {
+    title: "A friend needs money",
+    text: "A friend asks to borrow $100 and says they'll pay you back \"soon.\"",
+    choices: [
+      { text: "Lend it from fun money", from: "wants", amount: 10000, result: "You helped your friend, using money you could afford to lose." },
+      { text: "Kindly say no", from: "none", amount: 0, result: "You said no kindly. It's okay to protect your budget." },
+      { text: "Lend it from bill money", from: "needs", amount: 10000, result: "You lent money that was meant for your bills. That could be a problem later." }
+    ]
+  },
+  {
+    title: "Concert tickets",
+    text: "Your favorite band is in town. Tickets cost $80.",
+    choices: [
+      { text: "Buy with fun money", from: "wants", amount: 8000, result: "Best night ever, and you paid with money set aside for fun." },
+      { text: "Put them on your credit card", from: "credit", amount: 8000, result: "Great show, but you'll be paying for it later, maybe with interest." },
+      { text: "Skip this one", from: "none", amount: 0, result: "You'll catch them next time. Your budget is safe." }
+    ]
+  },
+  {
+    title: "Doctor visit",
+    text: "You feel sick and need to see a doctor. Your copay is $40.",
+    choices: [
+      { text: "Pay with savings", from: "savings", amount: 4000, result: "You got better, and you didn't go into debt." },
+      { text: "Put it on your credit card", from: "credit", amount: 4000, result: "You got better, but now you owe $40." }
+    ]
+  },
+  {
+    title: "Free trial ends",
+    text: "A streaming free trial is ending. After today, it costs $15 a month.",
+    choices: [
+      { text: "Cancel it", from: "none", amount: 0, result: "You canceled it before you paid anything." },
+      { text: "Keep it", from: "wants", amount: 1500, result: "You kept it. Make sure it's worth $15 every month." }
+    ]
+  },
+  {
+    title: "Lucky find",
+    text: "You find $20 in an old jacket pocket.",
+    choices: [
+      { text: "Put it in savings", from: "savings", amount: -2000, result: "Every little bit helps. Your savings grew by $20." },
+      { text: "Add it to fun money", from: "wants", amount: -2000, result: "You have $20 more for something fun." }
+    ]
+  }
+];
+
+function pickEvents() {
+  let left = events.slice();
+  monthEvents = [];
+
+  for (let i = 0; i < 4; i++) {
+    let spot = Math.floor(Math.random() * left.length);
+    monthEvents.push(left[spot]);
+    left.splice(spot, 1);
+  }
+}
+
+function takeMoney(from, amount) {
+  if (from === "credit") {
+    debt = debt + amount;
+  } else if (from === "needs") {
+    needs = needs - amount;
+    if (needs < 0) {
+      debt = debt - needs;
+      needs = 0;
+    }
+  } else if (from === "wants") {
+    wants = wants - amount;
+    if (wants < 0) {
+      debt = debt - wants;
+      wants = 0;
+    }
+  } else if (from === "savings") {
+    savings = savings - amount;
+    if (savings < 0) {
+      debt = debt - savings;
+      savings = 0;
+    }
+  }
+}
+
+function moneyBoxesHTML() {
+  return '<div class="calc-results">' +
+      '<div class="calc-box"><p class="split-number">' + formatMoney(needs) + '</p><p class="split-label">Needs (bill money)</p></div>' +
+      '<div class="calc-box"><p class="split-number">' + formatMoney(wants) + '</p><p class="split-label">Wants (fun money)</p></div>' +
+      '<div class="calc-box"><p class="split-number">' + formatMoney(savings) + '</p><p class="split-label">Savings</p></div>' +
+    '</div>' +
+    '<p class="practice-debt">Credit card debt: <b>' + formatMoney(debt) + '</b></p>';
+}
+
+function showStart() {
+  document.getElementById("practice-count").textContent = "Start of the month";
+  document.getElementById("practice-bar").style.width = "0%";
+
+  document.getElementById("stage").innerHTML =
+    '<div class="step-box">' +
+      '<p class="step-heading">You got paid $2,000</p>' +
+      '<p class="lesson-text">Split it into needs, wants, and savings. Your bills this month cost $1,100:</p>' +
+      '<p class="point">Rent $700, groceries $250, bus pass $80, phone $40, and utilities $30.</p>' +
+      '<p class="lesson-text practice-hint">Four weeks are coming, and each one has a surprise. If a bucket runs out, the rest goes on your credit card.</p>' +
+      '<div class="calc-inputs">' +
+        '<div class="calc-input"><label for="split-needs">Needs ($)</label><input type="text" id="split-needs" placeholder="1100"></div>' +
+        '<div class="calc-input"><label for="split-wants">Wants ($)</label><input type="text" id="split-wants" placeholder="500"></div>' +
+        '<div class="calc-input"><label for="split-savings">Savings ($)</label><input type="text" id="split-savings" placeholder="400"></div>' +
+      '</div>' +
+      '<p class="feedback feedback-wrong" id="split-error"></p>' +
+      '<button class="resume-button" onclick="startMonth()">Start the month</button>' +
+    '</div>';
+}
+
+function startMonth() {
+  let n = toCents(document.getElementById("split-needs").value);
+  let w = toCents(document.getElementById("split-wants").value);
+  let s = toCents(document.getElementById("split-savings").value);
+  let error = document.getElementById("split-error");
+
+  if (n < 0 || w < 0 || s < 0) {
+    error.textContent = "Type an amount in all 3 boxes, like 1100 (no letters, no minus sign). Use 0 for none.";
+    return;
+  }
+  if (n + w + s !== paycheck) {
+    error.textContent = "Your 3 amounts add up to " + formatMoney(n + w + s) + ". They need to add up to exactly $2,000.";
+    return;
+  }
+
+  needs = n;
+  wants = w;
+  savings = s;
+  debt = 0;
+  billsShort = 0;
+  startNeeds = n;
+  billMoneyUsed = [];
+  week = 0;
+  pickEvents();
+  showWeek();
+}
+
+function showWeek() {
+  let e = monthEvents[week];
+
+  document.getElementById("practice-count").textContent = "Week " + (week + 1) + " of 4";
+  document.getElementById("practice-bar").style.width = (week / 4) * 100 + "%";
+
+  let buttons = "";
+  for (let i = 0; i < e.choices.length; i++) {
+    buttons = buttons + '<button class="choice" id="choice-' + i + '" onclick="pickChoice(' + i + ')">' +
+      e.choices[i].text + '</button>';
+  }
+
+  document.getElementById("stage").innerHTML =
+    '<div class="step-box">' +
+      '<div id="money-boxes">' + moneyBoxesHTML() + '</div>' +
+      '<p class="step-tag">Week ' + (week + 1) + '</p>' +
+      '<p class="step-heading">' + e.title + '</p>' +
+      '<p class="lesson-text practice-hint">' + e.text + '</p>' +
+      buttons +
+      '<p class="feedback" id="feedback"></p>' +
+      '<div id="next-area"></div>' +
+    '</div>';
+}
+
+function pickChoice(c) {
+  let choice = monthEvents[week].choices[c];
+  takeMoney(choice.from, choice.amount);
+
+  if (choice.from === "needs") {
+    billMoneyUsed.push('"' + monthEvents[week].title + '"');
+  }
+
+  for (let i = 0; i < monthEvents[week].choices.length; i++) {
+    document.getElementById("choice-" + i).disabled = true;
+  }
+  document.getElementById("choice-" + c).classList.add("choice-picked");
+
+  document.getElementById("feedback").textContent = choice.result;
+
+  let nextText = "Next week →";
+  if (week === 3) {
+    nextText = "Pay bills and see your score →";
+  }
+  document.getElementById("next-area").innerHTML =
+    '<button class="resume-button" onclick="nextWeek()">' + nextText + '</button>';
+
+  document.getElementById("money-boxes").innerHTML = moneyBoxesHTML();
+}
+
+function nextWeek() {
+  week = week + 1;
+  if (week === 4) {
+    showEnd();
+  } else {
+    showWeek();
+  }
+  window.scrollTo(0, 0);
+}
+
+function showEnd() {
+  document.getElementById("practice-count").textContent = "End of the month";
+  document.getElementById("practice-bar").style.width = "100%";
+
+  if (needs < billsTotal) {
+    billsShort = billsTotal - needs;
+    debt = debt + billsShort;
+    needs = 0;
+  } else {
+    needs = needs - billsTotal;
+  }
+
+  savings = savings + needs;
+  needs = 0;
+
+  let score = getScore();
+  let review = reviewLesson();
+
+  document.getElementById("stage").innerHTML =
+    '<div class="step-box finish">' +
+      '<p class="huge-text">' + score + ' / 100</p>' +
+      '<p class="lesson-description">' + scoreMessage(score) + '</p>' +
+      '<p class="lesson-text">' + monthSummary() + '</p>' +
+      '<p class="point practice-tip">' + review.tip + '</p>' +
+      '<div class="button-row finish-buttons">' +
+        '<button class="pill-button green-pill" onclick="showStart()">Play again</button>' +
+        '<button class="pill-button" onclick="openLesson(' + review.lessonIndex + ')">Review Lesson ' + (review.lessonIndex + 1) + ': ' + lessons[review.lessonIndex].title + '</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function getScore() {
+  let score = 0;
+
+  if (debt === 0) {
+    score = score + 40;
+  } else if (debt <= 20000) {
+    score = score + 20;
+  }
+
+  if (billsShort === 0) {
+    score = score + 30;
+  }
+
+  if (savings >= 40000) {
+    score = score + 30;
+  } else if (savings >= 20000) {
+    score = score + 20;
+  } else if (savings > 0) {
+    score = score + 10;
+  }
+
+  return score;
+}
+
+function scoreMessage(score) {
+  if (score >= 90) {
+    return "You handled every surprise well.";
+  }
+  if (score >= 70) {
+    return "You made it through the month in good shape.";
+  }
+  if (score >= 40) {
+    return "A few choices cost you this month.";
+  }
+  return "That was a tough month. Try again with a different plan.";
+}
+
+function monthSummary() {
+  let bills = "You paid all your bills";
+  if (billsShort > 0) {
+    bills = "You were " + formatMoney(billsShort) + " short on bills";
+  }
+
+  let card = "had no credit card debt";
+  if (debt > 0) {
+    card = "owed " + formatMoney(debt) + " on your credit card";
+  }
+
+  return bills + ", " + card + ", and saved " + formatMoney(savings) + ".";
+}
+
+function reviewLesson() {
+  if (billsShort > 0 && startNeeds < billsTotal) {
+    return { lessonIndex: 3, tip: "Your bills cost $1,100, but you only put " + formatMoney(startNeeds) + " into needs. Put at least $1,100 there next time." };
+  }
+  if (billsShort > 0) {
+    return { lessonIndex: 3, tip: "You started with enough for your bills, but you used some of that money during " + billMoneyUsed.join(" and ") + ". That left you short when the bills came." };
+  }
+  if (debt > 0) {
+    return { lessonIndex: 7, tip: "Some surprises went on your credit card. An emergency fund in savings lets you pay for surprises without going into debt." };
+  }
+  if (savings < 40000) {
+    return { lessonIndex: 6, tip: "You stayed out of debt, but you didn't save much. Try paying yourself first: put money into savings before you spend." };
+  }
+  return { lessonIndex: 20, tip: "You stayed out of debt, paid every bill, and saved. Next, see how your savings can grow over time." };
+}
+
+showStart();
+  </script>
 </body>
 </html>

@@ -6,50 +6,14 @@
   <title>Budget Academy - Goals</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
+  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
 </head>
-<body class="app">
-
-  <!-- menu on the left -->
-  <nav class="sidebar">
-    <div class="brand">
-      <img src="logo.png" alt="">
-      <span>Budget Academy</span>
-    </div>
-
-    <!-- the 2 main sections -->
-    <div class="section-switch">
-      <a href="overview.html" class="active">My Money</a>
-      <a href="lessons.html">Learn Mode</a>
-    </div>
-
-    <!-- the pages inside "My Money" -->
-    <p class="menu-label">My Money</p>
-    <a class="menu-link" href="overview.html">Overview</a>
-    <a class="menu-link" href="cards.html">Cards</a>
-    <a class="menu-link" href="bills.html">Bills</a>
-    <a class="menu-link" href="budget.html">Budget</a>
-    <a class="menu-link active" href="goals.html">Goals</a>
-    <a class="menu-link" href="taxes.html">Calculators</a>
-
-    <!-- bottom of the menu -->
-    <div class="sidebar-bottom">
-      <a class="menu-link" href="settings.html">Settings</a>
-      <div class="user-row">
-        <span class="avatar" id="avatar"></span>
-        <span class="user-name" id="profile-name"></span>
-        <button class="logout-button" onclick="logOut()">Log out</button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- the big panel on the right -->
+<body class="app" data-menu="money" data-page="goals">
   <main class="page">
     <div class="content">
 
       <h1>Goals</h1>
 
-      <!-- a suggestion if you don't have an emergency fund goal yet -->
       <div class="card lesson-banner" id="suggestion" hidden>
         <p class="card-label">Suggestion</p>
         <p class="card-title">Start an Emergency Fund</p>
@@ -64,7 +28,6 @@
         <button class="pill-button green-pill small-pill" onclick="showForm()">+ Add a goal</button>
       </div>
 
-      <!-- the form to add or edit a goal (hidden until you click Add or Edit) -->
       <div class="card form-card" id="goal-form" hidden>
         <p class="card-title" id="form-title">Add a goal</p>
         <div class="calc-inputs">
@@ -92,18 +55,219 @@
         </div>
       </div>
 
-      <!-- goals.js adds a box for each goal here -->
       <div id="goal-list"></div>
 
     </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-  <script src="cloud.js"></script>
-  <script src="common.js"></script>
-  <script src="money.js"></script>
-  <script src="money-data.js"></script>
-  <script src="calculators.js"></script>
-  <script src="goals.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+let editingId = null;
+let addingId = null;
+
+function showGoals() {
+  let goals = loadList("goals");
+  let list = document.getElementById("goal-list");
+
+  document.getElementById("suggestion").hidden = hasEmergencyFund(goals);
+
+  if (goals.length === 0) {
+    list.innerHTML = emptyStateHTML("No goals yet.",
+      "Add your first goal", "showForm()");
+    return;
+  }
+
+  list.innerHTML = "";
+  for (let i = 0; i < goals.length; i++) {
+    list.innerHTML = list.innerHTML + goalHTML(goals[i]);
+  }
+}
+
+function hasEmergencyFund(goals) {
+  for (let i = 0; i < goals.length; i++) {
+    if (goals[i].name.toLowerCase().includes("emergency")) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function goalHTML(goal) {
+  let percent = Math.round((goal.saved / goal.target) * 100);
+  if (percent > 100) {
+    percent = 100;
+  }
+
+  let bottom = "";
+  if (addingId === goal.id) {
+    bottom = addMoneyBoxHTML(goal);
+  }
+
+  return '<div class="card item-card">' +
+      '<div class="item-row">' +
+        '<div>' +
+          '<p class="item-name">' + goal.name + '</p>' +
+          '<p class="small-text">' + formatMoney(goal.saved) + ' of ' + formatMoney(goal.target) + ' saved (' + percent + '%)</p>' +
+        '</div>' +
+        '<div class="item-right">' +
+          '<button class="pill-button green-pill small-pill" onclick="startAdding(' + goal.id + ')">Add money</button>' +
+          '<button class="text-button" onclick="editGoal(' + goal.id + ')">Edit</button>' +
+          '<button class="text-button" onclick="deleteGoal(' + goal.id + ')">Delete</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bar"><div class="bar-fill" style="width: ' + percent + '%"></div></div>' +
+      '<p class="goal-plan">' + goalPlan(goal) + '</p>' +
+      bottom +
+    '</div>';
+}
+
+function goalPlan(goal) {
+  let left = goal.target - goal.saved;
+
+  if (left <= 0) {
+    return "You reached this goal! Great job.";
+  }
+
+  let days = daysUntil(goal.targetDate);
+  if (days <= 0) {
+    return "The target date has passed. You still need " + formatMoney(left) + ". Try picking a new date.";
+  }
+
+  let weeks = Math.ceil(days / 7);
+  let perWeek = savePerWeek(left, weeks);
+
+  let date = dateFromText(goal.targetDate).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  return "Save " + formatMoney(perWeek) + " a week to reach this by " + date + ".";
+}
+
+function startAdding(id) {
+  addingId = id;
+  showGoals();
+}
+
+function cancelAdding() {
+  addingId = null;
+  showGoals();
+}
+
+function addMoneyBoxHTML(goal) {
+  if (loadList("cards").length === 0) {
+    return '<p class="feedback feedback-wrong">Add a card on the <a href="cards.html">Cards page</a> first, so you can pick where the money comes from.</p>' +
+      '<button class="text-button" onclick="cancelAdding()">Cancel</button>';
+  }
+
+  return '<div class="pay-box">' +
+      '<label for="add-amount">Add</label>' +
+      '<input type="text" id="add-amount" placeholder="25" class="small-input">' +
+      '<label for="add-card">from</label>' +
+      '<select id="add-card">' + cardOptionsHTML() + '</select>' +
+      '<button class="pill-button green-pill small-pill" onclick="addMoney()">Add it</button>' +
+      '<button class="text-button" onclick="cancelAdding()">Cancel</button>' +
+    '</div>' +
+    '<p class="feedback feedback-wrong" id="add-error"></p>';
+}
+
+function addMoney() {
+  let amount = toCents(document.getElementById("add-amount").value);
+  let cardId = Number(document.getElementById("add-card").value);
+
+  if (amount <= 0) {
+    document.getElementById("add-error").textContent = moneyError;
+    return;
+  }
+
+  spendFromCard(cardId, amount);
+
+  let goals = loadList("goals");
+  let goal = findById(goals, addingId);
+  goal.saved = goal.saved + amount;
+  saveList("goals", goals);
+
+  addingId = null;
+  showGoals();
+}
+
+function showForm() {
+  editingId = null;
+  document.getElementById("form-title").textContent = "Add a goal";
+  document.getElementById("goal-name").value = "";
+  document.getElementById("goal-target").value = "";
+  document.getElementById("goal-saved").value = "0";
+  document.getElementById("goal-date").value = addMonths(todayText(), 6);
+  document.getElementById("form-error").textContent = "";
+  document.getElementById("goal-form").hidden = false;
+}
+
+function addEmergencyFund() {
+  showForm();
+  document.getElementById("goal-name").value = "Emergency Fund";
+  document.getElementById("goal-target").value = "1000";
+}
+
+function editGoal(id) {
+  let goal = findById(loadList("goals"), id);
+  editingId = id;
+  document.getElementById("form-title").textContent = "Edit " + goal.name;
+  document.getElementById("goal-name").value = goal.name;
+  document.getElementById("goal-target").value = centsToText(goal.target);
+  document.getElementById("goal-saved").value = centsToText(goal.saved);
+  document.getElementById("goal-date").value = goal.targetDate;
+  document.getElementById("form-error").textContent = "";
+  document.getElementById("goal-form").hidden = false;
+  window.scrollTo(0, 0);
+}
+
+function hideForm() {
+  document.getElementById("goal-form").hidden = true;
+}
+
+function saveGoal() {
+  let name = document.getElementById("goal-name").value.trim();
+  let target = toCents(document.getElementById("goal-target").value);
+  let saved = toCents(document.getElementById("goal-saved").value);
+  let targetDate = document.getElementById("goal-date").value;
+  let error = document.getElementById("form-error");
+
+  if (name === "") {
+    error.textContent = "Give the goal a name, like \"New laptop\".";
+    return;
+  }
+  if (target <= 0 || saved < 0) {
+    error.textContent = moneyError;
+    return;
+  }
+  if (targetDate === "") {
+    error.textContent = "Pick the date you want to reach this goal.";
+    return;
+  }
+
+  let goals = loadList("goals");
+
+  if (editingId === null) {
+    goals.push({ id: newId(), name: name, target: target, saved: saved, targetDate: targetDate });
+  } else {
+    let goal = findById(goals, editingId);
+    goal.name = name;
+    goal.target = target;
+    goal.saved = saved;
+    goal.targetDate = targetDate;
+  }
+
+  saveList("goals", goals);
+  hideForm();
+  showGoals();
+}
+
+function deleteGoal(id) {
+  if (confirm("Delete this goal?")) {
+    saveList("goals", removeById(loadList("goals"), id));
+    showGoals();
+  }
+}
+
+showGoals();
+  </script>
 </body>
 </html>
