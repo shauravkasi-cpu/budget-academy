@@ -21,6 +21,22 @@
         </div>
       </div>
 
+      <div class="card">
+        <p class="card-title">Your money data</p>
+        <p class="card-text">Download everything you logged as a file you can open in a spreadsheet.</p>
+        <div class="button-row">
+          <button class="pill-button" onclick="downloadMyData()">Download my data</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="card-title">Reset my money data</p>
+        <p class="card-text">This erases your accounts, bills, purchases, goals, pay, and limits. Your lessons and scores are kept. It cannot be undone.</p>
+        <div class="button-row">
+          <button class="pill-button" onclick="resetMyMoney()">Reset my money data</button>
+        </div>
+      </div>
+
       <div class="card" id="demo-note" hidden>
         <p class="card-title">Your account</p>
         <p class="card-text">You're in test mode, so nothing is saved. <a href="index.html#signup">Make an account</a> to pick a username and password.</p>
@@ -193,6 +209,13 @@ function openResetPopup() {
 
 function closeResetPopup() {
   document.getElementById("reset-popup").hidden = true;
+}
+
+function resetMyMoney() {
+  if (confirm("Erase all your money data? Your lessons are kept. This cannot be undone.")) {
+    resetMoneyData();
+    window.location.href = "overview.html";
+  }
 }
 
 async function resetAccount() {

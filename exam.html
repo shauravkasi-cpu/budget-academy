@@ -152,7 +152,7 @@ function startExam() {
 function showQuestion() {
   let q = questions[current];
 
-  document.getElementById("exam-bar").style.width = (current / questions.length) * 100 + "%";
+  document.getElementById("exam-bar").style.width = ((current + 1) / questions.length) * 100 + "%";
   document.getElementById("exam-count").textContent = "Question " + (current + 1) + " of " + questions.length;
 
   let html = '<div class="step-box">' +

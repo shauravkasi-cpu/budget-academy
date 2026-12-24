@@ -231,7 +231,7 @@ function messageHTML(name, text) {
   '</div>';
 }
 
-function envelopeLook(left, planned) {
+function envelopeLook(left, planned, filling) {
   let percent = 0;
   if (planned > 0 && left > 0) {
     percent = Math.min(100, Math.round(left / planned * 100));
@@ -244,18 +244,22 @@ function envelopeLook(left, planned) {
     ofText = "over your " + formatMoney(planned);
   }
 
-  return { percent: percent, leftText: leftText, ofText: ofText, low: percent < 10 };
+  if (filling) {
+    ofText = "saved of " + formatMoney(planned);
+  }
+
+  return { percent: percent, leftText: leftText, ofText: ofText, low: percent < 10 && !filling && planned > 0 };
 }
 
-function envelopeHTML(name, left, planned) {
-  let look = envelopeLook(left, planned);
+function envelopeHTML(name, left, planned, filling) {
+  let look = envelopeLook(left, planned, filling);
 
   let lowClass = "";
   if (look.low) {
     lowClass = " envelope-low";
   }
 
-  return '<div class="envelope' + lowClass + '" style="--left: ' + look.percent + '; flex-grow: ' + Math.round(planned / 100) + ';">' +
+  return '<div class="envelope' + lowClass + '" style="--left: ' + look.percent + ';">' +
       '<div class="envelope-cash"></div>' +
       '<div class="envelope-words">' +
         '<p class="envelope-name">' + name + '</p>' +
@@ -326,13 +330,6 @@ function removeById(list, id) {
 
 function newId() {
   return Date.now();
-}
-
-function emptyStateHTML(message, buttonText, onclick) {
-  return '<div class="card empty-state">' +
-      '<p class="card-text">' + message + '</p>' +
-      '<button class="pill-button green-pill" onclick="' + onclick + '">' + buttonText + '</button>' +
-    '</div>';
 }
 
 let moneyError = "Type a money amount like 250 or 99.50 (no letters, no minus sign).";
@@ -479,14 +476,53 @@ function addDays(text, days) {
   return dateToText(date);
 }
 
-function addMonths(text, months) {
-  let date = dateFromText(text);
-  date.setMonth(date.getMonth() + months);
-  return dateToText(date);
+function twoDigits(number) {
+  if (number < 10) {
+    return "0" + number;
+  }
+  return "" + number;
+}
+
+function currentMonth() {
+  return todayText().substring(0, 7);
+}
+
+function isInMonth(text, month) {
+  return text.substring(0, 7) === month;
 }
 
 function isThisMonth(text) {
-  return text.substring(0, 7) === todayText().substring(0, 7);
+  return isInMonth(text, currentMonth());
+}
+
+function lastDayOfMonth(month) {
+  let parts = month.split("-");
+  return new Date(Number(parts[0]), Number(parts[1]), 0).getDate();
+}
+
+function monthEnd(month) {
+  return month + "-" + twoDigits(lastDayOfMonth(month));
+}
+
+function moveMonth(month, change) {
+  let parts = month.split("-");
+  let date = new Date(Number(parts[0]), Number(parts[1]) - 1 + change, 1);
+  return dateToText(date).substring(0, 7);
+}
+
+function monthName(month) {
+  return dateFromText(month + "-01").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+
+function addMonths(text, months, wantedDay) {
+  let parts = text.split("-");
+  let day = wantedDay;
+  if (day === undefined) {
+    day = Number(parts[2]);
+  }
+
+  let month = moveMonth(parts[0] + "-" + parts[1], months);
+  return month + "-" + twoDigits(Math.min(day, lastDayOfMonth(month)));
 }
 
 function loadBudget() {
@@ -505,16 +541,61 @@ function saveBudget(budget) {
   localStorage.setItem("budget", JSON.stringify(budget));
 }
 
-function spentThisMonth(categoryName) {
+function purchasesInMonth(month) {
   let purchases = loadList("purchases");
-  let total = 0;
+  let list = [];
   for (let i = 0; i < purchases.length; i++) {
-    let p = purchases[i];
-    if (isThisMonth(p.date) && (categoryName === undefined || p.category === categoryName)) {
-      total = total + p.amount;
+    if (isInMonth(purchases[i].date, month)) {
+      list.push(purchases[i]);
+    }
+  }
+  return list;
+}
+
+function spentInMonth(month, categoryName) {
+  let list = purchasesInMonth(month);
+  let total = 0;
+  for (let i = 0; i < list.length; i++) {
+    if (categoryName === undefined || list[i].category === categoryName) {
+      total = total + list[i].amount;
     }
   }
   return total;
+}
+
+function spentThisMonth(categoryName) {
+  return spentInMonth(currentMonth(), categoryName);
+}
+
+function billsLeftThisMonth() {
+  let unpaid = unpaidBillsSorted();
+  let lastDay = monthEnd(currentMonth());
+  let total = 0;
+  for (let i = 0; i < unpaid.length; i++) {
+    if (unpaid[i].dueDate <= lastDay) {
+      total = total + unpaid[i].amount;
+    }
+  }
+  return total;
+}
+
+function goalMoneyInMonth(month) {
+  let deposits = loadList("deposits");
+  let total = 0;
+  for (let i = 0; i < deposits.length; i++) {
+    if (isInMonth(deposits[i].date, month)) {
+      total = total + deposits[i].amount;
+    }
+  }
+  return total;
+}
+
+function safeToSpend() {
+  let income = loadBudget().income;
+  let spent = spentThisMonth();
+  let bills = billsLeftThisMonth();
+  let goals = goalMoneyInMonth(currentMonth());
+  return { income: income, spent: spent, bills: bills, goals: goals, safe: income - spent - bills - goals };
 }
 
 function unpaidBillsSorted() {
@@ -538,6 +619,292 @@ function unpaidBillsSorted() {
   return unpaid;
 }
 
+let moneyKeys = ["cards", "bills", "purchases", "goals", "deposits", "paychecks", "budget"];
+
+function canSpendFrom(card) {
+  return card.type === "checking" || card.type === "savings";
+}
+
+function overdrawWarning(cardId, cents) {
+  let card = findById(loadList("cards"), cardId);
+  if (card === null) {
+    return "";
+  }
+
+  if (card.type === "credit") {
+    if (card.limit > 0 && card.balance + cents > card.limit) {
+      return card.nickname + " would go over its " + formatMoney(card.limit) + " limit.";
+    }
+    return "";
+  }
+
+  if (card.balance - cents < 0) {
+    return card.nickname + " would drop to " + formatMoney(card.balance - cents) + ".";
+  }
+  return "";
+}
+
+function okToSpend(cardId, cents) {
+  let warning = overdrawWarning(cardId, cents);
+  return warning === "" || confirm(warning + " Do you want to go ahead anyway?");
+}
+
+function negativeAccounts() {
+  let cards = loadList("cards");
+  let list = [];
+  for (let i = 0; i < cards.length; i++) {
+    if (cards[i].type !== "credit" && cards[i].balance < 0) {
+      list.push(cards[i]);
+    }
+  }
+  return list;
+}
+
+function negativeAccountsHTML() {
+  let list = negativeAccounts();
+  if (list.length === 0) {
+    return "";
+  }
+
+  let names = [];
+  for (let i = 0; i < list.length; i++) {
+    names.push(list[i].nickname + " (" + formatMoney(list[i].balance) + ")");
+  }
+  return '<p class="warning">Below zero: ' + names.join(", ") + '. Move money in or log a paycheck.</p>';
+}
+
+function addPaycheck(cardId, cents) {
+  let card = findById(loadList("cards"), cardId);
+  spendFromCard(cardId, -cents);
+
+  let paychecks = loadList("paychecks");
+  paychecks.push({ id: newId(), amount: cents, cardId: cardId, date: todayText() });
+  saveList("paychecks", paychecks);
+}
+
+function moveMoney(fromId, toId, cents) {
+  spendFromCard(fromId, cents);
+  spendFromCard(toId, -cents);
+}
+
+function recordPurchase(purchase) {
+  purchase.id = newId();
+  let purchases = loadList("purchases");
+  purchases.push(purchase);
+  saveList("purchases", purchases);
+  spendFromCard(purchase.cardId, purchase.amount);
+}
+
+function billNextDate(bill) {
+  if (bill.repeat === "monthly") {
+    return addMonths(bill.dueDate, 1, bill.day);
+  }
+  return addDays(bill.dueDate, 7);
+}
+
+function billPreviousDate(bill) {
+  if (bill.repeat === "monthly") {
+    return addMonths(bill.dueDate, -1, bill.day);
+  }
+  return addDays(bill.dueDate, -7);
+}
+
+function payBillWith(billId, cardId) {
+  let bills = loadList("bills");
+  let bill = findById(bills, billId);
+
+  recordPurchase({ name: bill.name, amount: bill.amount, category: bill.category, cardId: cardId,
+    date: todayText(), kind: categoryKind(bill.category), billId: bill.id });
+
+  if (bill.repeat === "once") {
+    bill.paid = true;
+  } else {
+    bill.dueDate = billNextDate(bill);
+  }
+  saveList("bills", bills);
+}
+
+function deletePurchase(id) {
+  let purchases = loadList("purchases");
+  let purchase = findById(purchases, id);
+
+  spendFromCard(purchase.cardId, -purchase.amount);
+  saveList("purchases", removeById(purchases, id));
+
+  if (purchase.billId !== undefined) {
+    let bills = loadList("bills");
+    let bill = findById(bills, purchase.billId);
+    if (bill !== null) {
+      if (bill.repeat === "once") {
+        bill.paid = false;
+      } else {
+        bill.dueDate = billPreviousDate(bill);
+      }
+      saveList("bills", bills);
+    }
+  }
+}
+
+function addToGoal(goalId, cardId, cents) {
+  let goals = loadList("goals");
+  let goal = findById(goals, goalId);
+  goal.saved = goal.saved + cents;
+  saveList("goals", goals);
+  spendFromCard(cardId, cents);
+
+  let deposits = loadList("deposits");
+  deposits.push({ id: newId(), goalId: goalId, amount: cents, cardId: cardId, date: todayText() });
+  saveList("deposits", deposits);
+}
+
+function deleteGoal(goalId) {
+  let deposits = loadList("deposits");
+  let kept = [];
+  for (let i = 0; i < deposits.length; i++) {
+    if (deposits[i].goalId === goalId) {
+      spendFromCard(deposits[i].cardId, -deposits[i].amount);
+    } else {
+      kept.push(deposits[i]);
+    }
+  }
+  saveList("deposits", kept);
+  saveList("goals", removeById(loadList("goals"), goalId));
+}
+
+function snapshotMoney() {
+  let copy = {};
+  for (let i = 0; i < moneyKeys.length; i++) {
+    copy[moneyKeys[i]] = localStorage.getItem(moneyKeys[i]);
+  }
+  return copy;
+}
+
+function restoreMoney(copy) {
+  for (let i = 0; i < moneyKeys.length; i++) {
+    let key = moneyKeys[i];
+    if (copy[key] === null) {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, copy[key]);
+    }
+  }
+}
+
+let undoTimer = null;
+
+function showUndo(message, before, refresh) {
+  let old = document.getElementById("undo-bar");
+  if (old !== null) {
+    old.remove();
+  }
+  clearTimeout(undoTimer);
+
+  let bar = document.createElement("div");
+  bar.id = "undo-bar";
+  bar.className = "undo-bar";
+  bar.innerHTML = '<span>' + message + '</span> <button class="text-button" id="undo-button">Undo</button>';
+  document.body.appendChild(bar);
+
+  document.getElementById("undo-button").onclick = function () {
+    restoreMoney(before);
+    bar.remove();
+    refresh();
+  };
+  undoTimer = setTimeout(function () {
+    bar.remove();
+  }, 8000);
+}
+
+function lessonIndexByTitle(title) {
+  for (let i = 0; i < lessons.length; i++) {
+    if (lessons[i].title === title) {
+      return i;
+    }
+  }
+  return 0;
+}
+
+function nextTip() {
+  let late = unpaidBillsSorted();
+  if (late.length > 0 && daysUntil(late[0].dueDate) < 0) {
+    return { text: late[0].name + " is late. Late bills can add fees.", lesson: "Bills and Due Dates" };
+  }
+
+  let budget = loadBudget();
+  for (let i = 0; i < categories.length; i++) {
+    if (budget.limits[i] > 0 && spentThisMonth(categories[i].name) > budget.limits[i]) {
+      return { text: "You are over your " + categories[i].name + " limit.", lesson: "Making Your First Budget" };
+    }
+  }
+
+  let cards = loadList("cards");
+  for (let i = 0; i < cards.length; i++) {
+    if (cards[i].type === "credit" && cards[i].limit > 0 && cards[i].balance * 100 / cards[i].limit > 30) {
+      return { text: cards[i].nickname + " is using more than 30% of its limit.", lesson: "Credit Scores" };
+    }
+  }
+  return null;
+}
+
+function tipHTML() {
+  let tip = nextTip();
+  if (tip === null) {
+    return "";
+  }
+  return '<p class="tip">' + tip.text + ' <button class="text-button" onclick="openLesson(' + lessonIndexByTitle(tip.lesson) + ')">Read: ' + tip.lesson + '</button></p>';
+}
+
+function monthSummary(month) {
+  let list = purchasesInMonth(month);
+  if (list.length === 0) {
+    return null;
+  }
+
+  let total = spentInMonth(month);
+  let biggest = categories[0].name;
+  let biggestAmount = -1;
+  for (let i = 0; i < categories.length; i++) {
+    let amount = spentInMonth(month, categories[i].name);
+    if (amount > biggestAmount) {
+      biggest = categories[i].name;
+      biggestAmount = amount;
+    }
+  }
+
+  let budget = loadBudget();
+  let hasLimit = false;
+  let overLimit = false;
+  for (let i = 0; i < categories.length; i++) {
+    if (budget.limits[i] > 0) {
+      hasLimit = true;
+      if (spentInMonth(month, categories[i].name) > budget.limits[i]) {
+        overLimit = true;
+      }
+    }
+  }
+
+  let good = "You logged " + list.length + " purchases. Tracking is how budgeting starts.";
+  if (hasLimit && !overLimit) {
+    good = "You stayed under every limit.";
+  } else if (budget.income > 0 && total <= budget.income) {
+    good = "You spent less than you made.";
+  }
+
+  return { total: total, biggest: biggest, biggestAmount: biggestAmount, good: good };
+}
+
+function summaryHTML(month) {
+  let summary = monthSummary(month);
+  if (summary === null) {
+    return "";
+  }
+  return '<div class="summary">' +
+    '<p>You spent <strong>' + formatMoney(summary.total) + '</strong> in ' + monthName(month) + '.</p>' +
+    '<p>Your biggest category was ' + summary.biggest + ' at ' + formatMoney(summary.biggestAmount) + '.</p>' +
+    '<p>' + summary.good + '</p>' +
+  '</div>';
+}
+
 function daysAgoThisMonth(days) {
   let date = addDays(todayText(), -days);
   if (!isThisMonth(date)) {
@@ -546,7 +913,23 @@ function daysAgoThisMonth(days) {
   return date;
 }
 
-function fillDemoData() {
+function dayInThisMonth(plusDays) {
+  let date = addDays(todayText(), plusDays);
+  let last = monthEnd(currentMonth());
+  if (date > last) {
+    return last;
+  }
+  return date;
+}
+
+function resetMoneyData() {
+  for (let i = 0; i < moneyKeys.length; i++) {
+    localStorage.removeItem(moneyKeys[i]);
+  }
+  localStorage.removeItem("exampleLoaded");
+}
+
+function loadExample() {
   let today = todayText();
 
   saveList("cards", [
@@ -557,10 +940,10 @@ function fillDemoData() {
 
   saveList("bills", [
     { id: 11, name: "Internet", amount: 5000, dueDate: addDays(today, -1), repeat: "monthly", category: "Utilities", paid: false },
-    { id: 12, name: "Streaming", amount: 1500, dueDate: addDays(today, 1), repeat: "monthly", category: "Fun", paid: false },
-    { id: 13, name: "Phone", amount: 4000, dueDate: addDays(today, 3), repeat: "monthly", category: "Utilities", paid: false },
-    { id: 14, name: "Rent", amount: 80000, dueDate: addDays(today, 6), repeat: "monthly", category: "Housing", paid: false },
-    { id: 15, name: "Car insurance", amount: 12000, dueDate: addDays(today, 16), repeat: "monthly", category: "Transportation", paid: false }
+    { id: 12, name: "Streaming", amount: 1500, dueDate: dayInThisMonth(1), repeat: "monthly", category: "Fun", paid: false },
+    { id: 13, name: "Phone", amount: 4000, dueDate: dayInThisMonth(3), repeat: "monthly", category: "Utilities", paid: false },
+    { id: 14, name: "Rent", amount: 80000, dueDate: dayInThisMonth(6), repeat: "monthly", category: "Housing", paid: false },
+    { id: 15, name: "Car insurance", amount: 12000, dueDate: addMonths(today, 1), repeat: "monthly", category: "Transportation", paid: false }
   ]);
 
   let budget = { income: 250000, limits: [] };
@@ -583,11 +966,58 @@ function fillDemoData() {
     { id: 32, name: "New Laptop", target: 90000, saved: 30000, targetDate: addMonths(today, 6) }
   ]);
 
-  localStorage.setItem("demoFilled", "yes");
+  saveList("deposits", []);
+  saveList("paychecks", []);
+  localStorage.setItem("exampleLoaded", "yes");
 }
 
-if (mode === "test" && localStorage.getItem("demoFilled") !== "yes") {
-  fillDemoData();
+function csvCell(value) {
+  return '"' + String(value).replace(/"/g, '""') + '"';
+}
+
+function cardName(cardId) {
+  let card = findById(loadList("cards"), cardId);
+  if (card === null) {
+    return "deleted account";
+  }
+  return card.nickname;
+}
+
+function downloadMyData() {
+  let rows = ["Type,Date,Name,Category,Amount,Account"];
+
+  let purchases = loadList("purchases");
+  for (let i = 0; i < purchases.length; i++) {
+    let p = purchases[i];
+    let name = p.name;
+    if (!name) {
+      name = p.category;
+    }
+    rows.push(["Purchase", p.date, name, p.category, centsToText(p.amount), cardName(p.cardId)].map(csvCell).join(","));
+  }
+
+  let deposits = loadList("deposits");
+  for (let i = 0; i < deposits.length; i++) {
+    let d = deposits[i];
+    let goal = findById(loadList("goals"), d.goalId);
+    let name = "Goal";
+    if (goal !== null) {
+      name = goal.name;
+    }
+    rows.push(["Goal deposit", d.date, name, "", centsToText(d.amount), cardName(d.cardId)].map(csvCell).join(","));
+  }
+
+  let paychecks = loadList("paychecks");
+  for (let i = 0; i < paychecks.length; i++) {
+    let p = paychecks[i];
+    rows.push(["Paycheck", p.date, "Paycheck", "", centsToText(p.amount), cardName(p.cardId)].map(csvCell).join(","));
+  }
+
+  let blob = new Blob([rows.join("\n")], { type: "text/csv" });
+  let link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "budget-academy-data.csv";
+  link.click();
 }
 
 const calculators = [
@@ -968,8 +1398,8 @@ function mortgagePayment(loan, rate, years) {
 }
 
 function buildSidebar() {
-  let money = [["overview", "Overview"], ["cards", "Cards"], ["bills", "Bills"], ["budget", "Budget"], ["goals", "Goals"], ["calculators", "Calculators"]];
-  let learn = [["lessons", "Lessons"], ["practice", "Practice Month"], ["spending-test", "Spending Test"], ["past-tests", "Past Tests"]];
+  let money = [["overview", "Overview"], ["accounts", "Accounts"], ["bills", "Bills"], ["budget", "Budget"], ["goals", "Goals"], ["calculators", "Calculators"]];
+  let learn = [["lessons", "Lessons"], ["practice", "Practice Month"], ["spending-test", "Spending Test"]];
   let menu = document.body.dataset.menu;
   let active = document.body.dataset.page;
   let links = money;

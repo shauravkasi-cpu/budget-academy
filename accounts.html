@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Academy: Accounts</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.className = "dark";</script>
+</head>
+<body class="app" data-menu="money" data-page="accounts">
+  <main class="page">
+    <div class="content">
+
+      <h1>Accounts</h1>
+
+      <div id="warnings"></div>
+
+      <div class="section-header" id="account-actions">
+        <p class="small-text" id="total-line"></p>
+        <div class="button-row">
+          <button class="pill-button" onclick="showPaycheckForm()">Log a paycheck</button>
+          <button class="pill-button" onclick="showMoveForm()">Move money</button>
+          <button class="pill-button green-pill" onclick="showForm()">Add an account</button>
+        </div>
+      </div>
+
+      <div class="form-card" id="card-form" hidden>
+        <p class="card-title" id="form-title">Add an account</p>
+        <div class="calc-inputs">
+          <div class="calc-input">
+            <label for="nickname">Nickname</label>
+            <input type="text" id="nickname" placeholder="Everyday Checking">
+          </div>
+          <div class="calc-input">
+            <label for="type">Type</label>
+            <select id="type" onchange="showLimitBox()">
+              <option value="checking">Checking</option>
+              <option value="savings">Savings</option>
+              <option value="credit">Credit card</option>
+              <option value="cash">Cash</option>
+            </select>
+          </div>
+          <div class="calc-input">
+            <label for="balance" id="balance-label">Balance ($)</label>
+            <input type="text" id="balance" placeholder="500">
+          </div>
+          <div class="calc-input" id="limit-box" hidden>
+            <label for="limit">Credit limit ($)</label>
+            <input type="text" id="limit" placeholder="1000">
+          </div>
+        </div>
+        <p class="feedback feedback-wrong" id="form-error"></p>
+        <div class="button-row">
+          <button class="pill-button green-pill" onclick="saveCard()">Save</button>
+          <button class="pill-button" onclick="hideForm()">Cancel</button>
+          <button class="text-button" id="delete-button" onclick="deleteCard()" hidden>Delete this account</button>
+        </div>
+      </div>
+
+      <div class="form-card" id="paycheck-form" hidden>
+        <p class="card-title">Log a paycheck</p>
+        <p class="card-text">Your monthly pay on the Budget page is the plan. A paycheck is money that actually arrived. It only adds to the account you pick, so it is never counted twice.</p>
+        <div class="calc-inputs">
+          <div class="calc-input">
+            <label for="paycheck-amount">Amount ($)</label>
+            <input type="text" id="paycheck-amount" placeholder="500">
+          </div>
+          <div class="calc-input">
+            <label for="paycheck-card">Into</label>
+            <select id="paycheck-card"></select>
+          </div>
+        </div>
+        <p class="feedback feedback-wrong" id="paycheck-error"></p>
+        <div class="button-row">
+          <button class="pill-button green-pill" onclick="savePaycheck()">Add paycheck</button>
+          <button class="pill-button" onclick="hidePaycheckForm()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="form-card" id="move-form" hidden>
+        <p class="card-title">Move money</p>
+        <p class="card-text">Moving money between your own accounts is not spending. Pick a credit card as the destination to pay it off.</p>
+        <div class="calc-inputs">
+          <div class="calc-input">
+            <label for="move-amount">Amount ($)</label>
+            <input type="text" id="move-amount" placeholder="100">
+          </div>
+          <div class="calc-input">
+            <label for="move-from">From</label>
+            <select id="move-from"></select>
+          </div>
+          <div class="calc-input">
+            <label for="move-to">To</label>
+            <select id="move-to"></select>
+          </div>
+        </div>
+        <p class="feedback feedback-wrong" id="move-error"></p>
+        <div class="button-row">
+          <button class="pill-button green-pill" onclick="saveMove()">Move it</button>
+          <button class="pill-button" onclick="hideMoveForm()">Cancel</button>
+        </div>
+      </div>
+
+      <div id="card-list"></div>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+let editingId = null;
+
+function optionsFor(types, selectedId) {
+  let cards = loadList("cards");
+  let html = "";
+  for (let i = 0; i < cards.length; i++) {
+    if (types.includes(cards[i].type)) {
+      html = html + '<option value="' + cards[i].id + '">' + cards[i].nickname + ' (' + cardTypeName(cards[i].type) + ')</option>';
+    }
+  }
+  return html;
+}
+
+function showCards() {
+  let cards = loadList("cards");
+  let list = document.getElementById("card-list");
+
+  document.getElementById("warnings").innerHTML = negativeAccountsHTML();
+  document.getElementById("total-line").textContent = "";
+
+  if (cards.length === 0) {
+    document.getElementById("account-actions").hidden = true;
+    list.innerHTML = '<div class="empty-state"><p class="card-text">No accounts yet. Add your checking account first.</p>' +
+      '<button class="pill-button green-pill" onclick="showForm()">Add an account</button></div>';
+    return;
+  }
+
+  document.getElementById("account-actions").hidden = false;
+  document.getElementById("total-line").textContent = formatMoney(totalMoney(cards)) + " in all, after what you owe on credit cards.";
+
+  let html = "";
+  for (let i = 0; i < cards.length; i++) {
+    html = html + cardHTML(cards[i]);
+  }
+  list.innerHTML = html;
+}
+
+function cardHTML(card) {
+  let amountLabel = "balance";
+  let extra = "";
+
+  if (card.type === "credit") {
+    amountLabel = "owed";
+
+    let percent = 0;
+    if (card.limit > 0) {
+      percent = Math.round((card.balance / card.limit) * 100);
+    }
+    let barWidth = Math.max(0, Math.min(100, percent));
+
+    let barClass = "bar-fill";
+    let warning = "";
+    if (percent > 30) {
+      barClass = "bar-fill bar-red";
+      warning = '<p class="feedback feedback-wrong">Over 30% of your limit is used. Paying it down can help your credit score.</p>';
+    }
+
+    extra = '<div class="bar"><div class="' + barClass + '" style="width: ' + barWidth + '%"></div></div>' +
+      '<p class="small-text">' + percent + '% of your ' + formatMoney(card.limit) + ' limit used</p>' +
+      warning;
+  }
+
+  let amountClass = "item-amount";
+  if (card.type !== "credit" && card.balance < 0) {
+    amountClass = "item-amount late-text";
+  }
+
+  return '<div class="item-card">' +
+      '<div class="item-row">' +
+        '<div>' +
+          '<p class="item-name">' + card.nickname + '</p>' +
+          '<p class="small-text">' + cardTypeName(card.type) + '</p>' +
+        '</div>' +
+        '<div class="item-right">' +
+          '<p class="' + amountClass + '">' + formatMoney(card.balance) + ' <span class="grey">' + amountLabel + '</span></p>' +
+          '<button class="text-button" onclick="editCard(' + card.id + ')">Edit</button>' +
+        '</div>' +
+      '</div>' +
+      extra +
+    '</div>';
+}
+
+function hideAllForms() {
+  document.getElementById("card-form").hidden = true;
+  document.getElementById("paycheck-form").hidden = true;
+  document.getElementById("move-form").hidden = true;
+}
+
+function showForm() {
+  hideAllForms();
+  editingId = null;
+  document.getElementById("form-title").textContent = "Add an account";
+  document.getElementById("nickname").value = "";
+  document.getElementById("type").value = "checking";
+  document.getElementById("balance").value = "";
+  document.getElementById("limit").value = "";
+  document.getElementById("form-error").textContent = "";
+  document.getElementById("delete-button").hidden = true;
+  document.getElementById("card-form").hidden = false;
+  showLimitBox();
+}
+
+function editCard(id) {
+  hideAllForms();
+  let card = findById(loadList("cards"), id);
+  editingId = id;
+  document.getElementById("form-title").textContent = "Edit " + card.nickname;
+  document.getElementById("nickname").value = card.nickname;
+  document.getElementById("type").value = card.type;
+  document.getElementById("balance").value = centsToText(card.balance);
+  document.getElementById("limit").value = centsToText(card.limit);
+  document.getElementById("form-error").textContent = "";
+  document.getElementById("delete-button").hidden = false;
+  document.getElementById("card-form").hidden = false;
+  showLimitBox();
+  window.scrollTo(0, 0);
+}
+
+function hideForm() {
+  document.getElementById("card-form").hidden = true;
+}
+
+function showLimitBox() {
+  let type = document.getElementById("type").value;
+
+  if (type === "credit") {
+    document.getElementById("limit-box").hidden = false;
+    document.getElementById("balance-label").textContent = "Amount you owe ($)";
+  } else {
+    document.getElementById("limit-box").hidden = true;
+    document.getElementById("balance-label").textContent = "Balance ($)";
+  }
+}
+
+function saveCard() {
+  let nickname = document.getElementById("nickname").value.trim();
+  let type = document.getElementById("type").value;
+  let balance = toCents(document.getElementById("balance").value);
+  let limit = 0;
+  let error = document.getElementById("form-error");
+
+  if (nickname === "") {
+    error.textContent = "Give the account a nickname, like \"Everyday Checking\".";
+    return;
+  }
+  if (balance < 0) {
+    error.textContent = moneyError;
+    return;
+  }
+  if (type === "credit") {
+    limit = toCents(document.getElementById("limit").value);
+    if (limit <= 0) {
+      error.textContent = "Type the credit limit, like 1000.";
+      return;
+    }
+  }
+
+  let cards = loadList("cards");
+
+  if (editingId === null) {
+    cards.push({ id: newId(), nickname: nickname, type: type, balance: balance, limit: limit });
+  } else {
+    let card = findById(cards, editingId);
+    card.nickname = nickname;
+    card.type = type;
+    card.balance = balance;
+    card.limit = limit;
+  }
+
+  saveList("cards", cards);
+  hideForm();
+  showCards();
+}
+
+function deleteCard() {
+  let before = snapshotMoney();
+  saveList("cards", removeById(loadList("cards"), editingId));
+  hideForm();
+  showCards();
+  showUndo("Account deleted.", before, showCards);
+}
+
+function showPaycheckForm() {
+  hideAllForms();
+  let options = optionsFor(["checking", "savings", "cash"]);
+  if (options === "") {
+    document.getElementById("paycheck-error").textContent = "Add a checking, savings, or cash account first.";
+  } else {
+    document.getElementById("paycheck-error").textContent = "";
+  }
+  document.getElementById("paycheck-amount").value = "";
+  document.getElementById("paycheck-card").innerHTML = options;
+  document.getElementById("paycheck-form").hidden = false;
+}
+
+function hidePaycheckForm() {
+  document.getElementById("paycheck-form").hidden = true;
+}
+
+function savePaycheck() {
+  let amount = toCents(document.getElementById("paycheck-amount").value);
+  let cardId = Number(document.getElementById("paycheck-card").value);
+
+  if (amount <= 0) {
+    document.getElementById("paycheck-error").textContent = moneyError;
+    return;
+  }
+  if (findById(loadList("cards"), cardId) === null) {
+    document.getElementById("paycheck-error").textContent = "Pick an account first.";
+    return;
+  }
+
+  addPaycheck(cardId, amount);
+  hidePaycheckForm();
+  showCards();
+}
+
+function showMoveForm() {
+  hideAllForms();
+  document.getElementById("move-amount").value = "";
+  document.getElementById("move-from").innerHTML = optionsFor(["checking", "savings", "cash"]);
+  document.getElementById("move-to").innerHTML = optionsFor(["checking", "savings", "cash", "credit"]);
+  document.getElementById("move-error").textContent = "";
+  document.getElementById("move-form").hidden = false;
+}
+
+function hideMoveForm() {
+  document.getElementById("move-form").hidden = true;
+}
+
+function saveMove() {
+  let amount = toCents(document.getElementById("move-amount").value);
+  let fromId = Number(document.getElementById("move-from").value);
+  let toId = Number(document.getElementById("move-to").value);
+  let error = document.getElementById("move-error");
+
+  if (amount <= 0) {
+    error.textContent = moneyError;
+    return;
+  }
+  if (findById(loadList("cards"), fromId) === null || findById(loadList("cards"), toId) === null) {
+    error.textContent = "Pick two accounts.";
+    return;
+  }
+  if (fromId === toId) {
+    error.textContent = "Pick two different accounts.";
+    return;
+  }
+
+  let toCard = findById(loadList("cards"), toId);
+  if (toCard.type === "credit" && amount > toCard.balance) {
+    error.textContent = "You only owe " + formatMoney(toCard.balance) + " on that card.";
+    return;
+  }
+  if (!okToSpend(fromId, amount)) {
+    return;
+  }
+
+  moveMoney(fromId, toId, amount);
+  hideMoveForm();
+  showCards();
+}
+
+if (new URLSearchParams(location.search).get("add") === "1") {
+  showForm();
+}
+showCards();
+  </script>
+</body>
+</html>

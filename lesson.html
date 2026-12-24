@@ -72,7 +72,7 @@ function showStep() {
     return;
   }
 
-  let percent = (step / lesson.steps.length) * 100;
+  let percent = ((step + 1) / lesson.steps.length) * 100;
   document.getElementById("step-bar").style.width = percent + "%";
   document.getElementById("step-count").textContent =
     "Step " + (step + 1) + " of " + lesson.steps.length;
