@@ -224,8 +224,11 @@ async function logOut() {
   window.location.href = "index.html";
 }
 
-function jordanHTML() {
-  return '<div class="jordan">J</div>';
+function messageHTML(name, text) {
+  return '<div class="message">' +
+    '<p class="message-name">' + name + '</p>' +
+    '<p class="message-text">' + text + '</p>' +
+  '</div>';
 }
 
 function envelopeLook(left, planned) {
@@ -567,12 +570,12 @@ function fillDemoData() {
   saveBudget(budget);
 
   saveList("purchases", [
-    { id: 21, amount: 8640, category: "Groceries", cardId: 1, date: daysAgoThisMonth(2), kind: "need" },
-    { id: 22, amount: 4500, category: "Transportation", cardId: 3, date: daysAgoThisMonth(4), kind: "need" },
-    { id: 23, amount: 2450, category: "Eating Out", cardId: 3, date: daysAgoThisMonth(1), kind: "want" },
-    { id: 24, amount: 1800, category: "Fun", cardId: 1, date: daysAgoThisMonth(6), kind: "want" },
-    { id: 25, amount: 6000, category: "Shopping", cardId: 3, date: daysAgoThisMonth(8), kind: "want" },
-    { id: 26, amount: 7215, category: "Groceries", cardId: 1, date: daysAgoThisMonth(9), kind: "need" }
+    { id: 21, amount: 8640, category: "Groceries", name: "Groceries at Kroger", cardId: 1, date: daysAgoThisMonth(2), kind: "need" },
+    { id: 22, amount: 4500, category: "Transportation", name: "Gas before work", cardId: 3, date: daysAgoThisMonth(4), kind: "need" },
+    { id: 23, amount: 2450, category: "Eating Out", name: "Tacos with Sam", cardId: 3, date: daysAgoThisMonth(1), kind: "want" },
+    { id: 24, amount: 1800, category: "Fun", name: "Movie night", cardId: 1, date: daysAgoThisMonth(6), kind: "want" },
+    { id: 25, amount: 6000, category: "Shopping", name: "Sneakers for gym class", cardId: 3, date: daysAgoThisMonth(8), kind: "want" },
+    { id: 26, amount: 7215, category: "Groceries", name: "Snacks for the week", cardId: 1, date: daysAgoThisMonth(9), kind: "need" }
   ]);
 
   saveList("goals", [
@@ -1008,7 +1011,7 @@ if (document.body.className === "app") {
 
   if (mode === "test") {
     document.querySelector(".content").insertAdjacentHTML("afterbegin",
-      '<div class="demo-banner">You\'re in test mode, so nothing is saved. <a href="index.html">Sign up</a> to keep your progress.</div>');
+      '<p class="test-note">Test mode: nothing is saved. <a href="index.html">Sign up</a> to keep your progress.</p>');
   }
 
   if (mode === "account") {

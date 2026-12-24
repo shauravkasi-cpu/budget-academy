@@ -124,8 +124,7 @@ function showEnvelopes() {
   let box = document.getElementById("envelopes");
 
   if (budget.income === 0) {
-    box.innerHTML = '<div class="jordan-line">' + jordanHTML() +
-      '<p class="lesson-text">Your envelopes are empty because there&rsquo;s no income yet. <a href="budget.html">Add it on the Budget page.</a></p></div>';
+    box.innerHTML = messageHTML("Jordan", 'Your envelopes are empty because there&rsquo;s no income yet. <a href="budget.html">Add it on the Budget page.</a>');
     return;
   }
 
@@ -151,8 +150,7 @@ function showTwoWeeks() {
   let box = document.getElementById("two-weeks");
 
   if (bills.length === 0) {
-    box.innerHTML = '<div class="jordan-line">' + jordanHTML() +
-      '<p class="lesson-text">No bills yet. <a href="bills.html">Add rent first</a>, it&rsquo;s usually the biggest one.</p></div>';
+    box.innerHTML = messageHTML("Jordan", 'No bills yet. <a href="bills.html">Add rent first</a>, it&rsquo;s usually the biggest one.');
     return;
   }
 
@@ -271,7 +269,7 @@ function showLearning() {
     if (i < lessonsDone) {
       path = path + '<div class="path-stop path-stop-done">' + (i + 1) + '</div>';
     } else if (i === lessonsDone) {
-      path = path + '<div class="path-here">' + jordanHTML() + '<div class="path-stop path-stop-current">' + (i + 1) + '</div></div>';
+      path = path + '<div class="path-stop path-stop-current">' + (i + 1) + '</div>';
     } else {
       path = path + '<div class="path-stop">' + (i + 1) + '</div>';
     }

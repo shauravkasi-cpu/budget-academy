@@ -297,6 +297,11 @@ function startMonth() {
   showWeek();
 }
 
+function photoHTML(event) {
+  let file = event.title.toLowerCase().replace(/[^a-z]+/g, "-");
+  return '<img class="surprise-photo" src="images/' + file + '.jpg" alt="' + event.title + '" onerror="this.remove()">';
+}
+
 function showWeek() {
   let e = monthEvents[week];
   showTrack(week);
@@ -311,12 +316,10 @@ function showWeek() {
 
   document.getElementById("stage").innerHTML =
     '<section class="surprise">' +
-      '<div class="story">' +
-        '<div class="jordan">J</div>' +
-        '<div class="speech">' +
-          '<p class="speech-name">Week ' + (week + 1) + ': ' + e.title + '</p>' +
-          '<p class="lesson-text">' + e.text + '</p>' +
-        '</div>' +
+      photoHTML(e) +
+      '<div class="surprise-words">' +
+        '<p class="surprise-title">Week ' + (week + 1) + ': ' + e.title + '</p>' +
+        '<p class="lesson-text">' + e.text + '</p>' +
       '</div>' +
     '</section>' +
     '<div class="choice-grid">' + buttons + '</div>' +
@@ -383,9 +386,9 @@ function showEnd() {
       '<p class="lesson-text">' + monthSummary() + '</p>' +
     '</section>' +
     '<section class="surprise">' +
-      '<div class="story">' +
-        '<div class="jordan">J</div>' +
-        '<div class="speech"><p class="speech-name">What to try next</p><p class="lesson-text">' + review.tip + '</p></div>' +
+      '<div class="surprise-words">' +
+        '<p class="surprise-title">What to try next</p>' +
+        '<p class="lesson-text">' + review.tip + '</p>' +
       '</div>' +
     '</section>' +
     '<div class="button-row">' +

@@ -16,10 +16,7 @@
       <p>Learn it in 25 short lessons, practice with a month of surprise bills, and keep track of your own money.</p>
       <div class="envelopes envelopes-equal" id="sample-envelopes"></div>
       <small>A sample month of envelopes</small>
-      <div class="jordan-line">
-        <div class="jordan">J</div>
-        <p class="lesson-text">Hi, I'm Jordan. I ran out of money every month until I learned to budget.</p>
-      </div>
+      <div class="message-box" id="intro-message"></div>
     </section>
 
     <section class="welcome-form">
@@ -150,6 +147,9 @@
       localStorage.setItem("mode", "test");
       window.location.href = "overview.html";
     }
+
+    document.getElementById("intro-message").innerHTML =
+      messageHTML("Jordan", "Hi, I'm Jordan. I ran out of money every month until I learned to budget.");
 
     document.getElementById("sample-envelopes").innerHTML =
       envelopeHTML("Needs", 77500, 125000) +

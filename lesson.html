@@ -115,13 +115,7 @@ function showStep() {
 
 function storyHTML(s) {
   return '<p class="step-heading">' + s.heading + '</p>' +
-    '<div class="story">' +
-      '<div class="jordan">J</div>' +
-      '<div class="speech">' +
-        '<p class="speech-name">Jordan</p>' +
-        '<p class="lesson-text">' + s.text + '</p>' +
-      '</div>' +
-    '</div>';
+    messageHTML("Jordan", s.text);
 }
 
 function textHTML(s) {
@@ -170,10 +164,7 @@ function sortHTML(s) {
 function choiceHTML(s) {
   let html = '<p class="step-tag">What would you do?</p>' +
     '<p class="step-heading">' + s.heading + '</p>' +
-    '<div class="story">' +
-      '<div class="jordan">J</div>' +
-      '<div class="speech"><p class="lesson-text">' + s.text + '</p></div>' +
-    '</div>';
+    messageHTML("Jordan", s.text);
 
   for (let i = 0; i < s.choices.length; i++) {
     html = html + '<button class="choice" id="choice-' + i + '" onclick="pickChoice(' + i + ')">' +
