@@ -11,11 +11,10 @@
 <body>
   <main class="welcome">
     <section class="welcome-art">
-      <div class="brand"><img src="logo.png" alt=""><span>Budget Academy</span></div>
+      <div class="brand">Budget Academy</div>
       <h1>Budgeting is a skill.</h1>
       <p>Learn it in 25 short lessons, practice with a month of surprise bills, and keep track of your own money.</p>
-      <div class="envelopes sample-envelopes" id="sample-envelopes"></div>
-      <small>A sample month of envelopes</small>
+      <div class="envelopes" id="sample-envelopes"></div>
       <div class="message-box" id="intro-message"></div>
     </section>
 
@@ -23,23 +22,23 @@
       <form class="login-box" id="login-form">
         <h2>Log in</h2>
         <label for="username">Username</label>
-        <input type="text" id="username" required>
+        <input type="text" id="username" autocomplete="username" required>
         <label for="password">Password</label>
-        <input type="password" id="password" required>
-        <button type="submit" id="login-button">Log In</button>
+        <input type="password" id="password" autocomplete="current-password" required>
+        <button class="main-button" type="submit" id="login-button">Log In</button>
         <p class="feedback feedback-wrong" id="login-error" hidden></p>
       </form>
 
       <form class="login-box" id="signup-form" hidden>
         <h2>Make an account</h2>
         <label for="new-username">Username</label>
-        <input type="text" id="new-username" placeholder="3 to 20 letters or numbers" required>
+        <input type="text" id="new-username" placeholder="3 to 20 letters or numbers" autocomplete="username" required>
         <label for="new-password">Password</label>
-        <input type="password" id="new-password" placeholder="Choose a strong password" required>
+        <input type="password" id="new-password" placeholder="Choose a strong password" autocomplete="new-password" required>
         <ul class="rules" id="password-rules"></ul>
         <label for="new-password2">Type your password again</label>
-        <input type="password" id="new-password2" required>
-        <button type="submit" id="signup-button">Sign Up</button>
+        <input type="password" id="new-password2" autocomplete="new-password" required>
+        <button class="main-button" type="submit" id="signup-button">Sign Up</button>
         <p class="feedback feedback-wrong" id="signup-error" hidden></p>
       </form>
 
@@ -47,7 +46,7 @@
       <p class="signup-text" id="to-login" hidden>Already have an account? <a href="#" onclick="showForm('login')">Log in</a></p>
       <div class="test-mode-box">
         <p class="card-text">Try it without an account. Nothing gets saved.</p>
-        <button class="pill-button" onclick="enterTestMode()">Try test mode</button>
+        <button class="link-button" onclick="enterTestMode()">Try test mode</button>
       </div>
     </section>
   </main>

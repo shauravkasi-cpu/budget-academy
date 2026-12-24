@@ -15,7 +15,7 @@
       <h1>Practice Month</h1>
       <ol class="week-track" id="week-track"></ol>
 
-      <div class="envelopes envelopes-equal" id="envelopes" hidden></div>
+      <div class="envelopes" id="envelopes" hidden></div>
       <p class="debt-line" id="debt-line" hidden></p>
 
       <div id="stage"></div>
@@ -200,7 +200,6 @@ function updateEnvelopes() {
 function showDebt() {
   let line = document.getElementById("debt-line");
   line.textContent = "Credit card debt: " + formatMoney(debt);
-  line.classList.toggle("debt-line-owing", debt > 0);
   line.hidden = false;
 }
 
@@ -264,7 +263,7 @@ function showStart() {
         '<div class="calc-input"><label for="split-savings">Savings ($)</label><input type="text" id="split-savings" placeholder="400"></div>' +
       '</div>' +
       '<p class="feedback feedback-wrong" id="split-error"></p>' +
-      '<button class="resume-button" onclick="startMonth()">Start the month</button>' +
+      '<button class="main-button" onclick="startMonth()">Start the month</button>' +
     '</div>';
 }
 
@@ -308,9 +307,9 @@ function showWeek() {
 
   let buttons = "";
   for (let i = 0; i < e.choices.length; i++) {
-    buttons = buttons + '<button class="choice" id="choice-' + i + '" onclick="pickChoice(' + i + ')">' +
+    buttons = buttons + '<button class="menu-row" id="choice-' + i + '" onclick="pickChoice(' + i + ')">' +
       '<span>' + e.choices[i].text + '</span>' +
-      '<span class="choice-cost">' + costText(e.choices[i]) + '</span>' +
+      '<span class="menu-cost">' + costText(e.choices[i]) + '</span>' +
     '</button>';
   }
 
@@ -322,7 +321,7 @@ function showWeek() {
         '<p class="lesson-text">' + e.text + '</p>' +
       '</div>' +
     '</section>' +
-    '<div class="choice-grid">' + buttons + '</div>' +
+    '<div class="menu-list">' + buttons + '</div>' +
     '<div id="result-area" aria-live="polite"></div>';
 }
 
@@ -348,7 +347,7 @@ function pickChoice(c) {
   }
   document.getElementById("result-area").innerHTML =
     '<p class="result">' + choice.result + '</p>' +
-    '<button class="resume-button" onclick="nextWeek()">' + nextText + '</button>';
+    '<button class="main-button" onclick="nextWeek()">' + nextText + '</button>';
 }
 
 function nextWeek() {
@@ -392,8 +391,8 @@ function showEnd() {
       '</div>' +
     '</section>' +
     '<div class="button-row">' +
-      '<button class="pill-button green-pill" onclick="showStart()">Play again</button>' +
-      '<button class="pill-button" onclick="openLesson(' + review.lessonIndex + ')">Review Lesson ' + (review.lessonIndex + 1) + ': ' + lessons[review.lessonIndex].title + '</button>' +
+      '<button class="main-button" onclick="showStart()">Play again</button>' +
+      '<button class="link-button" onclick="openLesson(' + review.lessonIndex + ')">Review Lesson ' + (review.lessonIndex + 1) + ': ' + lessons[review.lessonIndex].title + '</button>' +
     '</div>';
 }
 

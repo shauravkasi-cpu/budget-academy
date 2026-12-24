@@ -16,20 +16,23 @@
 
       <p class="card-text">These numbers are estimates. Real taxes and loans depend on where you live and your credit.</p>
 
-      <div id="calculator-menu" class="calc-menu"></div>
-
-      <div class="card" id="calculator-card">
-        <h2 id="calculator-title"></h2>
-        <div id="calculator-body"></div>
-      </div>
-
-      <div class="card" id="afford-card">
-        <p class="card-title">Can I afford it?</p>
-        <p class="card-text">A home payment should be no more than 28% of your monthly income. This uses the mortgage numbers above and your income from the <a href="budget.html">Budget page</a>.</p>
-        <div class="button-row suggestion-button">
-          <button class="pill-button green-pill" onclick="checkAfford()">Check it</button>
+      <div class="calc-layout">
+        <div>
+          <select id="calculator-select" class="calc-select" aria-label="Pick a calculator" onchange="openCalculator(this.value)"></select>
+          <div id="calculator-menu" class="calc-list"></div>
         </div>
-        <div id="afford-result"></div>
+
+        <div>
+          <h2 id="calculator-title"></h2>
+          <div id="calculator-body"></div>
+
+          <div id="afford-card">
+            <p class="card-title">Can I afford it?</p>
+            <p class="card-text">A home payment should be no more than 28% of your monthly income. This uses the mortgage numbers above and your income from the <a href="budget.html">Budget page</a>.</p>
+            <button class="link-button" onclick="checkAfford()">Check it</button>
+            <div id="afford-result"></div>
+          </div>
+        </div>
       </div>
 
     </div>
@@ -40,19 +43,25 @@
   <script src="app.js"></script>
   <script>
 function showMenu(chosenKind) {
-  let menu = document.getElementById("calculator-menu");
-  menu.innerHTML = "";
+  let list = "";
+  let options = "";
 
   for (let i = 0; i < calculators.length; i++) {
     let calc = calculators[i];
-    let pressed = calc.kind === chosenKind;
-    let style = pressed ? "calc-tab calc-tab-on" : "calc-tab";
+    let style = "calc-name";
+    let selected = "";
+    if (calc.kind === chosenKind) {
+      style = "calc-name calc-name-on";
+      selected = " selected";
+    }
 
-    menu.innerHTML = menu.innerHTML +
-      '<button class="' + style + '" aria-pressed="' + pressed + '" onclick="openCalculator(\'' + calc.kind + '\')">' +
-        calc.title +
-      '</button>';
+    list = list + '<button class="' + style + '" aria-pressed="' + (calc.kind === chosenKind) + '" onclick="openCalculator(\'' + calc.kind + '\')">' +
+      calc.title + '</button>';
+    options = options + '<option value="' + calc.kind + '"' + selected + '>' + calc.title + '</option>';
   }
+
+  document.getElementById("calculator-menu").innerHTML = list;
+  document.getElementById("calculator-select").innerHTML = options;
 }
 
 function openCalculator(kind) {

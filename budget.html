@@ -15,9 +15,9 @@
       <h1>Budget</h1>
 
       <div class="month-nav">
-        <button class="text-button" onclick="changeMonth(-1)" aria-label="Previous month">&larr; Previous</button>
+        <button class="link-button" onclick="changeMonth(-1)" aria-label="Previous month">&larr; Previous</button>
         <p class="month-name" id="month-name"></p>
-        <button class="text-button" id="next-month" onclick="changeMonth(1)" aria-label="Next month">Next &rarr;</button>
+        <button class="link-button" id="next-month" onclick="changeMonth(1)" aria-label="Next month">Next &rarr;</button>
       </div>
 
       <p class="big-sentence" id="spent-sentence"></p>
@@ -35,9 +35,9 @@
         </div>
         <p class="feedback feedback-wrong" id="income-error"></p>
         <div class="button-row">
-          <button class="pill-button green-pill" onclick="saveIncome()">Save pay</button>
-          <button class="pill-button" onclick="fillWithRule()">Fill my limits with the 50/30/20 rule</button>
-          <a class="text-button" href="calculators.html#paycheck-card">Tax calculator</a>
+          <button class="main-button" onclick="saveIncome()">Save pay</button>
+          <button class="link-button" onclick="fillWithRule()">Fill my limits with the 50/30/20 rule</button>
+          <a class="link-button" href="calculators.html#paycheck-card">Tax calculator</a>
         </div>
         <p class="small-text" id="rule-text"></p>
       </div>
@@ -47,7 +47,7 @@
         <div>
           <div class="section-header">
             <p class="section-title">By category</p>
-            <button class="text-button" onclick="showLimitsForm()">Edit limits</button>
+            <button class="link-button" onclick="showLimitsForm()">Edit limits</button>
           </div>
 
           <div class="form-card" id="limits-form" hidden>
@@ -55,8 +55,8 @@
             <div class="calc-inputs" id="limit-inputs"></div>
             <p class="feedback feedback-wrong" id="limits-error"></p>
             <div class="button-row">
-              <button class="pill-button green-pill" onclick="saveLimits()">Save limits</button>
-              <button class="pill-button" onclick="hideLimitsForm()">Cancel</button>
+              <button class="main-button" onclick="saveLimits()">Save limits</button>
+              <button class="link-button" onclick="hideLimitsForm()">Cancel</button>
             </div>
           </div>
 
@@ -66,7 +66,7 @@
         <div>
           <div class="section-header">
             <p class="section-title">Purchases</p>
-            <button class="pill-button green-pill small-pill" id="log-button" onclick="showPurchaseForm()">Log a purchase</button>
+            <button class="main-button open-form-button" id="log-button" onclick="showPurchaseForm()">Log a purchase</button>
           </div>
 
           <div class="form-card" id="purchase-form" hidden>
@@ -102,9 +102,9 @@
             </div>
             <p class="feedback feedback-wrong" id="purchase-error"></p>
             <div class="button-row">
-              <button class="pill-button green-pill" onclick="savePurchase()">Save purchase</button>
-              <button class="pill-button" onclick="hidePurchaseForm()">Cancel</button>
-              <button class="text-button" id="purchase-delete" onclick="removePurchase()" hidden>Delete this purchase</button>
+              <button class="main-button" onclick="savePurchase()">Save purchase</button>
+              <button class="link-button" onclick="hidePurchaseForm()">Cancel</button>
+              <button class="link-button danger" id="purchase-delete" onclick="removePurchase()" hidden>Delete this purchase</button>
             </div>
           </div>
 
@@ -168,9 +168,9 @@ function showIncome() {
   let line = document.getElementById("pay-line");
 
   if (income > 0) {
-    line.innerHTML = 'Monthly pay: <strong>' + formatMoney(income) + '</strong> <button class="text-button" onclick="showIncomeForm()">Edit</button>';
+    line.innerHTML = 'Monthly pay: <strong>' + formatMoney(income) + '</strong> <button class="link-button" onclick="showIncomeForm()">Edit</button>';
   } else {
-    line.innerHTML = 'No monthly pay yet. <button class="text-button" onclick="showIncomeForm()">Add it</button>';
+    line.innerHTML = 'No monthly pay yet. <button class="link-button" onclick="showIncomeForm()">Add it</button>';
   }
 }
 
@@ -318,7 +318,7 @@ function showPurchases() {
         '</div>' +
         '<div class="receipt-right">' +
           '<p class="receipt-item">' + formatMoney(p.amount) + '</p>' +
-          '<button class="text-button" onclick="editPurchase(' + p.id + ')">Edit</button>' +
+          '<button class="link-button" onclick="editPurchase(' + p.id + ')">Edit</button>' +
         '</div>' +
       '</div>';
   }

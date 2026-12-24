@@ -22,7 +22,7 @@
 
       <div class="step-nav" id="exam-nav" hidden>
         <span class="step-hint" id="exam-hint"></span>
-        <button class="pill-button green-pill" id="exam-next" onclick="nextQuestion()">Next &rarr;</button>
+        <button class="main-button" id="exam-next" onclick="nextQuestion()">Next &rarr;</button>
       </div>
 
       <div id="review"></div>
@@ -116,7 +116,7 @@ function showIntro() {
   document.getElementById("review").innerHTML = "";
   document.title = "Budget Academy: " + examTitle();
 
-  let html = '<div class="step-box">' +
+  let html = '<div>' +
     '<p class="point">' + howMany + ' questions</p>' +
     '<p class="point">You need ' + passPercent + '% (' + needed + ' right) to pass</p>' +
     '<p class="point">You\'ll see the right answers at the end</p>';
@@ -127,7 +127,7 @@ function showIntro() {
   }
 
   if (isUnlocked()) {
-    html = html + '<button class="resume-button" onclick="startExam()">Start</button>';
+    html = html + '<button class="main-button" onclick="startExam()">Start</button>';
   } else if (examType === "lesson") {
     html = html + '<p class="feedback feedback-wrong">Please complete Lesson ' + examNumber +
       ' first. Go through all of its steps, then come back for the quiz.</p>';
@@ -155,12 +155,11 @@ function showQuestion() {
   document.getElementById("exam-bar").style.width = ((current + 1) / questions.length) * 100 + "%";
   document.getElementById("exam-count").textContent = "Question " + (current + 1) + " of " + questions.length;
 
-  let html = '<div class="step-box">' +
+  let html = '<div>' +
     '<p class="step-heading">' + q.question + '</p>';
 
   for (let i = 0; i < q.choices.length; i++) {
-    html = html + '<button class="choice" id="choice-' + i + '" onclick="pick(' + i + ')">' +
-      q.choices[i] + '</button>';
+    html = html + answerButton(i, "pick", q.choices[i]);
   }
 
   document.getElementById("stage").innerHTML = html + '</div>';
@@ -232,7 +231,7 @@ function showResults() {
   document.getElementById("exam-count").textContent = "Done";
   document.getElementById("exam-nav").hidden = true;
 
-  let html = '<div class="step-box finish">';
+  let html = '<div class="finish">';
 
   if (passed) {
     html = html +
@@ -257,40 +256,36 @@ function showResults() {
 
 function resultButtons(passed) {
   if (!passed) {
-    let buttons = '<button class="pill-button green-pill" onclick="startExam()">Try again</button>';
+    let buttons = '<button class="main-button" onclick="startExam()">Try again</button>';
 
     if (examType === "lesson") {
-      buttons = buttons + '<button class="pill-button" onclick="openLesson(' + (examNumber - 1) + ')">Review the lesson</button>';
+      buttons = buttons + '<button class="link-button" onclick="openLesson(' + (examNumber - 1) + ')">Review the lesson</button>';
     }
     return buttons;
   }
 
   if (examType === "lesson" && examNumber < lessons.length) {
-    return '<button class="pill-button green-pill" onclick="openLesson(' + examNumber + ')">Next lesson &rarr;</button>' +
-      '<a class="pill-button" href="lessons.html">All lessons</a>';
+    return '<button class="main-button" onclick="openLesson(' + examNumber + ')">Next lesson &rarr;</button>' +
+      '<a class="link-button" href="lessons.html">All lessons</a>';
   }
-  return '<a class="pill-button green-pill" href="lessons.html">Back to Learn Mode</a>';
+  return '<a class="main-button" href="lessons.html">Back to Learn Mode</a>';
 }
 
-function rewardBox(bigText, label, gold) {
-  let boxClass = "reward";
-  if (gold) {
-    boxClass = "reward unit-reward";
-  }
-  return '<div class="' + boxClass + '"><p class="split-number">' + bigText + '</p><p class="split-label">' + label + '</p></div>';
+function rewardBox(bigText, label) {
+  return '<div><p class="split-number">' + bigText + '</p><p class="split-label">' + label + '</p></div>';
 }
 
 function saveProgress() {
   if (examType === "lesson") {
     let lessonIndex = examNumber - 1;
-    let badge = rewardBox(lessons[lessonIndex].badge, "Badge earned", false);
+    let badge = rewardBox(lessons[lessonIndex].badge, "Badge earned");
 
     if (lessonIndex === lessonsDone) {
       lessonsDone = lessonsDone + 1;
       xp = xp + 20;
       localStorage.setItem("lessonsDone", lessonsDone);
       localStorage.setItem("xp", xp);
-      return rewardBox("+20", "XP", false) + badge;
+      return rewardBox("+20", "XP") + badge;
     }
     return badge;
   }
@@ -301,11 +296,11 @@ function saveProgress() {
       xp = xp + 50;
       localStorage.setItem("unitsPassed", unitsPassed);
       localStorage.setItem("xp", xp);
-      return rewardBox("+50", "XP", false) +
-        rewardBox(units[examNumber - 1].badge, "Unit " + examNumber + " complete", true) +
-        rewardBox(getSkillLevel(), "New skill level", false);
+      return rewardBox("+50", "XP") +
+        rewardBox(units[examNumber - 1].badge, "Unit " + examNumber + " complete") +
+        rewardBox(getSkillLevel(), "New skill level");
     }
-    return rewardBox(units[examNumber - 1].badge, "Unit badge", true);
+    return rewardBox(units[examNumber - 1].badge, "Unit badge");
   }
 
   if (!finalPassed) {
@@ -313,9 +308,9 @@ function saveProgress() {
     xp = xp + 100;
     localStorage.setItem("finalPassed", "yes");
     localStorage.setItem("xp", xp);
-    return rewardBox("+100", "XP", false) + rewardBox("Money Master", "Final exam passed", true);
+    return rewardBox("+100", "XP") + rewardBox("Money Master", "Final exam passed");
   }
-  return rewardBox("Money Master", "Final exam passed", true);
+  return rewardBox("Money Master", "Final exam passed");
 }
 
 function showReview() {
@@ -330,7 +325,7 @@ function showReview() {
       label = '<p class="card-label review-right">Question ' + (i + 1) + ': right</p>';
     }
 
-    html = html + '<div class="card review-card">' + label +
+    html = html + '<div class="card">' + label +
       '<p class="big-text">' + q.question + '</p>' +
       '<p class="review-line">Your answer: <b>' + q.choices[picks[i]] + '</b></p>';
 

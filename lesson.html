@@ -21,9 +21,9 @@
       <div class="card stage" id="stage"></div>
 
       <div class="step-nav" id="step-nav">
-        <button class="pill-button" id="back-button" onclick="previousStep()">&larr; Back</button>
+        <button class="link-button" id="back-button" onclick="previousStep()">&larr; Back</button>
         <span class="step-hint" id="step-hint"></span>
-        <button class="pill-button green-pill" id="next-button" onclick="nextStep()">Next &rarr;</button>
+        <button class="main-button" id="next-button" onclick="nextStep()">Next &rarr;</button>
       </div>
 
     </div>
@@ -94,7 +94,7 @@ function showStep() {
     html = calculatorStepHTML(s);
   }
 
-  stage.innerHTML = '<div class="step-box">' + html + '</div>';
+  stage.innerHTML = '<div>' + html + '</div>';
 
   if (answers[step] !== undefined) {
     if (s.type === "question") {
@@ -135,8 +135,7 @@ function questionHTML(s) {
   let html = '<p class="step-heading">' + s.question + '</p>';
 
   for (let i = 0; i < s.choices.length; i++) {
-    html = html + '<button class="choice" id="choice-' + i + '" onclick="pickAnswer(' + i + ')">' +
-      s.choices[i] + '</button>';
+    html = html + answerButton(i, "pickAnswer", s.choices[i]);
   }
 
   return html + '<p class="feedback" id="feedback"></p>';
@@ -147,11 +146,11 @@ function sortHTML(s) {
     '<p class="lesson-text">' + s.text + '</p>';
 
   for (let i = 0; i < s.items.length; i++) {
-    html = html + '<div class="sort-row">' +
+    html = html + '<div class="row row-top">' +
       '<span class="sort-name">' + s.items[i].name + '</span>';
 
     for (let b = 0; b < s.buckets.length; b++) {
-      html = html + '<button class="sort-button" id="sort-' + i + '-' + b + '" onclick="pickSort(' + i + ', ' + b + ')">' +
+      html = html + '<button class="link-button" id="sort-' + i + '-' + b + '" onclick="pickSort(' + i + ', ' + b + ')">' +
         s.buckets[b] + '</button>';
     }
 
@@ -167,8 +166,7 @@ function choiceHTML(s) {
     messageHTML("Jordan", s.text);
 
   for (let i = 0; i < s.choices.length; i++) {
-    html = html + '<button class="choice" id="choice-' + i + '" onclick="pickChoice(' + i + ')">' +
-      s.choices[i].text + '</button>';
+    html = html + answerButton(i, "pickChoice", s.choices[i].text);
   }
 
   return html + '<p class="feedback" id="feedback"></p>';
@@ -230,11 +228,11 @@ function markSort(i) {
 
   let result = document.getElementById("sort-result-" + i);
   if (picked === item.answer) {
-    result.innerHTML = "&#10003;";
+    result.textContent = "Correct";
     result.classList.add("feedback-right");
   } else {
     document.getElementById("sort-" + i + "-" + picked).classList.add("choice-wrong");
-    result.innerHTML = "&#10007;";
+    result.textContent = "Not quite";
     result.classList.add("feedback-wrong");
   }
 
@@ -280,13 +278,14 @@ function markChoice() {
   }
 
   let feedback = document.getElementById("feedback");
-  feedback.textContent = picked.result;
 
   if (picked.good === true) {
     document.getElementById("choice-" + answers[step]).classList.add("choice-right");
+    feedback.textContent = "Correct. " + picked.result;
     feedback.classList.add("feedback-right");
   } else {
     document.getElementById("choice-" + answers[step]).classList.add("choice-wrong");
+    feedback.textContent = "Not quite. " + picked.result;
     feedback.classList.add("feedback-wrong");
   }
 }
@@ -377,13 +376,13 @@ function showFinish() {
   }
 
   document.getElementById("stage").innerHTML =
-    '<div class="step-box finish">' +
+    '<div class="finish">' +
       '<div class="finish-check">&#10003;</div>' +
       '<p class="huge-text">' + title + '</p>' +
       '<p class="lesson-description">' + message + quizText + '</p>' +
       '<div class="button-row finish-buttons">' +
-        '<button class="pill-button green-pill" onclick="takeQuiz()">Take the quiz &rarr;</button>' +
-        '<button class="pill-button" onclick="reviewLesson()">Review lesson</button>' +
+        '<button class="main-button" onclick="takeQuiz()">Take the quiz &rarr;</button>' +
+        '<button class="link-button" onclick="reviewLesson()">Review lesson</button>' +
       '</div>' +
     '</div>';
 }

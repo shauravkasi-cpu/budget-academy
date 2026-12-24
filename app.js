@@ -231,6 +231,11 @@ function messageHTML(name, text) {
   '</div>';
 }
 
+function answerButton(index, onclickName, text) {
+  return '<button class="choice" id="choice-' + index + '" onclick="' + onclickName + '(' + index + ')">' +
+    '<span class="choice-letter">' + "ABCDEF".charAt(index) + '</span>' + text + '</button>';
+}
+
 function envelopeLook(left, planned, filling) {
   let percent = 0;
   if (planned > 0 && left > 0) {
@@ -248,18 +253,13 @@ function envelopeLook(left, planned, filling) {
     ofText = "saved of " + formatMoney(planned);
   }
 
-  return { percent: percent, leftText: leftText, ofText: ofText, low: percent < 10 && !filling && planned > 0 };
+  return { percent: percent, leftText: leftText, ofText: ofText };
 }
 
 function envelopeHTML(name, left, planned, filling) {
   let look = envelopeLook(left, planned, filling);
 
-  let lowClass = "";
-  if (look.low) {
-    lowClass = " envelope-low";
-  }
-
-  return '<div class="envelope' + lowClass + '" style="--left: ' + look.percent + ';">' +
+  return '<div class="envelope" style="--left: ' + look.percent + ';">' +
       '<div class="envelope-cash"></div>' +
       '<div class="envelope-words">' +
         '<p class="envelope-name">' + name + '</p>' +
@@ -273,7 +273,6 @@ function updateEnvelope(envelope, left, planned) {
   let look = envelopeLook(left, planned);
 
   envelope.style.setProperty("--left", look.percent);
-  envelope.classList.toggle("envelope-low", look.low);
   envelope.querySelector(".envelope-left").textContent = look.leftText;
   envelope.querySelector(".envelope-of").textContent = look.ofText;
 }
@@ -381,16 +380,18 @@ function cardTypeName(type) {
   return "Cash";
 }
 
-function cardOptionsHTML(selectedId) {
+function cardOptionsHTML(selectedId, types) {
   let cards = loadList("cards");
   let html = "";
   for (let i = 0; i < cards.length; i++) {
+    if (types !== undefined && !types.includes(cards[i].type)) {
+      continue;
+    }
     let selected = "";
     if (cards[i].id === selectedId) {
       selected = " selected";
     }
-    html = html + '<option value="' + cards[i].id + '"' + selected + '>' +
-      cards[i].nickname + ' (' + cardTypeName(cards[i].type) + ')</option>';
+    html = html + '<option value="' + cards[i].id + '"' + selected + '>' + cards[i].nickname + '</option>';
   }
   return html;
 }
@@ -452,18 +453,25 @@ function daysUntil(text) {
 
 function dueText(days) {
   if (days < -1) {
-    return "Overdue by " + (-days) + " days";
+    return (-days) + " days late";
   }
   if (days === -1) {
-    return "Overdue by 1 day";
+    return "1 day late";
   }
   if (days === 0) {
-    return "Due today";
+    return "Today";
   }
   if (days === 1) {
-    return "Due tomorrow";
+    return "Tomorrow";
   }
-  return "Due in " + days + " days";
+  return "In " + days + " days";
+}
+
+function dueHTML(days) {
+  if (days < 0) {
+    return '<span class="late-text">' + dueText(days) + '</span>';
+  }
+  return '<span class="grey">' + dueText(days) + '</span>';
 }
 
 function prettyDate(text) {
@@ -620,10 +628,6 @@ function unpaidBillsSorted() {
 }
 
 let moneyKeys = ["cards", "bills", "purchases", "goals", "deposits", "paychecks", "budget"];
-
-function canSpendFrom(card) {
-  return card.type === "checking" || card.type === "savings";
-}
 
 function overdrawWarning(cardId, cents) {
   let card = findById(loadList("cards"), cardId);
@@ -802,7 +806,7 @@ function showUndo(message, before, refresh) {
   let bar = document.createElement("div");
   bar.id = "undo-bar";
   bar.className = "undo-bar";
-  bar.innerHTML = '<span>' + message + '</span> <button class="text-button" id="undo-button">Undo</button>';
+  bar.innerHTML = '<span>' + message + '</span> <button class="link-button" id="undo-button">Undo</button>';
   document.body.appendChild(bar);
 
   document.getElementById("undo-button").onclick = function () {
@@ -851,7 +855,7 @@ function tipHTML() {
   if (tip === null) {
     return "";
   }
-  return '<p class="tip">' + tip.text + ' <button class="text-button" onclick="openLesson(' + lessonIndexByTitle(tip.lesson) + ')">Read: ' + tip.lesson + '</button></p>';
+  return '<p class="tip">' + tip.text + ' <button class="link-button" onclick="openLesson(' + lessonIndexByTitle(tip.lesson) + ')">Read: ' + tip.lesson + '</button></p>';
 }
 
 function monthSummary(month) {
@@ -1126,7 +1130,7 @@ function calculatorHTML(kind, values) {
   }
 
   html = html + '</div>' +
-    '<button class="pill-button green-pill" onclick="calculate(\'' + kind + '\')">Calculate</button>' +
+    '<button class="main-button" onclick="calculate(\'' + kind + '\')">Calculate</button>' +
     '<p class="feedback feedback-wrong" id="calc-' + kind + '-error"></p>' +
     '<div id="calc-' + kind + '-results"></div>';
 
@@ -1407,10 +1411,11 @@ function buildSidebar() {
     links = learn;
   }
 
-  let html = '<nav class="sidebar"><div class="brand"><img src="logo.png" alt=""><span>Budget Academy</span></div>';
+  let html = '<nav class="sidebar"><div class="brand">Budget Academy</div>';
   html += '<div class="section-switch"><a href="overview.html"' + (menu === "money" ? ' class="active"' : "") + '>My Money</a>';
   html += '<a href="lessons.html"' + (menu === "learn" ? ' class="active"' : "") + '>Learn Mode</a></div>';
 
+  html += '<div class="menu">';
   for (let i = 0; i < links.length; i++) {
     let activeClass = "";
     if (links[i][0] === active) {
@@ -1418,6 +1423,7 @@ function buildSidebar() {
     }
     html += '<a class="menu-link' + activeClass + '" href="' + links[i][0] + '.html">' + links[i][1] + "</a>";
   }
+  html += '</div>';
 
   let settingsClass = "";
   if (active === "settings") {
@@ -1425,7 +1431,7 @@ function buildSidebar() {
   }
   html += '<div class="sidebar-bottom"><a class="menu-link' + settingsClass + '" href="settings.html">Settings</a>';
   html += '<div class="user-row"><span class="avatar" id="avatar"></span><span class="user-name" id="profile-name"></span>';
-  html += '<button class="logout-button" onclick="logOut()">Log out</button></div></div></nav>';
+  html += '<button class="link-button" onclick="logOut()">Log out</button></div></div></nav>';
 
   document.body.insertAdjacentHTML("afterbegin", html);
 }

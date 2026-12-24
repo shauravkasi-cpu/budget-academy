@@ -16,7 +16,7 @@
 
       <div class="section-header" id="goals-header">
         <p class="section-title">Your goals</p>
-        <button class="pill-button green-pill small-pill" onclick="showForm()">Add a goal</button>
+        <button class="main-button open-form-button" onclick="showForm()">Add a goal</button>
       </div>
 
       <div class="form-card" id="goal-form" hidden>
@@ -41,9 +41,9 @@
         </div>
         <p class="feedback feedback-wrong" id="form-error"></p>
         <div class="button-row">
-          <button class="pill-button green-pill" onclick="saveGoal()">Save</button>
-          <button class="pill-button" onclick="hideForm()">Cancel</button>
-          <button class="text-button" id="delete-button" onclick="removeGoal()" hidden>Delete this goal</button>
+          <button class="main-button" onclick="saveGoal()">Save</button>
+          <button class="link-button" onclick="hideForm()">Cancel</button>
+          <button class="link-button danger" id="delete-button" onclick="removeGoal()" hidden>Delete this goal</button>
         </div>
       </div>
 
@@ -66,7 +66,7 @@ function showGoals() {
   if (goals.length === 0) {
     document.getElementById("goals-header").hidden = true;
     list.innerHTML = '<div class="empty-state"><p class="card-text">No goals yet. A good first goal is a $1,000 emergency fund.</p>' +
-      '<button class="pill-button green-pill" onclick="addFirstGoal()">Add a goal</button></div>';
+      '<button class="main-button" onclick="addFirstGoal()">Add a goal</button></div>';
     return;
   }
 
@@ -94,15 +94,15 @@ function goalHTML(goal) {
     bottom = addMoneyBoxHTML(goal);
   }
 
-  return '<div class="item-card">' +
-      '<div class="item-row">' +
+  return '<div class="row">' +
+      '<div class="row-top">' +
         '<div>' +
           '<p class="item-name">' + goal.name + '</p>' +
           '<p class="small-text">' + formatMoney(goal.saved) + ' of ' + formatMoney(goal.target) + ' saved (' + percent + '%)</p>' +
         '</div>' +
-        '<div class="item-right">' +
-          '<button class="pill-button small-pill" onclick="startAdding(' + goal.id + ')">Add money</button>' +
-          '<button class="text-button" onclick="editGoal(' + goal.id + ')">Edit</button>' +
+        '<div class="row-right">' +
+          '<button class="link-button" onclick="startAdding(' + goal.id + ')">Add money</button>' +
+          '<button class="link-button" onclick="editGoal(' + goal.id + ')">Edit</button>' +
         '</div>' +
       '</div>' +
       '<div class="bar"><div class="bar-fill" style="width: ' + percent + '%"></div></div>' +
@@ -141,17 +141,11 @@ function cancelAdding() {
 }
 
 function addMoneyBoxHTML(goal) {
-  let options = "";
-  let cards = loadList("cards");
-  for (let i = 0; i < cards.length; i++) {
-    if (canSpendFrom(cards[i])) {
-      options = options + '<option value="' + cards[i].id + '">' + cards[i].nickname + ' (' + cardTypeName(cards[i].type) + ')</option>';
-    }
-  }
+  let options = cardOptionsHTML(undefined, ["checking", "savings"]);
 
   if (options === "") {
     return '<p class="feedback feedback-wrong">Goal money comes from a checking or savings account. <a href="accounts.html?add=1">Add one first.</a></p>' +
-      '<button class="text-button" onclick="cancelAdding()">Cancel</button>';
+      '<button class="link-button" onclick="cancelAdding()">Cancel</button>';
   }
 
   return '<div class="pay-box">' +
@@ -159,8 +153,8 @@ function addMoneyBoxHTML(goal) {
       '<input type="text" id="add-amount" placeholder="25" class="small-input">' +
       '<label for="add-card">from</label>' +
       '<select id="add-card">' + options + '</select>' +
-      '<button class="pill-button green-pill small-pill" onclick="addMoney()">Add it</button>' +
-      '<button class="text-button" onclick="cancelAdding()">Cancel</button>' +
+      '<button class="main-button" onclick="addMoney()">Add it</button>' +
+      '<button class="link-button" onclick="cancelAdding()">Cancel</button>' +
     '</div>' +
     '<p class="feedback feedback-wrong" id="add-error"></p>';
 }

@@ -12,34 +12,36 @@
   <main class="page">
     <div class="content">
 
-      <section class="hero" id="hero"></section>
+      <div id="example-box"></div>
 
-      <div id="warnings"></div>
+      <section class="hero" id="hero"></section>
 
       <div id="steps" hidden></div>
 
-      <div class="button-row">
-        <a class="pill-button green-pill" href="budget.html?log=1">Log a purchase</a>
-      </div>
+      <div id="money-parts">
+        <div id="warnings"></div>
 
-      <h2 class="plain-title"><a href="budget.html">This month&rsquo;s envelopes</a></h2>
-      <div class="envelopes" id="envelopes"></div>
-
-      <div class="overview-columns">
-        <div>
-          <h2 class="plain-title"><a href="bills.html">Next bills</a></h2>
-          <div id="next-bills"></div>
+        <div class="button-row">
+          <a class="main-button" href="budget.html?log=1">Log a purchase</a>
+          <a class="link-button" href="accounts.html?paycheck=1">Log a paycheck</a>
         </div>
-        <div>
-          <h2 class="plain-title"><a href="goals.html">Top goal</a></h2>
-          <div id="top-goal"></div>
+
+        <div class="envelopes" id="envelopes"></div>
+
+        <div class="overview-columns">
+          <div>
+            <h2 class="plain-title"><a href="bills.html">Next bills</a></h2>
+            <div id="next-bills"></div>
+          </div>
+          <div>
+            <h2 class="plain-title"><a href="goals.html">Top goal</a></h2>
+            <div id="top-goal"></div>
+          </div>
         </div>
+
+        <h2 class="plain-title"><a href="lessons.html">Next lesson</a></h2>
+        <div id="learning"></div>
       </div>
-
-      <h2 class="plain-title"><a href="lessons.html">Next lesson</a></h2>
-      <div id="learning"></div>
-
-      <div id="example-box"></div>
 
     </div>
   </main>
@@ -48,9 +50,15 @@
   <script src="data.js"></script>
   <script src="app.js"></script>
   <script>
+function hasAccount() {
+  return loadList("cards").length > 0;
+}
+
 function showHero() {
   let hero = document.getElementById("hero");
   let money = safeToSpend();
+
+  hero.hidden = !hasAccount();
 
   if (money.income <= 0) {
     hero.innerHTML = '<h1 class="headline">Add your monthly pay to see what is safe to spend.</h1>' +
@@ -58,7 +66,7 @@ function showHero() {
     return;
   }
 
-  let amountClass = "hero-amount";
+  let amountClass = "hero-amount safe-amount";
   let label = "Safe to spend this month";
   if (money.safe < 0) {
     amountClass = "hero-amount hero-short";
@@ -71,7 +79,7 @@ function showHero() {
     math = math + ", " + formatMoney(money.goals) + " to goals";
   }
 
-  hero.innerHTML = '<h1 class="headline">' + label + '</h1>' +
+  hero.innerHTML = '<h1 class="hero-label">' + label + '</h1>' +
     '<p class="' + amountClass + '">' + formatMoney(money.safe) + '</p>' +
     '<p class="hero-bill">' + math + '.</p>';
 }
@@ -84,7 +92,7 @@ function showSteps() {
   let box = document.getElementById("steps");
   let done = [loadList("cards").length > 0, loadBudget().income > 0, loadList("bills").length > 0];
   let words = [
-    '<a href="accounts.html">Add an account</a>',
+    '<a href="accounts.html?add=1">Add an account</a>',
     '<a href="budget.html?pay=1">Enter your monthly pay</a>',
     '<a href="bills.html?add=1">Add a bill</a>'
   ];
@@ -154,16 +162,12 @@ function showNextBills() {
     return;
   }
 
-  let html = '<ul class="plain-list">';
+  let html = "";
   for (let i = 0; i < bills.length && i < 3; i++) {
-    let days = daysUntil(bills[i].dueDate);
-    let when = '<span class="grey">' + dueText(days) + '</span>';
-    if (days < 0) {
-      when = '<span class="late-text">' + dueText(days) + '</span>';
-    }
-    html = html + '<li><span>' + bills[i].name + ' ' + formatMoney(bills[i].amount) + '</span>' + when + '</li>';
+    html = html + '<div class="row row-top"><span>' + bills[i].name + ' ' + formatMoney(bills[i].amount) + '</span>' +
+      dueHTML(daysUntil(bills[i].dueDate)) + '</div>';
   }
-  box.innerHTML = html + '</ul>';
+  box.innerHTML = html;
 }
 
 function showTopGoal() {
@@ -187,7 +191,7 @@ function showTopGoal() {
   let percent = Math.min(100, Math.round(top.saved / top.target * 100));
   box.innerHTML =
     '<p class="lesson-text"><b>' + top.name + '</b>, ' + formatMoney(top.saved) + ' of ' + formatMoney(top.target) + '</p>' +
-    '<div class="thick-bar"><div class="thick-bar-fill" style="width: ' + percent + '%"></div></div>';
+    '<div class="bar"><div class="bar-fill" style="width: ' + percent + '%"></div></div>';
 }
 
 function showLearning() {
@@ -201,7 +205,7 @@ function showLearning() {
   let next = lessons[lessonsDone];
   box.innerHTML =
     '<p class="lesson-text">Lesson ' + (lessonsDone + 1) + ', <b>' + next.title + '</b></p>' +
-    '<button class="pill-button" onclick="openLesson(lessonsDone)">Start lesson</button>';
+    '<button class="link-button" onclick="openLesson(lessonsDone)">Start lesson</button>';
 }
 
 function showExampleBox() {
@@ -211,10 +215,10 @@ function showExampleBox() {
   }
 
   if (localStorage.getItem("exampleLoaded") === "yes") {
-    box.innerHTML = '<p class="small-text">This is example data, not real money.</p>' +
-      '<button class="text-button" onclick="clearExample()">Clear example</button>';
+    box.innerHTML = '<p class="test-note">This is example data, not real money. ' +
+      '<button class="link-button" onclick="clearExample()">Clear example</button></p>';
   } else {
-    box.innerHTML = '<button class="text-button" onclick="useExample()">Load example month</button>';
+    box.innerHTML = '<p class="test-note"><button class="link-button" onclick="useExample()">Load example month</button></p>';
   }
 }
 
@@ -233,6 +237,7 @@ function clearExample() {
 }
 
 function showPage() {
+  document.getElementById("money-parts").hidden = !hasAccount();
   showHero();
   showWarnings();
   showSteps();

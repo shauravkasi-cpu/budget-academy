@@ -18,15 +18,15 @@
       <p class="lesson-text" id="bills-summary"></p>
 
       <div class="month-nav">
-        <button class="text-button" onclick="changeMonth(-1)" aria-label="Previous month">&larr; Previous</button>
+        <button class="link-button" onclick="changeMonth(-1)" aria-label="Previous month">&larr; Previous</button>
         <p class="month-name" id="month-name"></p>
-        <button class="text-button" onclick="changeMonth(1)" aria-label="Next month">Next &rarr;</button>
+        <button class="link-button" onclick="changeMonth(1)" aria-label="Next month">Next &rarr;</button>
       </div>
       <div id="calendar"></div>
 
       <div class="section-header" id="bills-header">
         <p class="section-title">Upcoming bills</p>
-        <button class="pill-button green-pill small-pill" onclick="showForm()">Add a bill</button>
+        <button class="main-button open-form-button" onclick="showForm()">Add a bill</button>
       </div>
 
       <div class="form-card" id="bill-form" hidden>
@@ -59,9 +59,9 @@
         </div>
         <p class="feedback feedback-wrong" id="form-error"></p>
         <div class="button-row">
-          <button class="pill-button green-pill" onclick="saveBill()">Save</button>
-          <button class="pill-button" onclick="hideForm()">Cancel</button>
-          <button class="text-button" id="delete-button" onclick="deleteBill()" hidden>Delete this bill</button>
+          <button class="main-button" onclick="saveBill()">Save</button>
+          <button class="link-button" onclick="hideForm()">Cancel</button>
+          <button class="link-button danger" id="delete-button" onclick="deleteBill()" hidden>Delete this bill</button>
         </div>
       </div>
 
@@ -89,18 +89,19 @@ function billsOnDay(unpaid, dateText) {
   let html = "";
   for (let i = 0; i < unpaid.length; i++) {
     if (unpaid[i].dueDate === dateText) {
-      let billClass = "calendar-bill";
+      let text = unpaid[i].name + ' ' + formatMoney(unpaid[i].amount);
       if (daysUntil(dateText) < 0) {
-        billClass = "calendar-bill calendar-late";
+        html = html + '<p class="calendar-bill late-text">' + text + ' Late</p>';
+      } else {
+        html = html + '<p class="calendar-bill">' + text + '</p>';
       }
-      html = html + '<p class="' + billClass + '">' + unpaid[i].name + ' ' + formatMoney(unpaid[i].amount) + '</p>';
     }
   }
 
   let paid = purchasesInMonth(dateText.substring(0, 7));
   for (let i = 0; i < paid.length; i++) {
     if (paid[i].billId !== undefined && paid[i].date === dateText) {
-      html = html + '<p class="calendar-bill calendar-paid">' + paid[i].name + ' ' + formatMoney(paid[i].amount) + ' paid</p>';
+      html = html + '<p class="calendar-bill grey">' + paid[i].name + ' ' + formatMoney(paid[i].amount) + ' paid</p>';
     }
   }
   return html;
@@ -161,7 +162,7 @@ function showBills() {
   if (unpaid.length === 0) {
     document.getElementById("bills-header").hidden = true;
     list.innerHTML = '<div class="empty-state"><p class="card-text">Add bills like rent, your phone, or streaming so you never miss one.</p>' +
-      '<button class="pill-button green-pill" onclick="showForm()">Add a bill</button></div>';
+      '<button class="main-button" onclick="showForm()">Add a bill</button></div>';
   } else {
     document.getElementById("bills-header").hidden = false;
     list.innerHTML = "";
@@ -176,29 +177,22 @@ function showBills() {
 function billHTML(bill) {
   let days = daysUntil(bill.dueDate);
 
-  let chipClass = "chip";
-  if (days < 0) {
-    chipClass = "chip chip-overdue";
-  } else if (days <= 3) {
-    chipClass = "chip chip-soon";
-  }
-
   let bottom = "";
   if (payingId === bill.id) {
     bottom = payBoxHTML(bill);
   }
 
-  return '<div class="item-card">' +
-      '<div class="item-row">' +
+  return '<div class="row">' +
+      '<div class="row-top">' +
         '<div>' +
           '<p class="item-name">' + bill.name + '</p>' +
           '<p class="small-text">' + bill.category + ', ' + repeatName(bill.repeat).toLowerCase() + ', due ' + prettyDate(bill.dueDate) + '</p>' +
         '</div>' +
-        '<div class="item-right">' +
-          '<span class="' + chipClass + '">' + dueText(days) + '</span>' +
+        '<div class="row-right">' +
+          dueHTML(days) +
           '<p class="item-amount">' + formatMoney(bill.amount) + '</p>' +
-          '<button class="pill-button small-pill" onclick="startPaying(' + bill.id + ')">Mark paid</button>' +
-          '<button class="text-button" onclick="editBill(' + bill.id + ')">Edit</button>' +
+          '<button class="link-button" onclick="startPaying(' + bill.id + ')">Mark paid</button>' +
+          '<button class="link-button" onclick="editBill(' + bill.id + ')">Edit</button>' +
         '</div>' +
       '</div>' +
       bottom +
@@ -221,12 +215,12 @@ function showPaidBills() {
 
   for (let i = 0; i < bills.length; i++) {
     if (bills[i].paid === true) {
-      html = html + '<div class="item-card"><div class="item-row">' +
+      html = html + '<div class="row"><div class="row-top">' +
           '<p class="item-name">' + bills[i].name + '</p>' +
-          '<div class="item-right">' +
-            '<span class="chip">Paid</span>' +
+          '<div class="row-right">' +
+            '<span class="grey">Paid</span>' +
             '<p class="item-amount">' + formatMoney(bills[i].amount) + '</p>' +
-            '<button class="text-button" onclick="editBill(' + bills[i].id + ')">Edit</button>' +
+            '<button class="link-button" onclick="editBill(' + bills[i].id + ')">Edit</button>' +
           '</div>' +
         '</div></div>';
     }
@@ -253,14 +247,14 @@ function cancelPaying() {
 function payBoxHTML(bill) {
   if (loadList("cards").length === 0) {
     return '<p class="feedback feedback-wrong">Add a card on the <a href="accounts.html">Accounts page</a> first, so you can pick which one pays this bill.</p>' +
-      '<button class="text-button" onclick="cancelPaying()">Cancel</button>';
+      '<button class="link-button" onclick="cancelPaying()">Cancel</button>';
   }
 
   return '<div class="pay-box">' +
       '<label for="pay-card">Pay ' + formatMoney(bill.amount) + ' with</label>' +
       '<select id="pay-card">' + cardOptionsHTML() + '</select>' +
-      '<button class="pill-button green-pill small-pill" onclick="payBill()">Pay it</button>' +
-      '<button class="text-button" onclick="cancelPaying()">Cancel</button>' +
+      '<button class="main-button" onclick="payBill()">Pay it</button>' +
+      '<button class="link-button" onclick="cancelPaying()">Cancel</button>' +
     '</div>';
 }
 

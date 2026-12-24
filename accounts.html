@@ -19,9 +19,9 @@
       <div class="section-header" id="account-actions">
         <p class="small-text" id="total-line"></p>
         <div class="button-row">
-          <button class="pill-button" onclick="showPaycheckForm()">Log a paycheck</button>
-          <button class="pill-button" onclick="showMoveForm()">Move money</button>
-          <button class="pill-button green-pill" onclick="showForm()">Add an account</button>
+          <button class="link-button" onclick="showPaycheckForm()">Log a paycheck</button>
+          <button class="link-button" onclick="showMoveForm()">Move money</button>
+          <button class="link-button" onclick="showForm()">Add an account</button>
         </div>
       </div>
 
@@ -52,9 +52,9 @@
         </div>
         <p class="feedback feedback-wrong" id="form-error"></p>
         <div class="button-row">
-          <button class="pill-button green-pill" onclick="saveCard()">Save</button>
-          <button class="pill-button" onclick="hideForm()">Cancel</button>
-          <button class="text-button" id="delete-button" onclick="deleteCard()" hidden>Delete this account</button>
+          <button class="main-button" onclick="saveCard()">Save</button>
+          <button class="link-button" onclick="hideForm()">Cancel</button>
+          <button class="link-button danger" id="delete-button" onclick="deleteCard()" hidden>Delete this account</button>
         </div>
       </div>
 
@@ -73,8 +73,8 @@
         </div>
         <p class="feedback feedback-wrong" id="paycheck-error"></p>
         <div class="button-row">
-          <button class="pill-button green-pill" onclick="savePaycheck()">Add paycheck</button>
-          <button class="pill-button" onclick="hidePaycheckForm()">Cancel</button>
+          <button class="main-button" onclick="savePaycheck()">Add paycheck</button>
+          <button class="link-button" onclick="hidePaycheckForm()">Cancel</button>
         </div>
       </div>
 
@@ -97,8 +97,8 @@
         </div>
         <p class="feedback feedback-wrong" id="move-error"></p>
         <div class="button-row">
-          <button class="pill-button green-pill" onclick="saveMove()">Move it</button>
-          <button class="pill-button" onclick="hideMoveForm()">Cancel</button>
+          <button class="main-button" onclick="saveMove()">Move it</button>
+          <button class="link-button" onclick="hideMoveForm()">Cancel</button>
         </div>
       </div>
 
@@ -113,17 +113,6 @@
   <script>
 let editingId = null;
 
-function optionsFor(types, selectedId) {
-  let cards = loadList("cards");
-  let html = "";
-  for (let i = 0; i < cards.length; i++) {
-    if (types.includes(cards[i].type)) {
-      html = html + '<option value="' + cards[i].id + '">' + cards[i].nickname + ' (' + cardTypeName(cards[i].type) + ')</option>';
-    }
-  }
-  return html;
-}
-
 function showCards() {
   let cards = loadList("cards");
   let list = document.getElementById("card-list");
@@ -134,7 +123,7 @@ function showCards() {
   if (cards.length === 0) {
     document.getElementById("account-actions").hidden = true;
     list.innerHTML = '<div class="empty-state"><p class="card-text">No accounts yet. Add your checking account first.</p>' +
-      '<button class="pill-button green-pill" onclick="showForm()">Add an account</button></div>';
+      '<button class="main-button" onclick="showForm()">Add an account</button></div>';
     return;
   }
 
@@ -161,14 +150,12 @@ function cardHTML(card) {
     }
     let barWidth = Math.max(0, Math.min(100, percent));
 
-    let barClass = "bar-fill";
     let warning = "";
     if (percent > 30) {
-      barClass = "bar-fill bar-red";
-      warning = '<p class="feedback feedback-wrong">Over 30% of your limit is used. Paying it down can help your credit score.</p>';
+      warning = '<p class="small-text">Over 30% of your limit is used. Paying it down can help your credit score.</p>';
     }
 
-    extra = '<div class="bar"><div class="' + barClass + '" style="width: ' + barWidth + '%"></div></div>' +
+    extra = '<div class="bar"><div class="bar-fill" style="width: ' + barWidth + '%"></div></div>' +
       '<p class="small-text">' + percent + '% of your ' + formatMoney(card.limit) + ' limit used</p>' +
       warning;
   }
@@ -178,15 +165,15 @@ function cardHTML(card) {
     amountClass = "item-amount late-text";
   }
 
-  return '<div class="item-card">' +
-      '<div class="item-row">' +
+  return '<div class="row">' +
+      '<div class="row-top">' +
         '<div>' +
           '<p class="item-name">' + card.nickname + '</p>' +
           '<p class="small-text">' + cardTypeName(card.type) + '</p>' +
         '</div>' +
-        '<div class="item-right">' +
+        '<div class="row-right">' +
           '<p class="' + amountClass + '">' + formatMoney(card.balance) + ' <span class="grey">' + amountLabel + '</span></p>' +
-          '<button class="text-button" onclick="editCard(' + card.id + ')">Edit</button>' +
+          '<button class="link-button" onclick="editCard(' + card.id + ')">Edit</button>' +
         '</div>' +
       '</div>' +
       extra +
@@ -295,7 +282,7 @@ function deleteCard() {
 
 function showPaycheckForm() {
   hideAllForms();
-  let options = optionsFor(["checking", "savings", "cash"]);
+  let options = cardOptionsHTML(undefined, ["checking", "savings", "cash"]);
   if (options === "") {
     document.getElementById("paycheck-error").textContent = "Add a checking, savings, or cash account first.";
   } else {
@@ -331,10 +318,23 @@ function savePaycheck() {
 function showMoveForm() {
   hideAllForms();
   document.getElementById("move-amount").value = "";
-  document.getElementById("move-from").innerHTML = optionsFor(["checking", "savings", "cash"]);
-  document.getElementById("move-to").innerHTML = optionsFor(["checking", "savings", "cash", "credit"]);
+  document.getElementById("move-from").innerHTML = cardOptionsHTML(undefined, ["checking", "savings", "cash"]);
+  document.getElementById("move-to").innerHTML = cardOptionsHTML(undefined, ["checking", "savings", "cash", "credit"]);
+  pickDifferentAccount();
   document.getElementById("move-error").textContent = "";
   document.getElementById("move-form").hidden = false;
+}
+
+function pickDifferentAccount() {
+  let fromId = document.getElementById("move-from").value;
+  let to = document.getElementById("move-to");
+
+  for (let i = 0; i < to.options.length; i++) {
+    if (to.options[i].value !== fromId) {
+      to.selectedIndex = i;
+      return;
+    }
+  }
 }
 
 function hideMoveForm() {
@@ -374,10 +374,15 @@ function saveMove() {
   showCards();
 }
 
-if (new URLSearchParams(location.search).get("add") === "1") {
+showCards();
+
+let params = new URLSearchParams(location.search);
+if (params.get("add") === "1") {
   showForm();
 }
-showCards();
+if (params.get("paycheck") === "1") {
+  showPaycheckForm();
+}
   </script>
 </body>
 </html>
