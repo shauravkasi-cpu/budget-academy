@@ -17,19 +17,19 @@
         <h1 class="headline" id="current-lesson"></h1>
         <p class="lesson-description" id="current-description"></p>
 
-        <div class="bar"><div class="bar-fill" id="course-bar"></div></div>
+        <div class="progress"><div class="progress-fill" id="course-bar"></div></div>
         <p class="small-text" id="course-progress"></p>
 
-        <button class="main-button" id="main-button" onclick="resumeLesson()">Resume</button>
+        <button class="button yellow" id="button" onclick="resumeLesson()">Resume</button>
       </section>
 
-      <div class="card">
+      <div class="panel">
         <p class="card-title">Your badges</p>
         <div class="badge-list" id="badge-list"></div>
       </div>
 
       <h2 class="plain-title">Your path</h2>
-      <p class="card-text">Pass each unit exam with 80% or more to earn the unit badge and level up. Pass all 5 to unlock the final exam.</p>
+      <p class="card-text path-note">Pass each unit exam with 80% or more to earn the unit badge and level up. Pass all 5 to unlock the final exam.</p>
       <div id="path"></div>
 
     </div>
@@ -57,7 +57,7 @@ let examGap = 140;
 function showCurrentLesson() {
   if (lessonsDone === lessons.length) {
     document.getElementById("current-unit").textContent = "All lessons done";
-    document.getElementById("main-button").hidden = true;
+    document.getElementById("button").hidden = true;
 
     if (finalPassed) {
       document.getElementById("current-lesson").textContent = "Course complete";
@@ -75,7 +75,7 @@ function showCurrentLesson() {
   }
 
   if (lessonsDone === 0) {
-    document.getElementById("main-button").textContent = "Start";
+    document.getElementById("button").textContent = "Start";
   }
 
   let percent = (lessonsDone / lessons.length) * 100;
@@ -225,7 +225,7 @@ function showPath() {
   let html = "";
   let position = 0;
 
-  pathWidth = Math.min(560, document.getElementById("path").clientWidth);
+  pathWidth = Math.min(560, document.getElementById("path").clientWidth - 50);
 
   for (let u = 0; u < units.length; u++) {
     let unitNumber = u + 1;
@@ -249,17 +249,21 @@ function showPath() {
     position = position + 1;
 
     html = html +
-      '<div class="unit-band">' +
-        '<p class="unit-title">Unit ' + unitNumber + ': ' + units[u].title + '</p>' +
-        '<p class="unit-progress">' + doneInUnit + ' of ' + lessonCount + ' lessons done</p>' +
-      '</div>' +
-      trailHTML(stops);
+      '<div class="panel">' +
+        '<div class="unit-band">' +
+          '<p class="unit-title">Unit ' + unitNumber + ': ' + units[u].title + '</p>' +
+          '<p class="unit-progress">' + doneInUnit + ' of ' + lessonCount + ' lessons done</p>' +
+        '</div>' +
+        trailHTML(stops) +
+      '</div>';
   }
 
   html = html +
-    '<div class="unit-band"><p class="unit-title">Final Exam</p>' +
-    '<p class="unit-progress">40 questions from all 5 units</p></div>' +
-    trailHTML([examStop("final", 0, shiftFor(0), 60)]);
+    '<div class="panel">' +
+      '<div class="unit-band"><p class="unit-title">Final Exam</p>' +
+      '<p class="unit-progress">40 questions from all 5 units</p></div>' +
+      trailHTML([examStop("final", 0, shiftFor(0), 60)]) +
+    '</div>';
 
   document.getElementById("path").innerHTML = html;
 }
@@ -279,8 +283,8 @@ function showLessonPopup(i) {
   }
 
   showPopup("Lesson " + number + ": " + lesson.title, lesson.description + " " + note,
-    '<button class="main-button" onclick="openLesson(' + i + ')">' + lessonButton + '</button>' +
-    '<button class="link-button" onclick="clickQuiz(' + number + ')">Take the quiz</button>');
+    '<button class="button" onclick="openLesson(' + i + ')">' + lessonButton + '</button>' +
+    '<button class="second" onclick="clickQuiz(' + number + ')">Take the quiz</button>');
 }
 
 function clickQuiz(lessonNumber) {
@@ -315,7 +319,7 @@ function clickFinalExam() {
 
 function showPopup(title, text, buttonsHTML) {
   if (buttonsHTML === undefined) {
-    buttonsHTML = '<button class="main-button" onclick="closePopup()">Got it</button>';
+    buttonsHTML = '<button class="button" onclick="closePopup()">Got it</button>';
   }
   document.getElementById("popup-title").textContent = title;
   document.getElementById("popup-text").textContent = text;

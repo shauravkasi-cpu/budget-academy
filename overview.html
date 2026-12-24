@@ -22,25 +22,27 @@
         <div id="warnings"></div>
 
         <div class="button-row">
-          <a class="main-button" href="budget.html?log=1">Log a purchase</a>
-          <a class="link-button" href="accounts.html?paycheck=1">Log a paycheck</a>
+          <a class="button" href="budget.html?log=1">Log a purchase</a>
+          <a class="second" href="accounts.html?paycheck=1">Log a paycheck</a>
         </div>
 
         <div class="envelopes" id="envelopes"></div>
 
         <div class="overview-columns">
-          <div>
+          <div class="panel">
             <h2 class="plain-title"><a href="bills.html">Next bills</a></h2>
             <div id="next-bills"></div>
           </div>
-          <div>
+          <div class="panel">
             <h2 class="plain-title"><a href="goals.html">Top goal</a></h2>
             <div id="top-goal"></div>
           </div>
         </div>
 
-        <h2 class="plain-title"><a href="lessons.html">Next lesson</a></h2>
-        <div id="learning"></div>
+        <div class="panel">
+          <h2 class="plain-title"><a href="lessons.html">Next lesson</a></h2>
+          <div id="learning"></div>
+        </div>
       </div>
 
     </div>
@@ -54,6 +56,41 @@ function hasAccount() {
   return loadList("cards").length > 0;
 }
 
+function barPart(className, cents, income) {
+  if (cents <= 0) {
+    return "";
+  }
+  return '<div class="' + className + '" style="width: ' + (cents / income * 100) + '%"></div>';
+}
+
+function legendItem(color, text) {
+  return '<li style="--dot: ' + color + '">' + text + '</li>';
+}
+
+function moneyBarHTML(money) {
+  if (money.safe < 0) {
+    return '<div class="money-bar"><div class="part-over" style="width: 100%"></div></div>';
+  }
+  return '<div class="money-bar">' +
+    barPart("part-spent", money.spent, money.income) +
+    barPart("part-bills", money.bills, money.income) +
+    barPart("part-goals", money.goals, money.income) +
+    barPart("part-safe", money.safe, money.income) +
+    '</div>';
+}
+
+function legendHTML(money) {
+  let html = legendItem("var(--cash)", formatMoney(money.spent) + " spent") +
+    legendItem("var(--flap)", formatMoney(money.bills) + " bills left");
+  if (money.goals > 0) {
+    html = html + legendItem("var(--hero-text)", formatMoney(money.goals) + " to goals");
+  }
+  if (money.safe >= 0) {
+    html = html + legendItem("var(--yellow)", formatMoney(money.safe) + " safe to spend");
+  }
+  return '<ul class="legend">' + html + '</ul>';
+}
+
 function showHero() {
   let hero = document.getElementById("hero");
   let money = safeToSpend();
@@ -62,7 +99,7 @@ function showHero() {
 
   if (money.income <= 0) {
     hero.innerHTML = '<h1 class="headline">Add your monthly pay to see what is safe to spend.</h1>' +
-      '<p class="hero-bill"><a href="budget.html?pay=1">Add monthly pay</a></p>';
+      '<a class="button yellow" href="budget.html?pay=1">Add monthly pay</a>';
     return;
   }
 
@@ -73,15 +110,10 @@ function showHero() {
     label = "You are " + formatMoney(-money.safe) + " short this month";
   }
 
-  let math = formatMoney(money.income) + " pay, " + formatMoney(money.spent) + " spent, " +
-    formatMoney(money.bills) + " in bills left";
-  if (money.goals > 0) {
-    math = math + ", " + formatMoney(money.goals) + " to goals";
-  }
-
   hero.innerHTML = '<h1 class="hero-label">' + label + '</h1>' +
     '<p class="' + amountClass + '">' + formatMoney(money.safe) + '</p>' +
-    '<p class="hero-bill">' + math + '.</p>';
+    moneyBarHTML(money) + legendHTML(money) +
+    '<p class="hero-bill">Out of ' + formatMoney(money.income) + ' pay this month.</p>';
 }
 
 function showWarnings() {
@@ -91,11 +123,9 @@ function showWarnings() {
 function showSteps() {
   let box = document.getElementById("steps");
   let done = [loadList("cards").length > 0, loadBudget().income > 0, loadList("bills").length > 0];
-  let words = [
-    '<a href="accounts.html?add=1">Add an account</a>',
-    '<a href="budget.html?pay=1">Enter your monthly pay</a>',
-    '<a href="bills.html?add=1">Add a bill</a>'
-  ];
+  let words = ["Add an account", "Enter your monthly pay", "Add a bill"];
+  let links = ["accounts.html?add=1", "budget.html?pay=1", "bills.html?add=1"];
+  let buttons = ["Add account", "Add pay", "Add bill"];
 
   if (done[0] && done[1] && done[2]) {
     box.hidden = true;
@@ -104,13 +134,24 @@ function showSteps() {
 
   let html = "";
   for (let i = 0; i < 3; i++) {
-    let mark = "step-todo";
+    let mark = "";
+    let button = '<a class="button" href="' + links[i] + '">' + buttons[i] + '</a>';
     if (done[i]) {
-      mark = "step-done";
+      mark = " step-done";
+      button = '<span class="grey">Done</span>';
     }
-    html = html + '<li class="' + mark + '">' + words[i] + '</li>';
+    html = html + '<div class="welcome-step' + mark + '"><span class="step-number">' + (i + 1) + '</span>' +
+      '<p>' + words[i] + '</p>' + button + '</div>';
   }
-  box.innerHTML = '<h2 class="plain-title">Get started</h2><ol class="start-steps">' + html + '</ol>';
+
+  let example = "";
+  if (mode === "test" && localStorage.getItem("exampleLoaded") !== "yes") {
+    example = '<div class="welcome-buttons"><button class="second" onclick="useExample()">Load example month</button></div>';
+  }
+
+  box.innerHTML = '<div class="panel welcome-panel"><h1>Let\'s set up your month.</h1>' +
+    '<p class="card-text">Three quick steps and Budget Academy can tell you what is safe to spend.</p>' +
+    '<div class="welcome-steps">' + html + '</div>' + example + '</div>';
   box.hidden = false;
 }
 
@@ -190,8 +231,10 @@ function showTopGoal() {
 
   let percent = Math.min(100, Math.round(top.saved / top.target * 100));
   box.innerHTML =
-    '<p class="lesson-text"><b>' + top.name + '</b>, ' + formatMoney(top.saved) + ' of ' + formatMoney(top.target) + '</p>' +
-    '<div class="bar"><div class="bar-fill" style="width: ' + percent + '%"></div></div>';
+    '<p class="card-text">' + top.name + '</p>' +
+    '<p class="goal-saved">' + formatMoney(top.saved) + '</p>' +
+    '<p class="small-text">saved of ' + formatMoney(top.target) + '</p>' +
+    '<div class="progress thick"><div class="progress-fill" style="width: ' + percent + '%"></div></div>';
 }
 
 function showLearning() {
@@ -205,20 +248,16 @@ function showLearning() {
   let next = lessons[lessonsDone];
   box.innerHTML =
     '<p class="lesson-text">Lesson ' + (lessonsDone + 1) + ', <b>' + next.title + '</b></p>' +
-    '<button class="link-button" onclick="openLesson(lessonsDone)">Start lesson</button>';
+    '<button class="button" onclick="openLesson(lessonsDone)">Start</button>';
 }
 
 function showExampleBox() {
   let box = document.getElementById("example-box");
-  if (mode !== "test") {
-    return;
-  }
+  box.innerHTML = "";
 
-  if (localStorage.getItem("exampleLoaded") === "yes") {
-    box.innerHTML = '<p class="test-note">This is example data, not real money. ' +
-      '<button class="link-button" onclick="clearExample()">Clear example</button></p>';
-  } else {
-    box.innerHTML = '<p class="test-note"><button class="link-button" onclick="useExample()">Load example month</button></p>';
+  if (mode === "test" && localStorage.getItem("exampleLoaded") === "yes") {
+    box.innerHTML = '<div class="panel example-note"><p>This is example data, not real money.</p>' +
+      '<button class="second" onclick="clearExample()">Clear example</button></div>';
   }
 }
 

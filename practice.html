@@ -252,7 +252,7 @@ function showStart() {
   document.getElementById("debt-line").hidden = true;
 
   document.getElementById("stage").innerHTML =
-    '<div class="form-card">' +
+    '<div class="panel form">' +
       '<p class="step-heading">You got paid $2,000</p>' +
       '<p class="lesson-text">Split it into needs, wants, and savings. Your bills this month cost $1,100:</p>' +
       '<p class="point">Rent $700, groceries $250, bus pass $80, phone $40, and utilities $30.</p>' +
@@ -263,7 +263,7 @@ function showStart() {
         '<div class="calc-input"><label for="split-savings">Savings ($)</label><input type="text" id="split-savings" placeholder="400"></div>' +
       '</div>' +
       '<p class="feedback feedback-wrong" id="split-error"></p>' +
-      '<button class="main-button" onclick="startMonth()">Start the month</button>' +
+      '<button class="button" onclick="startMonth()">Start the month</button>' +
     '</div>';
 }
 
@@ -307,21 +307,21 @@ function showWeek() {
 
   let buttons = "";
   for (let i = 0; i < e.choices.length; i++) {
-    buttons = buttons + '<button class="menu-row" id="choice-' + i + '" onclick="pickChoice(' + i + ')">' +
+    buttons = buttons + '<button class="answer" id="choice-' + i + '" onclick="pickChoice(' + i + ')">' +
       '<span>' + e.choices[i].text + '</span>' +
-      '<span class="menu-cost">' + costText(e.choices[i]) + '</span>' +
+      '<span class="cost">' + costText(e.choices[i]) + '</span>' +
     '</button>';
   }
 
   document.getElementById("stage").innerHTML =
-    '<section class="surprise">' +
+    '<section class="panel surprise">' +
       photoHTML(e) +
       '<div class="surprise-words">' +
         '<p class="surprise-title">Week ' + (week + 1) + ': ' + e.title + '</p>' +
         '<p class="lesson-text">' + e.text + '</p>' +
       '</div>' +
     '</section>' +
-    '<div class="menu-list">' + buttons + '</div>' +
+    '<div class="answers">' + buttons + '</div>' +
     '<div id="result-area" aria-live="polite"></div>';
 }
 
@@ -336,7 +336,7 @@ function pickChoice(c) {
   for (let i = 0; i < monthEvents[week].choices.length; i++) {
     document.getElementById("choice-" + i).disabled = true;
   }
-  document.getElementById("choice-" + c).classList.add("choice-picked");
+  document.getElementById("choice-" + c).classList.add("picked");
 
   updateEnvelopes();
   showMoneyPop(choice.from, choice.amount);
@@ -347,7 +347,7 @@ function pickChoice(c) {
   }
   document.getElementById("result-area").innerHTML =
     '<p class="result">' + choice.result + '</p>' +
-    '<button class="main-button" onclick="nextWeek()">' + nextText + '</button>';
+    '<button class="button" onclick="nextWeek()">' + nextText + '</button>';
 }
 
 function nextWeek() {
@@ -384,15 +384,15 @@ function showEnd() {
       '<p class="headline">' + scoreMessage(score) + '</p>' +
       '<p class="lesson-text">' + monthSummary() + '</p>' +
     '</section>' +
-    '<section class="surprise">' +
+    '<section class="panel surprise">' +
       '<div class="surprise-words">' +
         '<p class="surprise-title">What to try next</p>' +
         '<p class="lesson-text">' + review.tip + '</p>' +
       '</div>' +
     '</section>' +
     '<div class="button-row">' +
-      '<button class="main-button" onclick="showStart()">Play again</button>' +
-      '<button class="link-button" onclick="openLesson(' + review.lessonIndex + ')">Review Lesson ' + (review.lessonIndex + 1) + ': ' + lessons[review.lessonIndex].title + '</button>' +
+      '<button class="button" onclick="showStart()">Play again</button>' +
+      '<button class="second" onclick="openLesson(' + review.lessonIndex + ')">Review Lesson ' + (review.lessonIndex + 1) + ': ' + lessons[review.lessonIndex].title + '</button>' +
     '</div>';
 }
 

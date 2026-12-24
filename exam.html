@@ -10,19 +10,19 @@
 </head>
 <body class="app" data-menu="learn" data-page="lessons">
   <main class="page">
-    <div class="content">
+    <div class="content narrow">
 
-      <p><a href="lessons.html">&larr; All lessons</a></p>
+      <p class="back-link"><a href="lessons.html">&larr; All lessons</a></p>
       <p class="card-label" id="exam-label"></p>
       <p class="lesson-name" id="exam-title"></p>
-      <div class="bar"><div class="bar-fill" id="exam-bar"></div></div>
+      <div class="progress"><div class="progress-fill" id="exam-bar"></div></div>
       <p class="small-text" id="exam-count"></p>
 
-      <div class="card stage" id="stage"></div>
+      <div class="panel stage" id="stage"></div>
 
       <div class="step-nav" id="exam-nav" hidden>
         <span class="step-hint" id="exam-hint"></span>
-        <button class="main-button" id="exam-next" onclick="nextQuestion()">Next &rarr;</button>
+        <button class="button" id="exam-next" onclick="nextQuestion()">Next &rarr;</button>
       </div>
 
       <div id="review"></div>
@@ -127,7 +127,7 @@ function showIntro() {
   }
 
   if (isUnlocked()) {
-    html = html + '<button class="main-button" onclick="startExam()">Start</button>';
+    html = html + '<button class="button" onclick="startExam()">Start</button>';
   } else if (examType === "lesson") {
     html = html + '<p class="feedback feedback-wrong">Please complete Lesson ' + examNumber +
       ' first. Go through all of its steps, then come back for the quiz.</p>';
@@ -184,9 +184,9 @@ function pick(c) {
 
   let q = questions[current];
   for (let i = 0; i < q.choices.length; i++) {
-    document.getElementById("choice-" + i).classList.remove("choice-picked");
+    document.getElementById("choice-" + i).classList.remove("picked");
   }
-  document.getElementById("choice-" + c).classList.add("choice-picked");
+  document.getElementById("choice-" + c).classList.add("picked");
 
   document.getElementById("exam-next").disabled = false;
   document.getElementById("exam-hint").textContent = "";
@@ -256,19 +256,19 @@ function showResults() {
 
 function resultButtons(passed) {
   if (!passed) {
-    let buttons = '<button class="main-button" onclick="startExam()">Try again</button>';
+    let buttons = '<button class="button" onclick="startExam()">Try again</button>';
 
     if (examType === "lesson") {
-      buttons = buttons + '<button class="link-button" onclick="openLesson(' + (examNumber - 1) + ')">Review the lesson</button>';
+      buttons = buttons + '<button class="second" onclick="openLesson(' + (examNumber - 1) + ')">Review the lesson</button>';
     }
     return buttons;
   }
 
   if (examType === "lesson" && examNumber < lessons.length) {
-    return '<button class="main-button" onclick="openLesson(' + examNumber + ')">Next lesson &rarr;</button>' +
-      '<a class="link-button" href="lessons.html">All lessons</a>';
+    return '<button class="button" onclick="openLesson(' + examNumber + ')">Next lesson &rarr;</button>' +
+      '<a class="second" href="lessons.html">All lessons</a>';
   }
-  return '<a class="main-button" href="lessons.html">Back to Learn Mode</a>';
+  return '<a class="button" href="lessons.html">Back to Learn Mode</a>';
 }
 
 function rewardBox(bigText, label) {
@@ -325,7 +325,7 @@ function showReview() {
       label = '<p class="card-label review-right">Question ' + (i + 1) + ': right</p>';
     }
 
-    html = html + '<div class="card">' + label +
+    html = html + '<div class="panel">' + label +
       '<p class="big-text">' + q.question + '</p>' +
       '<p class="review-line">Your answer: <b>' + q.choices[picks[i]] + '</b></p>';
 

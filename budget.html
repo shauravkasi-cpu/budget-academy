@@ -15,9 +15,9 @@
       <h1>Budget</h1>
 
       <div class="month-nav">
-        <button class="link-button" onclick="changeMonth(-1)" aria-label="Previous month">&larr; Previous</button>
+        <button class="second" onclick="changeMonth(-1)" aria-label="Previous month">&larr; Previous</button>
         <p class="month-name" id="month-name"></p>
-        <button class="link-button" id="next-month" onclick="changeMonth(1)" aria-label="Next month">Next &rarr;</button>
+        <button class="second" id="next-month" onclick="changeMonth(1)" aria-label="Next month">Next &rarr;</button>
       </div>
 
       <p class="big-sentence" id="spent-sentence"></p>
@@ -25,7 +25,7 @@
 
       <p class="pay-line" id="pay-line"></p>
 
-      <div class="form-card" id="income-form" hidden>
+      <div class="panel form" id="income-form" hidden>
         <p class="card-title">Monthly pay</p>
         <div class="calc-inputs">
           <div class="calc-input">
@@ -35,9 +35,9 @@
         </div>
         <p class="feedback feedback-wrong" id="income-error"></p>
         <div class="button-row">
-          <button class="main-button" onclick="saveIncome()">Save pay</button>
-          <button class="link-button" onclick="fillWithRule()">Fill my limits with the 50/30/20 rule</button>
-          <a class="link-button" href="calculators.html#paycheck-card">Tax calculator</a>
+          <button class="button" onclick="saveIncome()">Save pay</button>
+          <button class="second" onclick="fillWithRule()">Fill my limits with the 50/30/20 rule</button>
+          <a class="second" href="calculators.html#paycheck-card">Tax calculator</a>
         </div>
         <p class="small-text" id="rule-text"></p>
       </div>
@@ -47,16 +47,16 @@
         <div>
           <div class="section-header">
             <p class="section-title">By category</p>
-            <button class="link-button" onclick="showLimitsForm()">Edit limits</button>
+            <button class="second" onclick="showLimitsForm()">Edit limits</button>
           </div>
 
-          <div class="form-card" id="limits-form" hidden>
+          <div class="panel form" id="limits-form" hidden>
             <p class="card-title">Spending limits for each month</p>
             <div class="calc-inputs" id="limit-inputs"></div>
             <p class="feedback feedback-wrong" id="limits-error"></p>
             <div class="button-row">
-              <button class="main-button" onclick="saveLimits()">Save limits</button>
-              <button class="link-button" onclick="hideLimitsForm()">Cancel</button>
+              <button class="button" onclick="saveLimits()">Save limits</button>
+              <button class="second" onclick="hideLimitsForm()">Cancel</button>
             </div>
           </div>
 
@@ -66,10 +66,10 @@
         <div>
           <div class="section-header">
             <p class="section-title">Purchases</p>
-            <button class="main-button open-form-button" id="log-button" onclick="showPurchaseForm()">Log a purchase</button>
+            <button class="button open-form-button" id="log-button" onclick="showPurchaseForm()">Log a purchase</button>
           </div>
 
-          <div class="form-card" id="purchase-form" hidden>
+          <div class="panel form" id="purchase-form" hidden>
             <p class="card-title" id="purchase-title">Log a purchase</p>
             <div class="calc-inputs">
               <div class="calc-input">
@@ -102,9 +102,9 @@
             </div>
             <p class="feedback feedback-wrong" id="purchase-error"></p>
             <div class="button-row">
-              <button class="main-button" onclick="savePurchase()">Save purchase</button>
-              <button class="link-button" onclick="hidePurchaseForm()">Cancel</button>
-              <button class="link-button danger" id="purchase-delete" onclick="removePurchase()" hidden>Delete this purchase</button>
+              <button class="button" onclick="savePurchase()">Save purchase</button>
+              <button class="second" onclick="hidePurchaseForm()">Cancel</button>
+              <button class="second danger" id="purchase-delete" onclick="removePurchase()" hidden>Delete this purchase</button>
             </div>
           </div>
 
@@ -168,9 +168,9 @@ function showIncome() {
   let line = document.getElementById("pay-line");
 
   if (income > 0) {
-    line.innerHTML = 'Monthly pay: <strong>' + formatMoney(income) + '</strong> <button class="link-button" onclick="showIncomeForm()">Edit</button>';
+    line.innerHTML = 'Monthly pay: <strong>' + formatMoney(income) + '</strong> <button class="second small" onclick="showIncomeForm()">Edit</button>';
   } else {
-    line.innerHTML = 'No monthly pay yet. <button class="link-button" onclick="showIncomeForm()">Add it</button>';
+    line.innerHTML = 'No monthly pay yet. <button class="second small" onclick="showIncomeForm()">Add it</button>';
   }
 }
 
@@ -232,9 +232,22 @@ function showCategories() {
       leftClass = "number over";
     }
 
+    let barClass = "progress-fill";
+    let barWidth = 0;
+    if (limit > 0) {
+      barWidth = Math.min(100, Math.round(spent / limit * 100));
+    }
+    if (spent > limit && limit > 0) {
+      barClass = "progress-fill over";
+    } else if (barWidth > 80) {
+      barClass = "progress-fill warn";
+    }
+
     rows = rows +
       '<tr>' +
-        '<td>' + categories[i].name + '</td>' +
+        '<td>' + categories[i].name +
+          '<div class="progress"><div class="' + barClass + '" style="width: ' + barWidth + '%"></div></div>' +
+        '</td>' +
         '<td class="number">' + formatMoney(spent) + '</td>' +
         '<td class="number">' + formatMoney(limit) + '</td>' +
         '<td class="' + leftClass + '">' + leftText + '</td>' +
@@ -242,10 +255,10 @@ function showCategories() {
   }
 
   document.getElementById("category-list").innerHTML =
-    '<table class="ruled">' +
+    '<div class="panel"><table class="ruled">' +
       '<thead><tr><th>Category</th><th class="number">Spent</th><th class="number">Limit</th><th class="number">Left</th></tr></thead>' +
       '<tbody>' + rows + '</tbody>' +
-    '</table>';
+    '</table></div>';
 }
 
 function showLimitsForm() {
@@ -318,7 +331,7 @@ function showPurchases() {
         '</div>' +
         '<div class="receipt-right">' +
           '<p class="receipt-item">' + formatMoney(p.amount) + '</p>' +
-          '<button class="link-button" onclick="editPurchase(' + p.id + ')">Edit</button>' +
+          '<button class="second small" onclick="editPurchase(' + p.id + ')">Edit</button>' +
         '</div>' +
       '</div>';
   }
@@ -328,7 +341,7 @@ function showPurchases() {
     if (viewMonth === currentMonth()) {
       words = "No purchases yet this month.";
     }
-    list.innerHTML = '<p class="card-text">' + words + '</p>';
+    list.innerHTML = '<div class="panel"><p class="card-text">' + words + '</p></div>';
     return;
   }
 

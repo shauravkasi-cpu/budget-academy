@@ -10,27 +10,27 @@
 </head>
 <body class="app" data-menu="learn" data-page="spending-test">
   <main class="page">
-    <div class="content">
+    <div class="content narrow">
 
       <h1>Spending Test</h1>
 
-      <div class="card" id="situation"></div>
+      <div class="panel" id="situation"></div>
 
-      <div class="bar"><div class="bar-fill" id="test-bar"></div></div>
+      <div class="progress"><div class="progress-fill" id="test-bar"></div></div>
       <p class="small-text" id="test-count"></p>
 
-      <div class="card stage" id="stage"></div>
+      <div class="panel stage" id="stage"></div>
 
       <div class="step-nav" id="test-nav">
         <span class="step-hint" id="test-hint"></span>
-        <button class="main-button" id="test-next" onclick="nextQuestion()">Next &rarr;</button>
+        <button class="button" id="test-next" onclick="nextQuestion()">Next &rarr;</button>
       </div>
 
       <div id="past-tests">
         <h2 class="plain-title">Past tests</h2>
         <p class="lesson-text" id="test-numbers"></p>
         <div id="chart-section">
-          <div class="card" id="score-chart"></div>
+          <div class="panel" id="score-chart"></div>
         </div>
         <div id="test-list"></div>
       </div>
@@ -112,7 +112,7 @@ function pick(c) {
     document.getElementById("choice-" + i).disabled = true;
   }
 
-  document.getElementById("choice-" + q.answer).classList.add("choice-right");
+  document.getElementById("choice-" + q.answer).classList.add("right");
   let feedback = document.getElementById("test-feedback");
 
   if (c === q.answer) {
@@ -120,7 +120,7 @@ function pick(c) {
     feedback.textContent = "Correct. " + q.explain;
     feedback.className = "feedback feedback-right";
   } else {
-    document.getElementById("choice-" + c).classList.add("choice-wrong");
+    document.getElementById("choice-" + c).classList.add("wrong");
     missed.push(q.lesson);
     feedback.textContent = "Not quite. " + q.explain;
     feedback.className = "feedback feedback-wrong";
@@ -176,7 +176,7 @@ function showResults() {
       let n = missed[i];
       if (!shown.includes(n)) {
         shown.push(n);
-        html = html + '<button class="link-button" onclick="openLesson(' + n + ')">' +
+        html = html + '<button class="second" onclick="openLesson(' + n + ')">' +
           'Lesson ' + (n + 1) + ': ' + lessons[n].title + '</button>';
       }
     }
@@ -185,8 +185,8 @@ function showResults() {
 
   html = html +
     '<div class="button-row test-row">' +
-      '<button class="main-button" onclick="window.location.reload()">Take another test</button>' +
-      '<a class="link-button" href="#past-tests">See past tests</a>' +
+      '<button class="button" onclick="window.location.reload()">Take another test</button>' +
+      '<a class="second" href="#past-tests">See past tests</a>' +
     '</div>';
 
   document.getElementById("stage").innerHTML = html;
@@ -271,7 +271,7 @@ function showList(tests) {
           '</div>' +
           '<div class="row-right">' +
             '<span class="item-amount">' + test.score + ' / 100</span>' +
-            '<button class="link-button danger" onclick="deleteTest(' + i + ')">Delete</button>' +
+            '<button class="second danger" onclick="deleteTest(' + i + ')">Delete</button>' +
           '</div>' +
         '</div>' +
       '</div>';

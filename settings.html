@@ -14,37 +14,37 @@
 
       <h1>Settings</h1>
 
-      <div class="card">
+      <div class="panel">
         <p class="card-title">Appearance</p>
         <div class="button-row">
-          <button class="link-button" id="theme-button" onclick="toggleTheme()">Dark mode</button>
+          <button class="second" id="theme-button" onclick="toggleTheme()">Dark mode</button>
         </div>
       </div>
 
-      <div class="card">
+      <div class="panel">
         <p class="card-title">Your money data</p>
         <p class="card-text">Download everything you logged as a file you can open in a spreadsheet.</p>
         <div class="button-row">
-          <button class="link-button" onclick="downloadMyData()">Download my data</button>
+          <button class="second" onclick="downloadMyData()">Download my data</button>
         </div>
       </div>
 
-      <div class="card">
+      <div class="panel">
         <p class="card-title">Reset my money data</p>
         <p class="card-text">This erases your accounts, bills, purchases, goals, pay, and limits. Your lessons and scores are kept. It cannot be undone.</p>
         <div class="button-row">
-          <button class="link-button danger" onclick="resetMyMoney()">Reset my money data</button>
+          <button class="second danger" onclick="resetMyMoney()">Reset my money data</button>
         </div>
       </div>
 
-      <div class="card" id="demo-note" hidden>
+      <div class="panel" id="demo-note" hidden>
         <p class="card-title">Your account</p>
         <p class="card-text">You're in test mode, so nothing is saved. <a href="index.html#signup">Make an account</a> to pick a username and password.</p>
       </div>
 
       <div id="account-settings" hidden>
 
-        <div class="card">
+        <div class="panel">
           <p class="card-title">Change username</p>
           <div class="calc-inputs">
             <div class="calc-input">
@@ -52,12 +52,13 @@
               <input type="text" id="new-name">
             </div>
           </div>
-          <button class="main-button" id="name-button" onclick="changeUsername()">Save username</button>
+          <button class="button" id="name-button" onclick="changeUsername()">Save username</button>
           <p class="feedback" id="name-message"></p>
         </div>
 
-        <form class="card" onsubmit="changePassword(); return false;">
+        <form class="panel" onsubmit="changePassword(); return false;">
           <p class="card-title">Change password</p>
+          <input type="text" autocomplete="username" tabindex="-1" aria-hidden="true" hidden>
           <div class="calc-inputs">
             <div class="calc-input">
               <label for="new-pass">New password</label>
@@ -69,15 +70,15 @@
               <input type="password" id="new-pass2" autocomplete="new-password">
             </div>
           </div>
-          <button class="main-button" id="pass-button" type="submit">Save password</button>
+          <button class="button" id="pass-button" type="submit">Save password</button>
           <p class="feedback" id="pass-message"></p>
         </form>
 
-        <div class="card">
+        <div class="panel">
           <p class="card-title">Start over</p>
           <p class="card-text">Clears your lessons, XP, cards, bills, budget, and goals. Your username and password stay the same.</p>
           <div class="button-row">
-            <button class="link-button danger" onclick="openResetPopup()">Start over</button>
+            <button class="second danger" onclick="openResetPopup()">Start over</button>
           </div>
         </div>
 
@@ -94,8 +95,8 @@
       <input type="text" id="reset-text">
       <p class="feedback feedback-wrong" id="reset-error"></p>
       <div class="button-row">
-        <button class="link-button danger" onclick="resetAccount()">Reset my account</button>
-        <button class="main-button" onclick="closeResetPopup()">Cancel</button>
+        <button class="second danger" onclick="resetAccount()">Reset my account</button>
+        <button class="button" onclick="closeResetPopup()">Cancel</button>
       </div>
     </div>
   </div>

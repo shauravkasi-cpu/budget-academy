@@ -16,10 +16,10 @@
 
       <div class="section-header" id="goals-header">
         <p class="section-title">Your goals</p>
-        <button class="main-button open-form-button" onclick="showForm()">Add a goal</button>
+        <button class="button open-form-button" onclick="showForm()">Add a goal</button>
       </div>
 
-      <div class="form-card" id="goal-form" hidden>
+      <div class="panel form" id="goal-form" hidden>
         <p class="card-title" id="form-title">Add a goal</p>
         <div class="calc-inputs">
           <div class="calc-input">
@@ -41,13 +41,13 @@
         </div>
         <p class="feedback feedback-wrong" id="form-error"></p>
         <div class="button-row">
-          <button class="main-button" onclick="saveGoal()">Save</button>
-          <button class="link-button" onclick="hideForm()">Cancel</button>
-          <button class="link-button danger" id="delete-button" onclick="removeGoal()" hidden>Delete this goal</button>
+          <button class="button" onclick="saveGoal()">Save</button>
+          <button class="second" onclick="hideForm()">Cancel</button>
+          <button class="second danger" id="delete-button" onclick="removeGoal()" hidden>Delete this goal</button>
         </div>
       </div>
 
-      <div id="goal-list"></div>
+      <div class="grid-auto" id="goal-list"></div>
 
     </div>
   </main>
@@ -65,8 +65,8 @@ function showGoals() {
 
   if (goals.length === 0) {
     document.getElementById("goals-header").hidden = true;
-    list.innerHTML = '<div class="empty-state"><p class="card-text">No goals yet. A good first goal is a $1,000 emergency fund.</p>' +
-      '<button class="main-button" onclick="addFirstGoal()">Add a goal</button></div>';
+    list.innerHTML = '<div class="panel empty-state"><p class="card-text">No goals yet. A good first goal is a $1,000 emergency fund.</p>' +
+      '<button class="button" onclick="addFirstGoal()">Add a goal</button></div>';
     return;
   }
 
@@ -94,19 +94,16 @@ function goalHTML(goal) {
     bottom = addMoneyBoxHTML(goal);
   }
 
-  return '<div class="row">' +
+  return '<div class="panel">' +
       '<div class="row-top">' +
-        '<div>' +
-          '<p class="item-name">' + goal.name + '</p>' +
-          '<p class="small-text">' + formatMoney(goal.saved) + ' of ' + formatMoney(goal.target) + ' saved (' + percent + '%)</p>' +
-        '</div>' +
-        '<div class="row-right">' +
-          '<button class="link-button" onclick="startAdding(' + goal.id + ')">Add money</button>' +
-          '<button class="link-button" onclick="editGoal(' + goal.id + ')">Edit</button>' +
-        '</div>' +
+        '<p class="item-name">' + goal.name + '</p>' +
+        '<button class="second small" onclick="editGoal(' + goal.id + ')">Edit</button>' +
       '</div>' +
-      '<div class="bar"><div class="bar-fill" style="width: ' + percent + '%"></div></div>' +
+      '<p class="goal-saved">' + formatMoney(goal.saved) + '</p>' +
+      '<p class="small-text">saved of ' + formatMoney(goal.target) + ' (' + percent + '%)</p>' +
+      '<div class="progress thick"><div class="progress-fill" style="width: ' + percent + '%"></div></div>' +
       '<p class="goal-plan">' + goalPlan(goal) + '</p>' +
+      '<div class="button-row"><button class="button" onclick="startAdding(' + goal.id + ')">Add money</button></div>' +
       bottom +
     '</div>';
 }
@@ -145,7 +142,7 @@ function addMoneyBoxHTML(goal) {
 
   if (options === "") {
     return '<p class="feedback feedback-wrong">Goal money comes from a checking or savings account. <a href="accounts.html?add=1">Add one first.</a></p>' +
-      '<button class="link-button" onclick="cancelAdding()">Cancel</button>';
+      '<button class="second" onclick="cancelAdding()">Cancel</button>';
   }
 
   return '<div class="pay-box">' +
@@ -153,8 +150,8 @@ function addMoneyBoxHTML(goal) {
       '<input type="text" id="add-amount" placeholder="25" class="small-input">' +
       '<label for="add-card">from</label>' +
       '<select id="add-card">' + options + '</select>' +
-      '<button class="main-button" onclick="addMoney()">Add it</button>' +
-      '<button class="link-button" onclick="cancelAdding()">Cancel</button>' +
+      '<button class="button" onclick="addMoney()">Add it</button>' +
+      '<button class="second" onclick="cancelAdding()">Cancel</button>' +
     '</div>' +
     '<p class="feedback feedback-wrong" id="add-error"></p>';
 }

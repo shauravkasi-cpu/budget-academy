@@ -232,8 +232,8 @@ function messageHTML(name, text) {
 }
 
 function answerButton(index, onclickName, text) {
-  return '<button class="choice" id="choice-' + index + '" onclick="' + onclickName + '(' + index + ')">' +
-    '<span class="choice-letter">' + "ABCDEF".charAt(index) + '</span>' + text + '</button>';
+  return '<button class="answer" id="choice-' + index + '" onclick="' + onclickName + '(' + index + ')">' +
+    '<span class="answer-letter">' + "ABCDEF".charAt(index) + '</span>' + text + '</button>';
 }
 
 function envelopeLook(left, planned, filling) {
@@ -469,7 +469,7 @@ function dueText(days) {
 
 function dueHTML(days) {
   if (days < 0) {
-    return '<span class="late-text">' + dueText(days) + '</span>';
+    return '<span class="late">' + dueText(days) + '</span>';
   }
   return '<span class="grey">' + dueText(days) + '</span>';
 }
@@ -806,7 +806,7 @@ function showUndo(message, before, refresh) {
   let bar = document.createElement("div");
   bar.id = "undo-bar";
   bar.className = "undo-bar";
-  bar.innerHTML = '<span>' + message + '</span> <button class="link-button" id="undo-button">Undo</button>';
+  bar.innerHTML = '<span>' + message + '</span> <button class="second" id="undo-button">Undo</button>';
   document.body.appendChild(bar);
 
   document.getElementById("undo-button").onclick = function () {
@@ -855,7 +855,7 @@ function tipHTML() {
   if (tip === null) {
     return "";
   }
-  return '<p class="tip">' + tip.text + ' <button class="link-button" onclick="openLesson(' + lessonIndexByTitle(tip.lesson) + ')">Read: ' + tip.lesson + '</button></p>';
+  return '<p class="tip">' + tip.text + ' <button class="second" onclick="openLesson(' + lessonIndexByTitle(tip.lesson) + ')">Read: ' + tip.lesson + '</button></p>';
 }
 
 function monthSummary(month) {
@@ -902,7 +902,7 @@ function summaryHTML(month) {
   if (summary === null) {
     return "";
   }
-  return '<div class="summary">' +
+  return '<div class="panel summary">' +
     '<p>You spent <strong>' + formatMoney(summary.total) + '</strong> in ' + monthName(month) + '.</p>' +
     '<p>Your biggest category was ' + summary.biggest + ' at ' + formatMoney(summary.biggestAmount) + '.</p>' +
     '<p>' + summary.good + '</p>' +
@@ -1130,7 +1130,7 @@ function calculatorHTML(kind, values) {
   }
 
   html = html + '</div>' +
-    '<button class="main-button" onclick="calculate(\'' + kind + '\')">Calculate</button>' +
+    '<button class="button" onclick="calculate(\'' + kind + '\')">Calculate</button>' +
     '<p class="feedback feedback-wrong" id="calc-' + kind + '-error"></p>' +
     '<div id="calc-' + kind + '-results"></div>';
 
@@ -1411,7 +1411,7 @@ function buildSidebar() {
     links = learn;
   }
 
-  let html = '<nav class="sidebar"><div class="brand">Budget Academy</div>';
+  let html = '<nav class="sidebar"><div class="brand"><img src="logo.png" alt="">Budget Academy</div>';
   html += '<div class="section-switch"><a href="overview.html"' + (menu === "money" ? ' class="active"' : "") + '>My Money</a>';
   html += '<a href="lessons.html"' + (menu === "learn" ? ' class="active"' : "") + '>Learn Mode</a></div>';
 
@@ -1431,7 +1431,7 @@ function buildSidebar() {
   }
   html += '<div class="sidebar-bottom"><a class="menu-link' + settingsClass + '" href="settings.html">Settings</a>';
   html += '<div class="user-row"><span class="avatar" id="avatar"></span><span class="user-name" id="profile-name"></span>';
-  html += '<button class="link-button" onclick="logOut()">Log out</button></div></div></nav>';
+  html += '<button class="second" onclick="logOut()">Log out</button></div></div></nav>';
 
   document.body.insertAdjacentHTML("afterbegin", html);
 }

@@ -19,13 +19,13 @@
       <div class="section-header" id="account-actions">
         <p class="small-text" id="total-line"></p>
         <div class="button-row">
-          <button class="link-button" onclick="showPaycheckForm()">Log a paycheck</button>
-          <button class="link-button" onclick="showMoveForm()">Move money</button>
-          <button class="link-button" onclick="showForm()">Add an account</button>
+          <button class="button" onclick="showForm()">Add an account</button>
+          <button class="second" onclick="showPaycheckForm()">Log a paycheck</button>
+          <button class="second" onclick="showMoveForm()">Move money</button>
         </div>
       </div>
 
-      <div class="form-card" id="card-form" hidden>
+      <div class="panel form" id="card-form" hidden>
         <p class="card-title" id="form-title">Add an account</p>
         <div class="calc-inputs">
           <div class="calc-input">
@@ -52,13 +52,13 @@
         </div>
         <p class="feedback feedback-wrong" id="form-error"></p>
         <div class="button-row">
-          <button class="main-button" onclick="saveCard()">Save</button>
-          <button class="link-button" onclick="hideForm()">Cancel</button>
-          <button class="link-button danger" id="delete-button" onclick="deleteCard()" hidden>Delete this account</button>
+          <button class="button" onclick="saveCard()">Save</button>
+          <button class="second" onclick="hideForm()">Cancel</button>
+          <button class="second danger" id="delete-button" onclick="deleteCard()" hidden>Delete this account</button>
         </div>
       </div>
 
-      <div class="form-card" id="paycheck-form" hidden>
+      <div class="panel form" id="paycheck-form" hidden>
         <p class="card-title">Log a paycheck</p>
         <p class="card-text">Your monthly pay on the Budget page is the plan. A paycheck is money that actually arrived. It only adds to the account you pick, so it is never counted twice.</p>
         <div class="calc-inputs">
@@ -73,12 +73,12 @@
         </div>
         <p class="feedback feedback-wrong" id="paycheck-error"></p>
         <div class="button-row">
-          <button class="main-button" onclick="savePaycheck()">Add paycheck</button>
-          <button class="link-button" onclick="hidePaycheckForm()">Cancel</button>
+          <button class="button" onclick="savePaycheck()">Add paycheck</button>
+          <button class="second" onclick="hidePaycheckForm()">Cancel</button>
         </div>
       </div>
 
-      <div class="form-card" id="move-form" hidden>
+      <div class="panel form" id="move-form" hidden>
         <p class="card-title">Move money</p>
         <p class="card-text">Moving money between your own accounts is not spending. Pick a credit card as the destination to pay it off.</p>
         <div class="calc-inputs">
@@ -97,12 +97,12 @@
         </div>
         <p class="feedback feedback-wrong" id="move-error"></p>
         <div class="button-row">
-          <button class="main-button" onclick="saveMove()">Move it</button>
-          <button class="link-button" onclick="hideMoveForm()">Cancel</button>
+          <button class="button" onclick="saveMove()">Move it</button>
+          <button class="second" onclick="hideMoveForm()">Cancel</button>
         </div>
       </div>
 
-      <div id="card-list"></div>
+      <div class="grid-auto" id="card-list"></div>
 
     </div>
   </main>
@@ -122,8 +122,8 @@ function showCards() {
 
   if (cards.length === 0) {
     document.getElementById("account-actions").hidden = true;
-    list.innerHTML = '<div class="empty-state"><p class="card-text">No accounts yet. Add your checking account first.</p>' +
-      '<button class="main-button" onclick="showForm()">Add an account</button></div>';
+    list.innerHTML = '<div class="panel empty-state"><p class="card-text">No accounts yet. Add your checking account first.</p>' +
+      '<button class="button" onclick="showForm()">Add an account</button></div>';
     return;
   }
 
@@ -149,33 +149,36 @@ function cardHTML(card) {
       percent = Math.round((card.balance / card.limit) * 100);
     }
     let barWidth = Math.max(0, Math.min(100, percent));
+    let barClass = "progress-fill";
+    if (percent > 30) {
+      barClass = "progress-fill warn";
+    }
 
     let warning = "";
     if (percent > 30) {
       warning = '<p class="small-text">Over 30% of your limit is used. Paying it down can help your credit score.</p>';
     }
 
-    extra = '<div class="bar"><div class="bar-fill" style="width: ' + barWidth + '%"></div></div>' +
+    extra = '<div class="progress"><div class="' + barClass + '" style="width: ' + barWidth + '%"></div></div>' +
       '<p class="small-text">' + percent + '% of your ' + formatMoney(card.limit) + ' limit used</p>' +
       warning;
   }
 
-  let amountClass = "item-amount";
+  let amountClass = "account-balance";
   if (card.type !== "credit" && card.balance < 0) {
-    amountClass = "item-amount late-text";
+    amountClass = "account-balance late";
   }
 
-  return '<div class="row">' +
+  return '<div class="panel">' +
       '<div class="row-top">' +
         '<div>' +
           '<p class="item-name">' + card.nickname + '</p>' +
           '<p class="small-text">' + cardTypeName(card.type) + '</p>' +
         '</div>' +
-        '<div class="row-right">' +
-          '<p class="' + amountClass + '">' + formatMoney(card.balance) + ' <span class="grey">' + amountLabel + '</span></p>' +
-          '<button class="link-button" onclick="editCard(' + card.id + ')">Edit</button>' +
-        '</div>' +
+        '<button class="second small" onclick="editCard(' + card.id + ')">Edit</button>' +
       '</div>' +
+      '<p class="' + amountClass + '">' + formatMoney(card.balance) + '</p>' +
+      '<p class="small-text">' + amountLabel + '</p>' +
       extra +
     '</div>';
 }
