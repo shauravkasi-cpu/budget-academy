@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Budget Academy - Practice Month</title>
+  <title>Budget Academy: Practice Month</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.className = "dark";</script>
 </head>
 <body class="app" data-menu="learn" data-page="practice">
   <main class="page">
     <div class="content">
 
       <h1>Practice Month</h1>
+      <ol class="week-track" id="week-track"></ol>
 
-      <div class="bar"><div class="bar-fill" id="practice-bar"></div></div>
-      <p class="small-text" id="practice-count"></p>
+      <div class="envelopes envelopes-equal" id="envelopes" hidden></div>
+      <p class="debt-line" id="debt-line" hidden></p>
 
-      <div class="card stage" id="stage"></div>
+      <div id="stage"></div>
 
     </div>
   </main>
@@ -36,6 +37,7 @@ let debt = 0;
 let billsShort = 0;
 let startNeeds = 0;
 let billMoneyUsed = [];
+let planned = [0, 0, 0];
 
 let week = 0;
 let monthEvents = [];
@@ -164,25 +166,98 @@ function takeMoney(from, amount) {
   }
 }
 
-function moneyBoxesHTML() {
-  return '<div class="calc-results">' +
-      '<div class="calc-box"><p class="split-number">' + formatMoney(needs) + '</p><p class="split-label">Needs (bill money)</p></div>' +
-      '<div class="calc-box"><p class="split-number">' + formatMoney(wants) + '</p><p class="split-label">Wants (fun money)</p></div>' +
-      '<div class="calc-box"><p class="split-number">' + formatMoney(savings) + '</p><p class="split-label">Savings</p></div>' +
-    '</div>' +
-    '<p class="practice-debt">Credit card debt: <b>' + formatMoney(debt) + '</b></p>';
+function showTrack(current) {
+  let html = "";
+  for (let i = 0; i < 4; i++) {
+    if (i < current) {
+      html = html + '<li class="week-done">&#10003; Week ' + (i + 1) + '</li>';
+    } else if (i === current) {
+      html = html + '<li class="week-current" aria-current="step">Week ' + (i + 1) + '</li>';
+    } else {
+      html = html + '<li>Week ' + (i + 1) + '</li>';
+    }
+  }
+  document.getElementById("week-track").innerHTML = html;
+}
+
+function showEnvelopes() {
+  let box = document.getElementById("envelopes");
+  box.innerHTML = envelopeHTML("Needs", needs, planned[0]) +
+    envelopeHTML("Wants", wants, planned[1]) +
+    envelopeHTML("Savings", savings, planned[2]);
+  box.hidden = false;
+  showDebt();
+}
+
+function updateEnvelopes() {
+  let boxes = document.querySelectorAll("#envelopes .envelope");
+  updateEnvelope(boxes[0], needs, planned[0]);
+  updateEnvelope(boxes[1], wants, planned[1]);
+  updateEnvelope(boxes[2], savings, planned[2]);
+  showDebt();
+}
+
+function showDebt() {
+  let line = document.getElementById("debt-line");
+  line.textContent = "Credit card debt: " + formatMoney(debt);
+  line.classList.toggle("debt-line-owing", debt > 0);
+  line.hidden = false;
+}
+
+function showMoneyPop(from, amount) {
+  let target = document.getElementById("debt-line");
+  if (from === "needs") {
+    target = document.querySelectorAll("#envelopes .envelope")[0];
+  } else if (from === "wants") {
+    target = document.querySelectorAll("#envelopes .envelope")[1];
+  } else if (from === "savings") {
+    target = document.querySelectorAll("#envelopes .envelope")[2];
+  } else if (from === "none") {
+    return;
+  }
+
+  let pop = document.createElement("span");
+  pop.className = "money-pop";
+  pop.textContent = "-" + formatMoney(amount);
+  if (amount < 0) {
+    pop.className = "money-pop money-pop-gain";
+    pop.textContent = "+" + formatMoney(-amount);
+  }
+  target.appendChild(pop);
+  setTimeout(function () {
+    pop.remove();
+  }, 1300);
+}
+
+function costText(choice) {
+  let amount = formatMoney(Math.abs(choice.amount));
+
+  if (choice.from === "none") {
+    return "Costs nothing";
+  }
+  if (choice.amount < 0 && choice.from === "savings") {
+    return "Adds " + amount + " to savings";
+  }
+  if (choice.amount < 0) {
+    return "Adds " + amount + " to wants";
+  }
+  if (choice.from === "credit") {
+    return amount + " on your credit card";
+  }
+  return amount + " from " + choice.from;
 }
 
 function showStart() {
-  document.getElementById("practice-count").textContent = "Start of the month";
-  document.getElementById("practice-bar").style.width = "0%";
+  showTrack(-1);
+  document.getElementById("envelopes").hidden = true;
+  document.getElementById("debt-line").hidden = true;
 
   document.getElementById("stage").innerHTML =
-    '<div class="step-box">' +
+    '<div class="form-card">' +
       '<p class="step-heading">You got paid $2,000</p>' +
       '<p class="lesson-text">Split it into needs, wants, and savings. Your bills this month cost $1,100:</p>' +
       '<p class="point">Rent $700, groceries $250, bus pass $80, phone $40, and utilities $30.</p>' +
-      '<p class="lesson-text practice-hint">Four weeks are coming, and each one has a surprise. If a bucket runs out, the rest goes on your credit card.</p>' +
+      '<p class="lesson-text practice-hint">Four weeks are coming, and each one has a surprise. If an envelope runs out, the rest goes on your credit card.</p>' +
       '<div class="calc-inputs">' +
         '<div class="calc-input"><label for="split-needs">Needs ($)</label><input type="text" id="split-needs" placeholder="1100"></div>' +
         '<div class="calc-input"><label for="split-wants">Wants ($)</label><input type="text" id="split-wants" placeholder="500"></div>' +
@@ -211,37 +286,41 @@ function startMonth() {
   needs = n;
   wants = w;
   savings = s;
+  planned = [n, w, s];
   debt = 0;
   billsShort = 0;
   startNeeds = n;
   billMoneyUsed = [];
   week = 0;
   pickEvents();
+  showEnvelopes();
   showWeek();
 }
 
 function showWeek() {
   let e = monthEvents[week];
-
-  document.getElementById("practice-count").textContent = "Week " + (week + 1) + " of 4";
-  document.getElementById("practice-bar").style.width = (week / 4) * 100 + "%";
+  showTrack(week);
 
   let buttons = "";
   for (let i = 0; i < e.choices.length; i++) {
     buttons = buttons + '<button class="choice" id="choice-' + i + '" onclick="pickChoice(' + i + ')">' +
-      e.choices[i].text + '</button>';
+      '<span>' + e.choices[i].text + '</span>' +
+      '<span class="choice-cost">' + costText(e.choices[i]) + '</span>' +
+    '</button>';
   }
 
   document.getElementById("stage").innerHTML =
-    '<div class="step-box">' +
-      '<div id="money-boxes">' + moneyBoxesHTML() + '</div>' +
-      '<p class="step-tag">Week ' + (week + 1) + '</p>' +
-      '<p class="step-heading">' + e.title + '</p>' +
-      '<p class="lesson-text practice-hint">' + e.text + '</p>' +
-      buttons +
-      '<p class="feedback" id="feedback"></p>' +
-      '<div id="next-area"></div>' +
-    '</div>';
+    '<section class="surprise">' +
+      '<div class="story">' +
+        '<div class="jordan">J</div>' +
+        '<div class="speech">' +
+          '<p class="speech-name">Week ' + (week + 1) + ': ' + e.title + '</p>' +
+          '<p class="lesson-text">' + e.text + '</p>' +
+        '</div>' +
+      '</div>' +
+    '</section>' +
+    '<div class="choice-grid">' + buttons + '</div>' +
+    '<div id="result-area" aria-live="polite"></div>';
 }
 
 function pickChoice(c) {
@@ -257,16 +336,16 @@ function pickChoice(c) {
   }
   document.getElementById("choice-" + c).classList.add("choice-picked");
 
-  document.getElementById("feedback").textContent = choice.result;
+  updateEnvelopes();
+  showMoneyPop(choice.from, choice.amount);
 
-  let nextText = "Next week →";
+  let nextText = "Next week \u2192";
   if (week === 3) {
-    nextText = "Pay bills and see your score →";
+    nextText = "Pay bills and see your score \u2192";
   }
-  document.getElementById("next-area").innerHTML =
+  document.getElementById("result-area").innerHTML =
+    '<p class="result">' + choice.result + '</p>' +
     '<button class="resume-button" onclick="nextWeek()">' + nextText + '</button>';
-
-  document.getElementById("money-boxes").innerHTML = moneyBoxesHTML();
 }
 
 function nextWeek() {
@@ -280,8 +359,7 @@ function nextWeek() {
 }
 
 function showEnd() {
-  document.getElementById("practice-count").textContent = "End of the month";
-  document.getElementById("practice-bar").style.width = "100%";
+  showTrack(4);
 
   if (needs < billsTotal) {
     billsShort = billsTotal - needs;
@@ -293,20 +371,26 @@ function showEnd() {
 
   savings = savings + needs;
   needs = 0;
+  updateEnvelopes();
 
   let score = getScore();
   let review = reviewLesson();
 
   document.getElementById("stage").innerHTML =
-    '<div class="step-box finish">' +
-      '<p class="huge-text">' + score + ' / 100</p>' +
-      '<p class="lesson-description">' + scoreMessage(score) + '</p>' +
+    '<section class="hero">' +
+      '<p class="hero-amount">' + score + ' / 100</p>' +
+      '<p class="headline">' + scoreMessage(score) + '</p>' +
       '<p class="lesson-text">' + monthSummary() + '</p>' +
-      '<p class="point practice-tip">' + review.tip + '</p>' +
-      '<div class="button-row finish-buttons">' +
-        '<button class="pill-button green-pill" onclick="showStart()">Play again</button>' +
-        '<button class="pill-button" onclick="openLesson(' + review.lessonIndex + ')">Review Lesson ' + (review.lessonIndex + 1) + ': ' + lessons[review.lessonIndex].title + '</button>' +
+    '</section>' +
+    '<section class="surprise">' +
+      '<div class="story">' +
+        '<div class="jordan">J</div>' +
+        '<div class="speech"><p class="speech-name">What to try next</p><p class="lesson-text">' + review.tip + '</p></div>' +
       '</div>' +
+    '</section>' +
+    '<div class="button-row">' +
+      '<button class="pill-button green-pill" onclick="showStart()">Play again</button>' +
+      '<button class="pill-button" onclick="openLesson(' + review.lessonIndex + ')">Review Lesson ' + (review.lessonIndex + 1) + ': ' + lessons[review.lessonIndex].title + '</button>' +
     '</div>';
 }
 

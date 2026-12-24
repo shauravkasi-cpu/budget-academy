@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Budget Academy - Exam</title>
+  <title>Budget Academy: Exam</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.className = "dark";</script>
 </head>
 <body class="app" data-menu="learn" data-page="lessons">
   <main class="page">
@@ -114,7 +114,7 @@ function showIntro() {
   document.getElementById("exam-count").textContent = howMany + " questions";
   document.getElementById("exam-nav").hidden = true;
   document.getElementById("review").innerHTML = "";
-  document.title = "Budget Academy - " + examTitle();
+  document.title = "Budget Academy: " + examTitle();
 
   let html = '<div class="step-box">' +
     '<p class="point">' + howMany + ' questions</p>' +

@@ -6,7 +6,7 @@
   <title>Budget Academy</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.className = "dark";</script>
 </head>
 <body>
   <main class="welcome">
@@ -14,12 +14,12 @@
       <div class="brand"><img src="logo.png" alt=""><span>Budget Academy</span></div>
       <h1>Budgeting is a skill.</h1>
       <p>Learn it in 25 short lessons, practice with a month of surprise bills, and keep track of your own money.</p>
-      <div class="envelopes">
-        <div class="envelope"><div class="envelope-cash" style="width: 63%"></div><div class="envelope-words"><p class="envelope-name">Needs</p><p class="envelope-left">$775</p><p class="envelope-of">left of $1,250</p></div></div>
-        <div class="envelope"><div class="envelope-cash" style="width: 39%"></div><div class="envelope-words"><p class="envelope-name">Wants</p><p class="envelope-left">$285</p><p class="envelope-of">left of $750</p></div></div>
-        <div class="envelope"><div class="envelope-cash" style="width: 85%"></div><div class="envelope-words"><p class="envelope-name">Savings</p><p class="envelope-left">$425</p><p class="envelope-of">left of $500</p></div></div>
-      </div>
+      <div class="envelopes envelopes-equal" id="sample-envelopes"></div>
       <small>A sample month of envelopes</small>
+      <div class="jordan-line">
+        <div class="jordan">J</div>
+        <p class="lesson-text">Hi, I'm Jordan. I ran out of money every month until I learned to budget.</p>
+      </div>
     </section>
 
     <section class="welcome-form">
@@ -48,7 +48,10 @@
 
       <p class="signup-text" id="to-signup">Don't have an account? <a href="#signup" onclick="showForm('signup')">Sign up</a></p>
       <p class="signup-text" id="to-login" hidden>Already have an account? <a href="#" onclick="showForm('login')">Log in</a></p>
-      <p class="signup-text">Just looking? <button class="text-button" onclick="enterTestMode()">Try test mode</button></p>
+      <div class="test-mode-box">
+        <p class="card-text">Just looking? Try it with sample money. Nothing gets saved.</p>
+        <button class="pill-button" onclick="enterTestMode()">Try test mode</button>
+      </div>
     </section>
   </main>
 
@@ -147,6 +150,11 @@
       localStorage.setItem("mode", "test");
       window.location.href = "overview.html";
     }
+
+    document.getElementById("sample-envelopes").innerHTML =
+      envelopeHTML("Needs", 77500, 125000) +
+      envelopeHTML("Wants", 28500, 75000) +
+      envelopeHTML("Savings", 42500, 50000);
 
     document.getElementById("new-password").addEventListener("input", function () {
       showPasswordRules("new-password", "password-rules");

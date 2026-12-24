@@ -1,18 +1,18 @@
-function isLightMode() {
-  return localStorage.getItem("theme") === "light";
+function isDarkMode() {
+  return localStorage.getItem("theme") === "dark";
 }
 
-if (isLightMode()) {
-  document.documentElement.classList.add("light");
+if (isDarkMode()) {
+  document.documentElement.classList.add("dark");
 }
 
 function toggleTheme() {
-  if (isLightMode()) {
-    localStorage.setItem("theme", "dark");
-    document.documentElement.classList.remove("light");
-  } else {
+  if (isDarkMode()) {
     localStorage.setItem("theme", "light");
-    document.documentElement.classList.add("light");
+    document.documentElement.classList.remove("dark");
+  } else {
+    localStorage.setItem("theme", "dark");
+    document.documentElement.classList.add("dark");
   }
 
   showThemeButton();
@@ -25,10 +25,10 @@ function showThemeButton() {
     return;
   }
 
-  if (isLightMode()) {
-    button.textContent = "Dark mode";
-  } else {
+  if (isDarkMode()) {
     button.textContent = "Light mode";
+  } else {
+    button.textContent = "Dark mode";
   }
 }
 
@@ -224,11 +224,52 @@ async function logOut() {
   window.location.href = "index.html";
 }
 
-function jordanHTML(mood) {
-  return '<img class="jordan-pic" src="images/jordan-' + mood + '.png" alt="Jordan" ' +
-    'onerror="this.outerHTML = \'<div class=&quot;jordan&quot;>J</div>\'">';
+function jordanHTML() {
+  return '<div class="jordan">J</div>';
 }
 
+function envelopeLook(left, planned) {
+  let percent = 0;
+  if (planned > 0 && left > 0) {
+    percent = Math.min(100, Math.round(left / planned * 100));
+  }
+
+  let leftText = formatMoney(left);
+  let ofText = "left of " + formatMoney(planned);
+  if (left < 0) {
+    leftText = formatMoney(-left);
+    ofText = "over your " + formatMoney(planned);
+  }
+
+  return { percent: percent, leftText: leftText, ofText: ofText, low: percent < 10 };
+}
+
+function envelopeHTML(name, left, planned) {
+  let look = envelopeLook(left, planned);
+
+  let lowClass = "";
+  if (look.low) {
+    lowClass = " envelope-low";
+  }
+
+  return '<div class="envelope' + lowClass + '" style="--left: ' + look.percent + '; flex-grow: ' + Math.round(planned / 100) + ';">' +
+      '<div class="envelope-cash"></div>' +
+      '<div class="envelope-words">' +
+        '<p class="envelope-name">' + name + '</p>' +
+        '<p class="envelope-left">' + look.leftText + '</p>' +
+        '<p class="envelope-of">' + look.ofText + '</p>' +
+      '</div>' +
+    '</div>';
+}
+
+function updateEnvelope(envelope, left, planned) {
+  let look = envelopeLook(left, planned);
+
+  envelope.style.setProperty("--left", look.percent);
+  envelope.classList.toggle("envelope-low", look.low);
+  envelope.querySelector(".envelope-left").textContent = look.leftText;
+  envelope.querySelector(".envelope-of").textContent = look.ofText;
+}
 
 function formatMoney(cents) {
   let dollars = cents / 100;
@@ -677,8 +718,11 @@ function showCalcError(kind, message) {
   document.getElementById("calc-" + kind + "-error").textContent = message;
 }
 
-function answer(text) {
-  return '<p class="calc-answer">' + text + '</p>';
+function answer(bigText, text) {
+  return '<div class="calc-answer">' +
+    '<p class="calc-big">' + bigText + '</p>' +
+    '<p class="calc-text">' + text + '</p>' +
+  '</div>';
 }
 
 function calculate(kind) {
@@ -720,7 +764,7 @@ function budgetResults() {
   let wants = Math.round(income * 0.3);
   let savings = income - needs - wants;
 
-  return answer("Spend about " + formatMoney(needs) + " on needs and " + formatMoney(wants) +
+  return answer(formatMoney(savings) + " to save", "Spend about " + formatMoney(needs) + " on needs and " + formatMoney(wants) +
     " on wants, and save " + formatMoney(savings) + ".");
 }
 
@@ -747,7 +791,7 @@ function goalResults() {
   date.setDate(date.getDate() + weeks * 7);
   let dateText = date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
 
-  return answer("Saving " + formatMoney(weekly) + " a week, you'll have " + formatMoney(price) +
+  return answer(weeks + " weeks", "Saving " + formatMoney(weekly) + " a week, you'll have " + formatMoney(price) +
     " in " + weeks + " weeks, around " + dateText + ".");
 }
 
@@ -759,7 +803,7 @@ function emergencyResults() {
     return "";
   }
 
-  return answer("Start with " + formatMoney(50000) + ". After that, aim for " + formatMoney(monthly * 3) +
+  return answer(formatMoney(monthly * 3), "Start with " + formatMoney(50000) + ". After that, aim for " + formatMoney(monthly * 3) +
     " (3 months of expenses), and later " + formatMoney(monthly * 6) + " (6 months).");
 }
 
@@ -785,7 +829,7 @@ function compoundResults() {
   let putIn = monthly * months;
   let growth = balance - putIn;
 
-  return answer("After " + years + " years you'd have " + formatMoney(balance) + ". You put in " +
+  return answer(formatMoney(balance), "After " + years + " years you'd have " + formatMoney(balance) + ". You put in " +
     formatMoney(putIn) + ", and " + formatMoney(growth) + " came from growth.");
 }
 
@@ -816,7 +860,7 @@ function creditResults() {
     months = months + 1;
   }
 
-  return answer("It would take " + months + " months to pay off. You'd pay " + formatMoney(totalInterest) +
+  return answer(months + " months", "It would take " + months + " months to pay off. You'd pay " + formatMoney(totalInterest) +
     " in interest, so " + formatMoney(startBalance + totalInterest) + " in all.");
 }
 
@@ -837,7 +881,7 @@ function paycheckResults() {
   let takeHome = pay - taxes;
   let percentKept = Math.round((takeHome / pay) * 100);
 
-  return answer("You'd take home about " + formatMoney(takeHome) + " of your " + formatMoney(pay) +
+  return answer(formatMoney(takeHome), "You'd take home about " + formatMoney(takeHome) + " of your " + formatMoney(pay) +
     ". About " + formatMoney(taxes) + " goes to taxes, so you keep " + percentKept + "%.");
 }
 
@@ -861,7 +905,7 @@ function mortgageResults() {
   let months = Math.round(years * 12);
   let totalInterest = payment * months - loan;
 
-  return answer("You'd pay about " + formatMoney(payment) + " a month. You borrow " + formatMoney(loan) +
+  return answer(formatMoney(payment) + " a month", "You'd pay about " + formatMoney(payment) + " a month. You borrow " + formatMoney(loan) +
     " and pay " + formatMoney(totalInterest) + " in interest over the whole loan.");
 }
 
@@ -882,7 +926,7 @@ function hourlyResults() {
   let yearly = weekly * 52;
   let monthly = Math.round(yearly / 12);
 
-  return answer("That's about " + formatMoney(weekly) + " a week, " + formatMoney(monthly) +
+  return answer(formatMoney(weekly) + " a week", "That's about " + formatMoney(weekly) + " a week, " + formatMoney(monthly) +
     " a month, and " + formatMoney(yearly) + " a year before taxes.");
 }
 
@@ -905,7 +949,7 @@ function carResults() {
   let payment = mortgagePayment(loan, rate, years);
   let totalInterest = payment * Math.round(years * 12) - loan;
 
-  return answer("You'd pay about " + formatMoney(payment) + " a month. You borrow " + formatMoney(loan) +
+  return answer(formatMoney(payment) + " a month", "You'd pay about " + formatMoney(payment) + " a month. You borrow " + formatMoney(loan) +
     " and pay " + formatMoney(totalInterest) + " in interest over the whole loan.");
 }
 

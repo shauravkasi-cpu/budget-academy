@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Budget Academy - Calculators</title>
+  <title>Budget Academy: Calculators</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.className = "dark";</script>
 </head>
 <body class="app" data-menu="money" data-page="calculators">
   <main class="page">
@@ -14,15 +14,18 @@
 
       <h1>Calculators</h1>
 
-      <div class="demo-banner">
-        These numbers are estimates. Real taxes and loans depend on where you live and your credit.
+      <p class="card-text">These numbers are estimates. Real taxes and loans depend on where you live and your credit.</p>
+
+      <div id="calculator-menu" class="calc-menu"></div>
+
+      <div class="card" id="calculator-card">
+        <h2 id="calculator-title"></h2>
+        <div id="calculator-body"></div>
       </div>
 
-      <div id="calculator-list"></div>
-
-      <div class="card">
+      <div class="card" id="afford-card">
         <p class="card-title">Can I afford it?</p>
-        <p class="card-text">A home payment should be no more than 28% of your monthly income. This uses the Mortgage numbers above and your income from the <a href="budget.html">Budget page</a>.</p>
+        <p class="card-text">A home payment should be no more than 28% of your monthly income. This uses the mortgage numbers above and your income from the <a href="budget.html">Budget page</a>.</p>
         <div class="button-row suggestion-button">
           <button class="pill-button green-pill" onclick="checkAfford()">Check it</button>
         </div>
@@ -36,22 +39,34 @@
   <script src="data.js"></script>
   <script src="app.js"></script>
   <script>
-function showCalculators() {
-  let box = document.getElementById("calculator-list");
-  box.innerHTML = "";
+function showMenu(chosenKind) {
+  let menu = document.getElementById("calculator-menu");
+  menu.innerHTML = "";
 
   for (let i = 0; i < calculators.length; i++) {
     let calc = calculators[i];
+    let pressed = calc.kind === chosenKind;
+    let style = pressed ? "calc-tab calc-tab-on" : "calc-tab";
 
-    box.innerHTML = box.innerHTML +
-      '<div class="card" id="' + calc.kind + '-card">' +
-        '<p class="card-title">' + calc.title + '</p>' +
-        calculatorHTML(calc.kind) +
-      '</div>';
+    menu.innerHTML = menu.innerHTML +
+      '<button class="' + style + '" aria-pressed="' + pressed + '" onclick="openCalculator(\'' + calc.kind + '\')">' +
+        calc.title +
+      '</button>';
   }
 }
 
-showCalculators();
+function openCalculator(kind) {
+  let calc = findCalculator(kind);
+
+  document.getElementById("calculator-title").textContent = calc.title;
+  document.getElementById("calculator-body").innerHTML = calculatorHTML(kind);
+  document.getElementById("afford-card").hidden = kind !== "mortgage";
+  document.getElementById("afford-result").innerHTML = "";
+
+  showMenu(kind);
+}
+
+openCalculator(calculators[0].kind);
 
 function checkAfford() {
   let box = document.getElementById("afford-result");
@@ -73,7 +88,7 @@ function checkAfford() {
   let maxPayment = Math.round(income * 28 / 100);
   let percent = Math.round((payment / income) * 100);
 
-  let html = answer("The payment would be " + formatMoney(payment) + " a month, which is " + percent +
+  let html = answer(percent + "% of your income", "The payment would be " + formatMoney(payment) + " a month, which is " + percent +
     "% of your " + formatMoney(income) + " income. 28% would be " + formatMoney(maxPayment) + ".");
 
   if (payment <= maxPayment) {

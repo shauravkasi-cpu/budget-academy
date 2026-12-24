@@ -3,50 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Budget Academy - Learn Mode</title>
+  <title>Budget Academy: Learn Mode</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.className = "dark";</script>
 </head>
 <body class="app" data-menu="learn" data-page="lessons">
   <main class="page">
     <div class="content">
 
-      <div class="card">
+      <section class="hero hero-lesson">
         <p class="card-label" id="current-unit"></p>
-        <p class="huge-text" id="current-lesson"></p>
+        <h1 class="headline" id="current-lesson"></h1>
         <p class="lesson-description" id="current-description"></p>
 
         <div class="bar"><div class="bar-fill" id="course-bar"></div></div>
         <p class="small-text" id="course-progress"></p>
 
         <button class="resume-button" id="resume-button" onclick="resumeLesson()">Resume</button>
-      </div>
+      </section>
 
       <div class="card">
         <p class="card-title">Your badges</p>
         <div class="badge-list" id="badge-list"></div>
       </div>
 
-      <div class="card">
-        <p class="card-title">Exams</p>
-        <p class="card-text">Pass each unit exam with 80% or more to earn the unit badge and level up. Pass all 5 to unlock the final exam.</p>
-        <div id="exam-list"></div>
-      </div>
-
-      <button class="pill-button" id="all-button" onclick="toggleAllLessons()">See all courses</button>
-
-      <div class="all-lessons" id="all-lessons" hidden></div>
+      <h2 class="plain-title">Your path</h2>
+      <p class="card-text">Pass each unit exam with 80% or more to earn the unit badge and level up. Pass all 5 to unlock the final exam.</p>
+      <div id="path"></div>
 
     </div>
   </main>
 
   <div class="popup-backdrop" id="popup" hidden>
-    <div class="popup">
-      <button class="popup-close" onclick="closePopup()">&times;</button>
+    <div class="popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+      <button class="popup-close" id="popup-close" aria-label="Close" onclick="closePopup()">&times;</button>
       <p class="popup-title" id="popup-title"></p>
       <p class="card-text" id="popup-text"></p>
-      <button class="pill-button green-pill" onclick="closePopup()">Got it</button>
+      <div class="button-row" id="popup-buttons"></div>
     </div>
   </div>
 
@@ -54,6 +48,12 @@
   <script src="data.js"></script>
   <script src="app.js"></script>
   <script>
+let lockIcon = '<svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+  '<path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10H7zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>';
+
+let rowGap = 120;
+let examGap = 140;
+
 function showCurrentLesson() {
   if (lessonsDone === lessons.length) {
     document.getElementById("current-unit").textContent = "All lessons done";
@@ -64,7 +64,7 @@ function showCurrentLesson() {
       document.getElementById("current-description").textContent = "You passed the final exam. You're a Money Master.";
     } else {
       document.getElementById("current-lesson").textContent = "Time for the exams";
-      document.getElementById("current-description").textContent = "Pass the unit exams and the final exam below to become a Money Master.";
+      document.getElementById("current-description").textContent = "Pass the unit exams and the final exam on the path below to become a Money Master.";
     }
   } else {
     let lesson = lessons[lessonsDone];
@@ -108,147 +108,179 @@ function showBadges() {
   }
 }
 
-function showExams() {
-  let box = document.getElementById("exam-list");
-  box.innerHTML = "";
+let pathWidth = 560;
 
-  for (let u = 0; u < units.length; u++) {
-    let unitNumber = u + 1;
-    box.innerHTML = box.innerHTML +
-      examRowHTML("unit", unitNumber, "Unit " + unitNumber + " Exam: " + units[u].title, "15 questions");
+// The path zigzags with a sine wave. On a phone it hugs the left side so the labels fit on the right.
+function shiftFor(position) {
+  let wave = Math.sin(position * 0.9);
+  if (pathWidth < 500) {
+    return Math.round(-pathWidth / 2 + 50 + (wave + 1) * 20);
   }
-
-  box.innerHTML = box.innerHTML + examRowHTML("final", 0, "Final Exam", "40 questions from all 5 units");
+  return Math.round(wave * 120);
 }
 
-function examRowHTML(examType, number, title, about) {
-  let passed = false;
-  let ready = false;
-  let lockedText = "";
-  let onclick = "";
-
-  if (examType === "unit") {
-    passed = unitsPassed >= number;
-    ready = isUnitExamUnlocked(number);
-    lockedText = "Locked: finish the Unit " + number + " lessons first";
-    onclick = "clickUnitExam(" + number + ")";
-  } else {
-    passed = finalPassed;
-    ready = isFinalUnlocked();
-    lockedText = "Locked: pass all 5 unit exams first";
-    onclick = "clickFinalExam()";
+function stopHTML(stop) {
+  let flip = "";
+  if (stop.x > 0) {
+    flip = " spot-flip";
   }
 
-  let status = lockedText;
-  let button = "";
-
-  if (passed) {
-    status = "Passed. Best score: " + bestScore(examType, number) + "%";
-    button = '<button class="pill-button small-pill" onclick="' + onclick + '">Retake</button>';
-  } else if (ready) {
-    status = "Ready to take";
-    button = '<button class="pill-button green-pill small-pill" onclick="' + onclick + '">Start</button>';
-  }
-
-  return '<div class="exam-row">' +
-      '<div>' +
-        '<p class="exam-name">' + title + '</p>' +
-        '<p class="small-text">' + about + '. ' + status + '</p>' +
-      '</div>' +
-      button +
+  return '<div class="spot' + flip + '" style="left: calc(50% + ' + stop.x + 'px); top: ' + stop.y + 'px;">' +
+      '<button class="stop ' + stop.stopClass + '" aria-label="' + stop.aria + '" onclick="' + stop.onclick + '">' + stop.inside + '</button>' +
+      '<p class="stop-label"><b>' + stop.title + '</b><br>' + stop.status + '</p>' +
     '</div>';
 }
 
-function showAllLessons() {
-  let list = document.getElementById("all-lessons");
-  list.innerHTML = "";
+function lineHTML(from, to, walked) {
+  let dx = to.x - from.x;
+  let dy = to.y - from.y;
+  let length = Math.round(Math.sqrt(dx * dx + dy * dy));
+  let angle = Math.round(Math.atan2(dy, dx) * 180 / Math.PI);
+  let lineClass = "trail-line";
+  if (walked) {
+    lineClass = "trail-line trail-line-done";
+  }
+
+  return '<span class="' + lineClass + '" style="left: calc(50% + ' + (from.x + dx / 2) + 'px); top: ' + (from.y + dy / 2) +
+    'px; width: ' + length + 'px; transform: translate(-50%, -50%) rotate(' + angle + 'deg);"></span>';
+}
+
+function lessonStop(i, x, y) {
+  let number = i + 1;
+  let status = "Not started";
+  let stopClass = "stop-later";
+  let inside = number;
+
+  if (i < lessonsDone) {
+    status = "Done";
+    stopClass = "stop-done";
+    inside = "&#10003;";
+  } else if (i === lessonsDone) {
+    status = "You're here";
+    stopClass = "stop-current";
+  }
+
+  return {
+    x: x, y: y, stopClass: stopClass, inside: inside,
+    title: "Lesson " + number + ": " + lessons[i].title,
+    status: status,
+    aria: "Lesson " + number + ", " + lessons[i].title + ", " + status,
+    onclick: "showLessonPopup(" + i + ")",
+    walked: i <= lessonsDone
+  };
+}
+
+function examStop(examType, number, x, y) {
+  let title = "Final Exam";
+  let passed = finalPassed;
+  let ready = isFinalUnlocked();
+  let onclick = "clickFinalExam()";
+  let stopClass = "stop-exam stop-final";
+
+  if (examType === "unit") {
+    title = "Unit " + number + " Exam";
+    passed = unitsPassed >= number;
+    ready = isUnitExamUnlocked(number);
+    onclick = "clickUnitExam(" + number + ")";
+    stopClass = "stop-exam";
+  }
+
+  let status = "Locked";
+  let inside = lockIcon;
+  stopClass = stopClass + " stop-locked";
+
+  if (passed) {
+    status = "Passed, best " + bestScore(examType, number) + "%";
+    inside = "&#10003;";
+    stopClass = stopClass.replace("stop-locked", "stop-done");
+  } else if (ready) {
+    status = "Ready to take";
+    inside = "Exam";
+    stopClass = stopClass.replace("stop-locked", "stop-ready");
+  }
+
+  return {
+    x: x, y: y, stopClass: stopClass, inside: inside,
+    title: title, status: status,
+    aria: title + ", " + status,
+    onclick: onclick,
+    walked: passed || ready
+  };
+}
+
+function trailHTML(stops) {
+  let html = "";
+  for (let i = 1; i < stops.length; i++) {
+    html = html + lineHTML(stops[i - 1], stops[i], stops[i].walked);
+  }
+  for (let i = 0; i < stops.length; i++) {
+    html = html + stopHTML(stops[i]);
+  }
+
+  let height = stops[stops.length - 1].y + 100;
+  return '<div class="trail" style="height: ' + height + 'px;">' + html + '</div>';
+}
+
+function showPath() {
+  let html = "";
+  let position = 0;
+
+  pathWidth = Math.min(560, document.getElementById("path").clientWidth);
 
   for (let u = 0; u < units.length; u++) {
     let unitNumber = u + 1;
-    let cards = "";
+    let stops = [];
     let doneInUnit = 0;
-    let lessonsInUnit = 0;
+    let y = 60;
 
     for (let i = 0; i < lessons.length; i++) {
       if (lessons[i].unit === unitNumber) {
-        cards = cards + lessonCardHTML(i);
-        lessonsInUnit = lessonsInUnit + 1;
+        stops.push(lessonStop(i, shiftFor(position), y));
+        position = position + 1;
+        y = y + rowGap;
         if (i < lessonsDone) {
           doneInUnit = doneInUnit + 1;
         }
       }
     }
 
-    let unitExamBar = examBarHTML(
-      "Unit " + unitNumber + " Exam", "15 questions",
-      unitsPassed >= unitNumber, isUnitExamUnlocked(unitNumber),
-      "clickUnitExam(" + unitNumber + ")", "unit", unitNumber, true);
+    let lessonCount = stops.length;
+    stops.push(examStop("unit", unitNumber, shiftFor(position), y - rowGap + examGap));
+    position = position + 1;
 
-    list.innerHTML = list.innerHTML +
-      '<div class="unit-header">' +
+    html = html +
+      '<div class="unit-band unit-band-' + (u % 2) + '">' +
         '<p class="unit-title">Unit ' + unitNumber + ': ' + units[u].title + '</p>' +
-        '<p class="unit-progress">' + doneInUnit + ' of ' + lessonsInUnit + ' done</p>' +
+        '<p class="unit-progress">' + doneInUnit + ' of ' + lessonCount + ' lessons done</p>' +
       '</div>' +
-      '<div class="two-columns">' + cards + '</div>' +
-      unitExamBar;
+      trailHTML(stops);
   }
 
-  list.innerHTML = list.innerHTML +
-    '<div class="unit-header"><p class="unit-title">Final Exam</p></div>' +
-    examBarHTML("Final Exam", "40 questions from all 5 units",
-      finalPassed, isFinalUnlocked(), "clickFinalExam()", "final", 0, true);
+  html = html +
+    '<div class="unit-band unit-band-0"><p class="unit-title">Final Exam</p>' +
+    '<p class="unit-progress">40 questions from all 5 units</p></div>' +
+    trailHTML([examStop("final", 0, shiftFor(0), 60)]);
+
+  document.getElementById("path").innerHTML = html;
 }
 
-function lessonCardHTML(i) {
+function showLessonPopup(i) {
+  let number = i + 1;
   let lesson = lessons[i];
-  let lessonNumber = i + 1;
-
-  let status = "Not started";
-  let cardClass = "card lesson-card";
+  let note = "You haven't started this one yet.";
+  let lessonButton = "Open lesson";
 
   if (i < lessonsDone) {
-    status = "Completed";
-    cardClass = "card lesson-card lesson-done";
+    note = "You finished this lesson.";
+    lessonButton = "Review lesson";
   } else if (i === lessonsDone) {
-    status = "You're here";
-    cardClass = "card lesson-card lesson-current";
+    note = "This is your next lesson.";
+    lessonButton = "Start lesson";
   }
 
-  let card = '<div class="' + cardClass + '" onclick="openLesson(' + i + ')">' +
-      '<p class="card-label">Lesson ' + lessonNumber + '</p>' +
-      '<p class="big-text">' + lesson.title + '</p>' +
-      '<p class="lesson-description">' + lesson.description + '</p>' +
-      '<p class="lesson-status">' + status + '</p>' +
-    '</div>';
-
-  let quizBar = examBarHTML(
-    "Lesson " + lessonNumber + " Quiz", "5 questions",
-    i < lessonsDone, isQuizUnlocked(lessonNumber),
-    "clickQuiz(" + lessonNumber + ")", "lesson", lessonNumber, false);
-
-  return '<div>' + card + quizBar + '</div>';
-}
-
-function examBarHTML(title, about, passed, unlocked, onclick, examType, number, big) {
-  let status = "Locked";
-  let barClass = "exam-bar exam-bar-locked";
-
-  if (passed) {
-    status = "Passed, best " + bestScore(examType, number) + "%";
-    barClass = "exam-bar exam-bar-passed";
-  } else if (unlocked) {
-    status = "Ready to take";
-    barClass = "exam-bar";
-  }
-
-  if (big) {
-    barClass = barClass + " exam-bar-big";
-  }
-
-  return '<div class="' + barClass + '" onclick="' + onclick + '">' +
-      '<span class="exam-bar-name">' + title + '</span>' +
-      '<span class="exam-bar-status">' + about + '. ' + status + '</span>' +
-    '</div>';
+  showPopup("Lesson " + number + ": " + lesson.title, lesson.description + " " + note,
+    '<button class="pill-button green-pill" onclick="openLesson(' + i + ')">' + lessonButton + '</button>' +
+    '<button class="pill-button" onclick="clickQuiz(' + number + ')">Take the quiz</button>');
 }
 
 function clickQuiz(lessonNumber) {
@@ -281,33 +313,32 @@ function clickFinalExam() {
   }
 }
 
-function showPopup(title, text) {
+function showPopup(title, text, buttonsHTML) {
+  if (buttonsHTML === undefined) {
+    buttonsHTML = '<button class="pill-button green-pill" onclick="closePopup()">Got it</button>';
+  }
   document.getElementById("popup-title").textContent = title;
   document.getElementById("popup-text").textContent = text;
+  document.getElementById("popup-buttons").innerHTML = buttonsHTML;
   document.getElementById("popup").hidden = false;
+  document.getElementById("popup-buttons").querySelector("button").focus();
 }
 
 function closePopup() {
   document.getElementById("popup").hidden = true;
 }
 
-function toggleAllLessons() {
-  let list = document.getElementById("all-lessons");
-  let button = document.getElementById("all-button");
-
-  if (list.hidden === true) {
-    list.hidden = false;
-    button.textContent = "Hide all courses";
-  } else {
-    list.hidden = true;
-    button.textContent = "See all courses";
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") {
+    closePopup();
   }
-}
+});
+
+window.addEventListener("resize", showPath);
 
 showCurrentLesson();
 showBadges();
-showExams();
-showAllLessons();
+showPath();
   </script>
 </body>
 </html>

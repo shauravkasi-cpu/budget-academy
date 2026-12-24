@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Budget Academy - Overview</title>
+  <title>Budget Academy: Overview</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css">
-  <script>if (localStorage.getItem("theme") === "light") document.documentElement.className = "light";</script>
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.className = "dark";</script>
 </head>
 <body class="app" data-menu="money" data-page="overview">
   <main class="page">
     <div class="content">
 
-      <h1 class="headline" id="headline"></h1>
+      <section class="hero">
+        <h1 class="headline" id="headline"></h1>
+        <p class="hero-bill" id="hero-bill" hidden></p>
+      </section>
 
       <h2 class="plain-title"><a href="budget.html">This month&rsquo;s envelopes</a></h2>
       <div class="envelopes" id="envelopes"></div>
@@ -72,19 +75,23 @@ function billSentence(bill) {
 }
 
 function showHeadline() {
-  let text = "";
+  let headline = document.getElementById("headline");
+  let billLine = document.getElementById("hero-bill");
 
   if (budget.income > 0) {
-    text = "You have " + formatMoney(budget.income - spentThisMonth()) + " left this month.";
+    let left = formatMoney(budget.income - spentThisMonth());
+    headline.innerHTML = 'You have <span class="hero-amount">' + left + '</span> <span class="keep-together">left this month.</span>';
   } else {
-    text = 'Add what you make each month on the <a href="budget.html">Budget page</a> first.';
+    headline.innerHTML = 'Add what you make each month on the <a href="budget.html">Budget page</a> first.';
   }
 
   if (bills.length > 0) {
-    text = text + " " + billSentence(bills[0]);
+    billLine.textContent = billSentence(bills[0]);
+    billLine.hidden = false;
+    if (daysUntil(bills[0].dueDate) < 0) {
+      billLine.classList.add("hero-bill-late");
+    }
   }
-
-  document.getElementById("headline").innerHTML = text;
 }
 
 function plannedFor(kind) {
@@ -113,40 +120,11 @@ function spentOn(kind) {
   return total;
 }
 
-function envelopeHTML(name, left, planned) {
-  let percent = 0;
-  if (planned > 0 && left > 0) {
-    percent = Math.round(left / planned * 100);
-  }
-
-  let leftText = formatMoney(left);
-  let ofText = "left of " + formatMoney(planned);
-  if (left < 0) {
-    leftText = formatMoney(-left);
-    ofText = "over your " + formatMoney(planned);
-  }
-
-  let lowClass = "";
-  if (percent < 10) {
-    lowClass = " envelope-low";
-  }
-
-  return '<div class="envelope' + lowClass + '" style="flex-grow: ' + Math.round(planned / 100) + ';">' +
-
-      '<div class="envelope-cash" style="width: ' + percent + '%"></div>' +
-      '<div class="envelope-words">' +
-        '<p class="envelope-name">' + name + '</p>' +
-        '<p class="envelope-left">' + leftText + '</p>' +
-        '<p class="envelope-of">' + ofText + '</p>' +
-      '</div>' +
-    '</div>';
-}
-
 function showEnvelopes() {
   let box = document.getElementById("envelopes");
 
   if (budget.income === 0) {
-    box.innerHTML = '<div class="jordan-line">' + jordanHTML("worried") +
+    box.innerHTML = '<div class="jordan-line">' + jordanHTML() +
       '<p class="lesson-text">Your envelopes are empty because there&rsquo;s no income yet. <a href="budget.html">Add it on the Budget page.</a></p></div>';
     return;
   }
@@ -173,7 +151,7 @@ function showTwoWeeks() {
   let box = document.getElementById("two-weeks");
 
   if (bills.length === 0) {
-    box.innerHTML = '<div class="jordan-line">' + jordanHTML("worried") +
+    box.innerHTML = '<div class="jordan-line">' + jordanHTML() +
       '<p class="lesson-text">No bills yet. <a href="bills.html">Add rent first</a>, it&rsquo;s usually the biggest one.</p></div>';
     return;
   }
@@ -293,7 +271,7 @@ function showLearning() {
     if (i < lessonsDone) {
       path = path + '<div class="path-stop path-stop-done">' + (i + 1) + '</div>';
     } else if (i === lessonsDone) {
-      path = path + '<div class="path-here">' + jordanHTML("wave") + '<div class="path-stop path-stop-current">' + (i + 1) + '</div></div>';
+      path = path + '<div class="path-here">' + jordanHTML() + '<div class="path-stop path-stop-current">' + (i + 1) + '</div></div>';
     } else {
       path = path + '<div class="path-stop">' + (i + 1) + '</div>';
     }
